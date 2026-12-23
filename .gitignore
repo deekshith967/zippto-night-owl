@@ -10,12 +10,22 @@
 *.sqlite
 *.sqlite3
 *duplicate_audit*
+*.bak
+*.feather
+*.pkl
+*.xlsx
+*.db
+.staging/
+.tmp/
+# If an aggregated CSV should be published later, add an exception for it by name.
+*.csv
 
 # --- Secrets ----------------------------------------------------------------
 .env
 .env.*
+*.env
 !.env.example
-.streamlit/secrets.toml
+**/.streamlit/secrets.toml
 *.pem
 *.key
 credentials*.json

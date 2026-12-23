@@ -2,6 +2,22 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 23 December 2026: M1 data cleaning
+
+- The cleaning plan was approved and carried out. Results, reviews and limits are in the [M1 report](docs/reports/2026-12-23-m1-data-quality.md).
+- Wrote the cleaning rules, a separate SQL recount, the checks, the pipeline and 168 tests. Tests were written before the code they cover.
+- 316,981 clean orders. All 50 checks pass, two runs give identical files, and the raw files are unchanged.
+- Six AI reviews took place: planning and test design before the code, then Python, database, code quality and security. They found gaps in the checks but no error in the data. Confirmed findings were fixed, and the full suite was run again.
+- Real AI mistakes are recorded in the [AI judgment log](docs/ai_log.md).
+- Nothing has been published. M2 has not started.
+
+## 23 December 2026: first commit and cleaning plan
+
+- Made the first local commit, `ec4f722`: seven setup and documentation files, no data, no remote.
+- Collected the remaining figures for the plan with read-only queries on the raw files. No project code was written and no cleaned data was produced.
+- Looked for the same order entered under two different IDs. None was found.
+- Wrote the [data cleaning plan](docs/plans/2026-12-23-data-cleaning-plan.md). It was approved later the same day.
+
 ## 23 December 2026: initial setup
 
 **Scope:** environment and repository setup only. No analytics, dashboard, forecasting or chat code was written.

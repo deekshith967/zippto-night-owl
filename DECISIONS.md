@@ -31,6 +31,12 @@ The approved [design document](docs/design/2026-12-23-night-owl-design.md) holds
 - Section 8.1: the drill-down cannot end at individual orders. It stops at an aggregate level, to be settled in the dashboard plan.
 - Repeat rate cannot be added up across groups, so each filter combination offered must be precomputed.
 
+## Made during M1, awaiting confirmation
+
+| # | Decision |
+|---|---|
+| D14 | **A refund leaves with its order.** If an order is outside the 16-week window, its refund is marked `outside_window` too, because refunds always follow the original order. The plan's wording said otherwise. No row is affected today. |
+
 ## Open questions
 
 | # | Question | Needed before |

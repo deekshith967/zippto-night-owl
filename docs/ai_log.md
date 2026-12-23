@@ -1,0 +1,39 @@
+# AI Judgment Log
+
+How AI was used in this project, what it got wrong, and how each mistake was found. Only real events are listed.
+
+## How AI is used
+
+- **Lead developer:** Claude Opus 5.6 in Claude Code writes the code, SQL, tests and documents. The project owner approves every definition and every phase.
+- **Reviewers:** separate AI agents (ECC) read the work and report problems. They do not edit files.
+- **Rule for accepting anything:** a reviewer's claim counts only after a failing test, a query on the data or a direct look at the code confirms it.
+
+AI reviewers share many of the same blind spots as the AI that wrote the code. So results also rest on evidence that is not AI opinion: a second calculation in SQL, totals worked out by hand, and business facts such as "no night orders existed before launch".
+
+## Mistakes and gaps
+
+| # | What the AI got wrong | How it was found | What changed |
+|---|---|---|---|
+| 1 | Proposed treating 100% of refund value as Zippto's loss in the main adjusted figure. The company earns a 22% share, so a full loss is not proven | The project owner challenged it | 22% is the main sensitivity view; 100% is a labelled conservative downside |
+| 2 | First check of the experiment groups looked only at group size, city and average past orders, and looked fine | A wider check of more customer traits | Found small differences in earlier activity (86.8% against 85.8%) and tenure. Adjusted estimates will be shown beside unadjusted ones |
+| 3 | Used a DuckDB call (`fetchone()` on a query result) that version 2.0 removed | The setup check failed with an error | Corrected; project code follows version 2.0 |
+| 4 | The planned checks compared refund totals only. A refund attached to the wrong order would have passed | Both planning reviewers | Every column of every clean order is now compared with SQL, and each refund row is traced |
+| 5 | The planned checks depended on fixed totals from the real file, so they could not be tested on small made-up data | Writing the tests | Checks compare against whatever raw file is supplied; fixed totals are an extra layer |
+| 6 | The SQL "independent" recount trusted two Python rules: copies of an order must agree, and a refund must match its order. If either rule broke, SQL would not have noticed | Database reviewer, confirmed by failing tests | SQL now tests both rules itself (V10, V11) |
+| 7 | Several saved columns had no check at all: ledger status and links, the duplicate audit, and the time zone flag | Python, database and code reviewers, confirmed by failing tests | All are now compared with the raw file (V2, V4, V12) |
+| 8 | An error message said "no outputs were changed" in a case where they had been changed | Python and code reviewers, reproduced in a test | Message corrected; restoring old files now also covers Ctrl+C and partly failed restores |
+| 9 | Two tests gave false comfort. One contained a line that could never fail; the other passed for the wrong reason | Python and code reviewers | Both rewritten |
+| 10 | Tests covered 7 of the 13 fields that copies of an order must agree on | Code reviewer, who removed fields one at a time | All 13 are covered. 24 deliberate errors were then introduced in a scratch copy, and the tests noticed all 24 |
+
+Items 4 to 10 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 10.
+
+## Where reviewer advice was not followed
+
+- Dropping the row-order check (V7) from normal runs. It takes a few seconds and was part of the approved plan.
+- Combining two functions so the raw file is read once instead of twice. The saving is a few seconds, and separate functions are easier to explain.
+- Catching every unexpected error in the command. An unexpected error should be loud and show where it happened.
+
+## What is still uncertain
+
+- All the AI agents worked from the same approved rules. A wrong rule might not be caught by any of them.
+- The checks prove that the cleaning follows the rules. They do not prove that the raw data is true.
