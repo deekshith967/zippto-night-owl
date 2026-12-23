@@ -1,17 +1,20 @@
-"""Clean the raw orders, prove the result, then write it.
+"""Clean the orders or calculate the unit economics: prove the result, then write it.
 
     python -m nightowl.pipeline clean
+    python -m nightowl.pipeline economics
 
 Outputs are replaced only if every check passes. If the replacement itself
 fails, the previous files are put back. Run one copy at a time.
 """
 
+import dataclasses
 import hashlib
 import json
 import logging
 import os
 import shutil
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -27,8 +30,23 @@ from nightowl.clean import (
     to_paise,
     verify_raw_files,
 )
-from nightowl.config import DATA_DIR, RAW_DIR, RAW_HASHES, REAL_DATA_EXPECTED, ExpectedCounts
+from nightowl.config import (
+    DATA_DIR,
+    LAUNCH_NIGHTS,
+    OUTPUT_DIR,
+    RAW_DIR,
+    RAW_HASHES,
+    REAL_DATA_EXPECTED,
+    ExpectedCounts,
+)
+from nightowl.economics_checks import check_no_ids, check_targets, run_economics_checks
+from nightowl.eda import explore
+from nightowl.model import ModelError, verify_m1_outputs
 from nightowl.quality import CheckResult, observe, run_checks
+from nightowl.review import review_page, text_without_library
+from nightowl.targets import RANGE_TARGETS, TABLE_TARGETS, Target
+from nightowl.uncertainty import uncertainty_tables
+from nightowl.unit_economics import calculate
 
 log = logging.getLogger("nightowl")
 
@@ -40,6 +58,14 @@ CONFLICTS_FILE = "audit/duplicate_conflicts.parquet"
 # The summary goes last. It holds the hashes of the other three files, so
 # comparing them shows whether all four come from the same run.
 OUTPUT_FILES = (ORDERS_FILE, LEDGER_FILE, AUDIT_FILE, SUMMARY_FILE)
+
+# Written by the economics command. The first two hold single orders and
+# store-nights, so they stay under data/ and are never committed.
+MODEL_FILE = "processed/orders_model.parquet"
+STORE_NIGHTS_FILE = "processed/store_nights.parquet"
+ECONOMICS_FILE = "unit_economics.json"
+EDA_FILE = "eda.json"
+REVIEW_FILE = "m2_review.html"
 
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
@@ -77,10 +103,7 @@ def run_cleaning(
 
     observations = observe(result, raw_dir)
     checks = run_checks(result, raw_dir, expected)
-    failures = [c for c in checks if not c.passed]
-    if failures:
-        lines = [f"{c.check}: expected {c.expected}, got {c.actual}" for c in failures]
-        raise ChecksFailedError("; ".join(lines))
+    _stop_if_any_failed(checks)
 
     summary = _summary(result, checks, observations, raw_hashes)
     staging = data_dir / ".staging"
@@ -88,11 +111,18 @@ def run_cleaning(
     try:
         summary = _stage(staging, result, summary)
         verify_raw_files(raw_dir, raw_hashes)
-        _publish(staging, data_dir)
+        _publish(staging, {name: data_dir / name for name in OUTPUT_FILES})
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     _delete(conflicts)
     return summary
+
+
+def _stop_if_any_failed(checks: list[CheckResult]) -> None:
+    failures = [c for c in checks if not c.passed]
+    if failures:
+        lines = [f"{c.check}: expected {c.expected}, got {c.actual}" for c in failures]
+        raise ChecksFailedError("; ".join(lines))
 
 
 def _summary(
@@ -150,21 +180,95 @@ def _stage(staging: Path, result: CleanResult, summary: dict[str, Any]) -> dict[
         LEDGER_FILE: result.ledger,
         AUDIT_FILE: result.duplicate_audit,
     }
-    for name, table in tables.items():
-        path = staging / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        _write_parquet(table, path)
-    digests = {n: hashlib.sha256((staging / n).read_bytes()).hexdigest() for n in tables}
-    complete = {**summary, "output_sha256": digests}
+    complete = {**summary, "output_sha256": _stage_tables(staging, tables)}
     (staging / SUMMARY_FILE).write_text(json.dumps(complete, indent=2) + "\n", encoding="utf-8")
     return complete
 
 
-def _write_parquet(table: pd.DataFrame, path: Path) -> None:
-    table.to_parquet(path, index=False)
+def _stage_tables(staging: Path, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
+    """Write each table and return the hash of each file."""
+    digests = {}
+    for name, table in tables.items():
+        path = staging / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        table.to_parquet(path, index=False)
+        digests[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return digests
 
 
-def _publish(staging: Path, data_dir: Path) -> None:
+# --- Unit economics -------------------------------------------------------------
+
+
+def run_economics(
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+    targets: Iterable[Target],
+) -> list[CheckResult]:
+    """Calculate, check and write the unit economics. Returns the checks."""
+    result = calculate(raw_dir, data_dir, nights)
+    checks = run_economics_checks(result, raw_dir, data_dir, nights)
+    _stop_if_any_failed(checks)
+
+    tables = {**result.tables, **uncertainty_tables(result.store_nights)}
+    checks = [*checks, *check_targets(tables, targets)]
+    _stop_if_any_failed(checks)
+
+    exploratory = explore(result.orders, result.store_nights)
+    row_level = {MODEL_FILE: result.orders, STORE_NIGHTS_FILE: result.store_nights}
+    staging = data_dir / ".staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        report = {
+            "status": "passed",
+            "input_sha256": verify_m1_outputs(raw_dir, data_dir)["output_sha256"][ORDERS_FILE],
+            "output_sha256": _stage_tables(staging, row_level),
+            "nights": {"first": str(nights[0].date()), "last": str(nights[-1].date())},
+            "costs": dataclasses.asdict(result.costs),
+            "tables": _records(tables),
+        }
+        texts = {
+            ECONOMICS_FILE: _json(report),
+            EDA_FILE: _json({"status": "passed", "tables": _records(exploratory)}),
+            REVIEW_FILE: review_page({**tables, **exploratory}),
+        }
+        id_checks = check_no_ids({name: text_without_library(t) for name, t in texts.items()})
+        _stop_if_any_failed(id_checks)
+        checks = [*checks, *id_checks]
+        texts[ECONOMICS_FILE] = _json(
+            {**report, "checks": [dataclasses.asdict(check) for check in checks]}
+        )
+        for name, text in texts.items():
+            (staging / name).write_text(text, encoding="utf-8", newline="\n")
+        verify_m1_outputs(raw_dir, data_dir)
+        _publish(
+            staging,
+            {name: data_dir / name for name in row_level}
+            | {name: output_dir / name for name in texts},
+        )
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return checks
+
+
+def _records(tables: dict[str, pd.DataFrame]) -> dict[str, list[dict[str, Any]]]:
+    """Each table as a list of rows. A missing value becomes null."""
+    return {
+        name: table.astype("object").where(table.notna(), None).to_dict("records")
+        for name, table in tables.items()
+    }
+
+
+def _json(content: dict[str, Any]) -> str:
+    # allow_nan=False stops an infinite or missing number from being written as invalid JSON.
+    return json.dumps(content, indent=2, allow_nan=False) + "\n"
+
+
+# --- Replacing files ----------------------------------------------------------------
+
+
+def _publish(staging: Path, targets: dict[str, Path]) -> None:
     """Replace all outputs, or put the old ones back if any step fails.
 
     This covers errors and Ctrl+C. After a power cut, run the pipeline again.
@@ -172,8 +276,7 @@ def _publish(staging: Path, data_dir: Path) -> None:
     backups: list[tuple[Path, Path]] = []
     written: list[Path] = []
     try:
-        for name in OUTPUT_FILES:
-            target = data_dir / name
+        for name, target in targets.items():
             target.parent.mkdir(parents=True, exist_ok=True)
             backup = _backup_of(target)
             # Note each move before making it, so an interrupt cannot fall between.
@@ -186,8 +289,8 @@ def _publish(staging: Path, data_dir: Path) -> None:
     except BaseException:  # includes Ctrl+C
         _restore(written, backups)
         raise
-    for name in OUTPUT_FILES:
-        _delete(_backup_of(data_dir / name))
+    for target in targets.values():
+        _delete(_backup_of(target))
 
 
 def _restore(written: list[Path], backups: list[tuple[Path, Path]]) -> None:
@@ -217,9 +320,14 @@ def _delete(path: Path) -> None:
 
 def main(arguments: list[str]) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if arguments != ["clean"]:
-        log.error("usage: python -m nightowl.pipeline clean")
+    commands = {"clean": _clean_command, "economics": _economics_command}
+    if len(arguments) != 1 or arguments[0] not in commands:
+        log.error("usage: python -m nightowl.pipeline clean|economics")
         return 2
+    return commands[arguments[0]]()
+
+
+def _clean_command() -> int:
     try:
         summary = run_cleaning(RAW_DIR, DATA_DIR, RAW_HASHES, REAL_DATA_EXPECTED)
     except (CleaningError, ChecksFailedError, OSError, duckdb.Error) as error:
@@ -228,6 +336,24 @@ def main(arguments: list[str]) -> int:
     log.info("all %d checks passed", len(summary["checks"]))
     for name, count in summary["rule_counts"].items():
         log.info("%s: %s", name, f"{count:,}")
+    return 0
+
+
+def _economics_command() -> int:
+    targets = [*TABLE_TARGETS, *RANGE_TARGETS]
+    try:
+        checks = run_economics(RAW_DIR, DATA_DIR, OUTPUT_DIR, LAUNCH_NIGHTS, targets)
+    except (
+        CleaningError,
+        ModelError,
+        ChecksFailedError,
+        ValueError,
+        OSError,
+        duckdb.Error,
+    ) as error:
+        log.error("economics stopped: %s", error)
+        return 1
+    log.info("all %d checks passed", len(checks))
     return 0
 
 

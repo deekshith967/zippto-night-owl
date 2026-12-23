@@ -1,4 +1,4 @@
-"""Fixed values approved in the design document and the data cleaning plan."""
+"""Fixed values approved in the design document, the cleaning plan and the M2 plan."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 SQL_DIR = PROJECT_ROOT / "sql"
+OUTPUT_DIR = PROJECT_ROOT / "outputs"
 
 # All times are IST. Each window includes its start and excludes its end.
 WINDOW_START = pd.Timestamp("2026-08-03 00:00:00")
@@ -16,6 +17,21 @@ WINDOW_END = pd.Timestamp("2026-11-23 00:00:00")
 NIGHT_LAUNCH = pd.Timestamp("2026-09-28 00:00:00")
 NIGHT_END_HOUR = 4
 UTC_TO_IST = pd.Timedelta(hours=5, minutes=30)
+# Every night from launch to the end of the data: 56 of them.
+LAUNCH_NIGHTS = pd.date_range(NIGHT_LAUNCH, WINDOW_END, inclusive="left")
+
+# First and last hour of each band, both included.
+HOUR_BANDS = {
+    "00": (0, 0),
+    "01": (1, 1),
+    "02": (2, 2),
+    "03": (3, 3),
+    "04-05": (4, 5),
+    "06-11": (6, 11),
+    "12-16": (12, 16),
+    "17-21": (17, 21),
+    "22-23": (22, 23),
+}
 
 # Keys are the raw spelling after trimming and lower-casing.
 CITY_MAP = {

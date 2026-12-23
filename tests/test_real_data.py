@@ -6,8 +6,20 @@ import pandas as pd
 import pytest
 
 from nightowl.clean import clean_orders, read_orders, verify_raw_files
-from nightowl.config import RAW_DIR, RAW_HASHES, REAL_DATA_EXPECTED
+from nightowl.config import (
+    DATA_DIR,
+    LAUNCH_NIGHTS,
+    NIGHT_END_HOUR,
+    RAW_DIR,
+    RAW_HASHES,
+    REAL_DATA_EXPECTED,
+)
+from nightowl.economics_checks import check_targets, run_economics_checks
+from nightowl.eda import explore
 from nightowl.quality import observe, run_checks
+from nightowl.targets import RANGE_TARGETS, TABLE_TARGETS
+from nightowl.uncertainty import uncertainty_tables
+from nightowl.unit_economics import calculate
 from tests.test_clean import BUSINESS_COLUMNS
 
 pytestmark = [
@@ -83,3 +95,36 @@ def test_close_pairs_are_kept(result):
     assert seen["close_pairs"] == 202
     assert seen["close_pairs_both_kept"] == 191
     assert seen["close_pairs_with_a_cancelled_order"] == 11
+
+
+@pytest.fixture(scope="module")
+def economics():
+    if not (DATA_DIR / "audit" / "dq_summary.json").exists():
+        pytest.skip("the clean command has not run")
+    return calculate(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
+
+
+def test_every_m2_check_and_every_number_in_the_m2_plan(economics):
+    checks = run_economics_checks(economics, RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
+    tables = {**economics.tables, **uncertainty_tables(economics.store_nights)}
+    targets = check_targets(tables, [*TABLE_TARGETS, *RANGE_TARGETS])
+    assert [c for c in [*checks, *targets] if not c.passed] == []
+    assert (len(checks), len(targets)) == (39, 203)
+
+
+def test_exploratory_numbers_in_the_m2_plan(economics):
+    tables = explore(economics.orders, economics.store_nights)
+    medians = tables["baskets"].set_index(["city", "period"])["median_gmv"]
+    assert round(medians["All", "night"]) == 429
+    assert round(medians["All", "day"]) == 520
+    weeks = tables["orders_by_week"].set_index(["period", "week"])["orders"]
+    assert (weeks["night", 9], weeks["night", 16]) == (3946, 3538)
+    stores = tables["night_stores"].set_index("store_id")["margin"]
+    assert stores[stores > 0].round().to_dict() == {"SBEN01": 637}
+    night = economics.orders[economics.orders["since_launch"]].query("period == 'night'")
+    assert round(100 * (night["delivery_fee"] == 0).mean()) == 54  # stated on the review page
+    # The trap in E4: the same orders, but refunds counted at their own hour.
+    recent = economics.orders[economics.orders["since_launch"]]
+    at_night = recent[recent["refund_time_ist"].dt.hour < NIGHT_END_HOUR]
+    night_gmv = economics.tables["night_total"]["gmv"].iloc[0]
+    assert round(100 * at_night["refund_amount"].sum() / night_gmv, 2) == 3.63

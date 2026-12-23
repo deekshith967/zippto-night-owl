@@ -2,6 +2,15 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 23 December 2026: M2 unit economics
+
+- Carried out the approved M2 plan. Results, reviews and limits are in the [M2 report](docs/reports/2026-12-23-m2-unit-economics.md).
+- The night service lost ₹6,31,513 since launch, or ₹21.52 per order. No city makes money at night over the eight weeks.
+- Wrote the calculations, a second calculation in SQL, the ranges, the exploratory tables, a local review page and the `economics` command.
+- Every target in the plan was reproduced. All 246 checks and 539 tests pass, two runs give identical files, and the raw files are unchanged.
+- Five AI reviews took place: database, Python, statistics, code and security. They found no wrong result. Their medium findings were gaps in checks and tests, wording on the review page and missing checklist entries. All are fixed except one known limit on a range target, explained in the report.
+- Nothing has been published. M3 has not started.
+
 ## 23 December 2026: M1 quality gate and M2 plan
 
 - D14 was approved: a refund leaves with its order when the order is outside the window.

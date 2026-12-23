@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 23 December 2026, over the full local history (`ec4f722`, `e2889b2`) and the files in the commit that adds this list.
+Last checked: 23 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`) and the files in the M2 commit.
 
 ## 1. Personal details
 
@@ -25,9 +25,20 @@ These files show results for the 12 official questions. They are preliminary, an
 | `docs/reports/2026-12-23-m1-data-quality.md` | Issue table and totals | 1, 10, 11 | `e2889b2` |
 | `nightowl/config.py` and `tests/` | Expected counts | 1, 10, 11 | `e2889b2` |
 | `DEVELOPMENT_LOG.md` | M1 entry | 1 | `e2889b2` |
-| `docs/plans/2026-12-23-m2-unit-economics-plan.md` | Parts 1 to 6 | 1 to 7 and 9 | The commit that adds this list |
+| `docs/plans/2026-12-23-m2-unit-economics-plan.md` | Parts 1 to 6 | 1 to 7 and 9 | `516f7df` |
+| `docs/reports/2026-12-23-m2-unit-economics.md` | All results. The number of night customers is part of question 8 | 3 to 9 | The M2 commit |
+| `outputs/unit_economics.json` | All tables | 2 to 7 and 9 | The M2 commit |
+| `outputs/eda.json` | All tables. The number of night customers is part of question 8 | 3, 4, 5, 8 and 9 | The M2 commit |
+| `nightowl/targets.py` | Expected results | 2 to 7 and 9 | The M2 commit |
+| `nightowl/review.py` | The approved Bengaluru sentence | 6 | The M2 commit |
+| `tests/test_real_data.py` | M2 tests: supporting figures, such as median order values | 4 and 9 | The M2 commit |
+| `tests/test_review.py` | Number-formatting tests that use real totals | 5 and 6 | The M2 commit |
+| `DEVELOPMENT_LOG.md` | M2 entry | 6 and 7 | The M2 commit |
+| `docs/ai_log.md` | Bengaluru margins and refund rates in the list of mistakes | 6 and 9 | `516f7df` |
 
-**Action:** remove the reference values from the design document, or replace them with a link to the final answer table. Decide whether the other files are published as they are. Results that M2 and later stages add need the same decision.
+`outputs/m2_review.html` also shows draft answers. Git ignores it, so keep it out of any public repository.
+
+**Action:** remove the reference values from the design document, or replace them with a link to the final answer table. Decide whether the other files are published as they are. Results that later stages add need the same decision.
 
 ## 3. Why deleting text is not enough
 

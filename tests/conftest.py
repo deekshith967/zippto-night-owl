@@ -12,11 +12,18 @@ Hand calculation for ORDERS_CSV (26 raw rows):
     Refunds    60.40
 """
 
+import hashlib
 import io
+import json
+import shutil
 from pathlib import Path
 
 import pandas as pd
 import pytest
+
+from nightowl import pipeline
+from nightowl.clean import clean_orders, read_orders, read_stores
+from nightowl.unit_economics import Economics, calculate, night_orders
 
 STORES_CSV = """store_id,city,night_enabled
 SBEN00,Bengaluru,True
@@ -93,3 +100,152 @@ def raw() -> pd.DataFrame:
 @pytest.fixture
 def raw_dir(tmp_path: Path, raw: pd.DataFrame, stores: pd.DataFrame) -> Path:
     return write_raw(tmp_path / "raw", raw, stores)
+
+
+# --- M2: the hand-worked example in Part 9 of the M2 plan ----------------------
+#
+# Two nights, 28 and 29 September. Store A is SBEN00, B is SHYD00 and C is
+# SBEN01, which is closed at night. Order 7 is cancelled and recorded twice.
+
+EXAMPLE_STORES_CSV = """store_id,city,night_enabled
+SBEN00,Bengaluru,True
+SHYD00,Hyderabad,True
+SBEN01,Bengaluru,False
+"""
+
+EXAMPLE_ORDERS_CSV = """\
+order_id,customer_id,store_id,rider_id,city,created_at,source_system,status,gmv,discount,delivery_fee,promo_code,promised_minutes,delivered_minutes,is_test
+O0000001,C000001,SBEN00,RBEN001,Bengaluru,2026-09-28 00:00:00,app,DELIVERED,500.00,0.0,25.0,,15,9.0,False
+O0000002,C000001,SBEN00,RBEN001,BLR,2026-09-27T22:29:59Z,legacy_pos,DELIVERED,400.00,50.0,0.0,NIGHT15,15,15.0,False
+O0000002-R,C000001,SBEN00,RBEN001,Bengaluru,2026-09-28 09:59:59,app,REFUNDED,-100.00,0.0,0.0,,15,,False
+O0000003,C000002,SHYD00,RHYD001,Hyd,2026-09-29 01:30:00,app,DELIVERED,300.00,0.0,25.0,,15,18.0,False
+O0000004,C000003,SBEN01,RBEN001,Bangalore,2026-09-28 04:00:00,app,DELIVERED,600.00,0.0,15.0,,10,10.0,False
+O0000005,C000001,SBEN00,RBEN001,Bengaluru,2026-09-28 22:00:00,app,DELIVERED,1000.00,75.0,15.0,SAVE15,10,16.0,False
+O0000006,C000004,SBEN00,RBEN001,Bengaluru,2026-09-27 23:59:59,app,DELIVERED,800.00,0.0,15.0,,10,9.0,False
+O0000007,C000002,SBEN00,RBEN001,Bengaluru,2026-09-29 02:00:00,app,CANCELLED,350.00,0.0,25.0,,15,,False
+O0000007,C000002,SBEN00,RBEN001,BLR,2026-09-28T20:30:00Z,legacy_pos,CANCELLED,350.00,0.0,25.0,,15,,False
+"""
+
+EXAMPLE_COST_SHEET = {
+    "gross_margin_on_goods": 0.22,
+    "packaging_cost_per_order": 7.0,
+    "night_store_cost_per_store_per_night_inr": 2300.0,
+}
+EXAMPLE_RIDER_COSTS = [58] * 4 + [42] * 2 + [34] * 16 + [42] * 2
+EXAMPLE_NIGHTS = pd.date_range("2026-09-28", "2026-09-29")
+
+
+def write_costs(folder: Path, sheet: dict | None = None, rider: list | None = None) -> Path:
+    """Write the two cost files. `rider` holds the cost for hours 0, 1, 2 and so on."""
+    sheet = EXAMPLE_COST_SHEET if sheet is None else sheet
+    rider = EXAMPLE_RIDER_COSTS if rider is None else rider
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "cost_sheet.json").write_text(json.dumps(sheet), encoding="utf-8")
+    lines = ["hour,rider_cost_per_order", *(f"{hour},{cost}" for hour, cost in enumerate(rider))]
+    (folder / "cost_rider_by_hour.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return folder
+
+
+def write_example(folder: Path) -> Path:
+    """The example as raw files. Returns the folder that holds them."""
+    write_raw(folder / "raw", _read(EXAMPLE_ORDERS_CSV), _read(EXAMPLE_STORES_CSV))
+    return write_costs(folder / "raw")
+
+
+def clean_example(folder: Path, cost_sheet: dict | None = None) -> tuple[Path, Path]:
+    """The example as raw files, and what the M1 pipeline makes of them."""
+    raw_dir = write_costs(write_example(folder), cost_sheet)
+    raw_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
+    pipeline.run_cleaning(raw_dir, folder, raw_hashes, expected=None)
+    return raw_dir, folder
+
+
+TWO_WEEKS = pd.date_range("2026-09-28", periods=14)
+
+
+def two_weeks_orders() -> pd.DataFrame:
+    """Three cities, 14 nights, 1 to 3 night orders per store and one order at noon."""
+    header = EXAMPLE_ORDERS_CSV.splitlines()[0]
+    cities = [("SBEN00", "Bengaluru"), ("SGUR00", "Gurugram"), ("SHYD00", "Hyderabad")]
+    lines = []
+    for night, date in enumerate(TWO_WEEKS):
+        for place, (store, city) in enumerate(cities):
+            hours = [*range(1 + (night + place) % 3), 12]
+            for hour in hours:
+                number = len(lines) + 1
+                time = f"{date:%Y-%m-%d} {hour:02d}:{night:02d}:00"
+                night_order = hour < 4
+                promo = "NIGHT15" if hour == 1 else ""
+                lines.append(
+                    f"O{number:07d},C{number % 40:06d},{store},R{store[1:4]}001,{city},{time},app,"
+                    f"DELIVERED,{300 + 10 * night + 50 * place}.00,{20.0 if promo else 0.0},"
+                    f"{25.0 if night_order else 15.0},{promo},{15 if night_order else 10},"
+                    f"{8 + (night + hour) % 9}.0,False"
+                )
+    # Two cancelled orders that must not count: one before launch, and one test order.
+    lines.append(
+        "O0009001,C000001,SBEN00,RBEN001,Bengaluru,2026-09-20 01:00:00,app,CANCELLED,"
+        "350.00,0.0,25.0,,15,,False"
+    )
+    lines.append(
+        "T0000001,C_TEST_QA,SBEN00,RBEN001,Bengaluru,2026-09-29 01:00:00,app,CANCELLED,"
+        "350.00,0.0,25.0,,15,,True"
+    )
+    refund = "O0000001-R,C000001,SBEN00,RBEN001,Bengaluru,2026-09-28 09:00:00,app,REFUNDED"
+    lines.append(f"{refund},-60.00,0.0,0.0,,15,,False")
+    return _read("\n".join([header, *lines]) + "\n")
+
+
+@pytest.fixture(scope="session")
+def two_weeks_source(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Two whole weeks, cleaned. Copy it before changing anything: see `two_weeks`."""
+    folder = tmp_path_factory.mktemp("two_weeks")
+    stores = _read(EXAMPLE_STORES_CSV.replace("SBEN01,Bengaluru,False", "SGUR00,Gurugram,True"))
+    raw_dir = write_costs(write_raw(folder / "raw", two_weeks_orders(), stores))
+    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
+    pipeline.run_cleaning(raw_dir, folder / "data", hashes, expected=None)
+    return folder
+
+
+@pytest.fixture
+def two_weeks(two_weeks_source: Path, tmp_path: Path) -> Path:
+    """A copy that a test may change. Holds raw/ and data/."""
+    return Path(shutil.copytree(two_weeks_source, tmp_path / "project"))
+
+
+@pytest.fixture
+def example_stores() -> pd.DataFrame:
+    return _read(EXAMPLE_STORES_CSV)
+
+
+@pytest.fixture
+def example_raw_dir(tmp_path: Path) -> Path:
+    return write_example(tmp_path / "example")
+
+
+@pytest.fixture
+def example_orders(example_raw_dir: Path) -> pd.DataFrame:
+    """Orders 1 to 6, cleaned by the M1 code."""
+    return clean_orders(read_orders(example_raw_dir), read_stores(example_raw_dir)).orders
+
+
+@pytest.fixture(scope="session")
+def example_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Raw and data folders of the example. Shared by many tests, so never change them."""
+    return clean_example(tmp_path_factory.mktemp("example"))
+
+
+@pytest.fixture(scope="session")
+def example(example_dirs: tuple[Path, Path]) -> Economics:
+    """The example after every step. Shared by many tests, so never change it."""
+    return calculate(*example_dirs, EXAMPLE_NIGHTS)
+
+
+@pytest.fixture(scope="session")
+def example_since_launch(example: Economics) -> pd.DataFrame:
+    return example.orders[example.orders["since_launch"]]
+
+
+@pytest.fixture(scope="session")
+def example_night(example: Economics) -> pd.DataFrame:
+    return night_orders(example.orders)

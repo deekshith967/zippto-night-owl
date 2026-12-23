@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Owl: M2 review</title>
+<style>
+:root { color-scheme: light; }
+body { margin: 0 auto; max-width: 1040px; padding: 24px 20px 64px; background: #fff; color: #191919;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { font-size: 28px; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 0 0 4px; }
+section { border-top: 1px solid #e6e6e6; margin-top: 36px; padding-top: 24px; }
+p, li { max-width: 75ch; }
+.basis { color: #666; font-size: 14px; margin: 0 0 12px; }
+.notice { background: #fff6e0; border-left: 4px solid #f2a600; padding: 10px 16px; }
+.notice ul { margin: 0; padding-left: 18px; }
+.table { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid #e6e6e6; padding: 6px 12px; text-align: right; white-space: nowrap; }
+th { color: #666; font-weight: 600; vertical-align: bottom; white-space: normal; min-width: 72px; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+nav { columns: 2; font-size: 14px; margin-top: 16px; }
+nav a { color: #1b64be; display: block; padding: 2px 0; }
+@media (max-width: 640px) { nav { columns: 1; } }
+</style>
+<script>{{ plotly_js }}</script>
+</head>
+<body>
+<header>
+<h1>Night Owl: M2 review</h1>
+<p>Night means orders placed from 00:00:00 to 03:59:59 IST. Since launch means 28 September to
+22 November 2026, which is weeks 9 to 16.</p>
+<p>Margins, refunds, cancellations, break-even figures and overall delivery times were calculated twice, in Python and in
+SQL, and compared before this page was written. The 95% ranges, and the tables about order times, medians, delivery times
+by city, discounts and customers, rest on tests with known answers.</p>
+<p class="notice">Local review copy with draft answers. Do not publish.</p>
+<nav aria-label="Sections">
+{% for part in parts %}
+<a href="#{{ part.id }}">{{ part.section.title }}</a>
+{% endfor %}
+<a href="#limits">What this analysis cannot show</a>
+</nav>
+</header>
+<main>
+{% for part in parts %}
+<section id="{{ part.id }}">
+<h2>{{ part.section.title }}</h2>
+<p class="basis">Based on {{ part.section.basis }}.</p>
+{% if part.section.warnings %}
+<div class="notice"><ul>
+{% for warning in part.section.warnings %}
+<li>{{ warning }}</li>
+{% endfor %}
+</ul></div>
+{% endif %}
+{% for paragraph in part.section.text %}
+<p>{{ paragraph }}</p>
+{% endfor %}
+{% if part.chart %}
+{{ part.chart }}
+{% endif %}
+<div class="table"><table>
+<thead><tr>{% for heading in part.headings %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in part.cells %}
+<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+{% endfor %}
+<section id="limits">
+<h2>What this analysis cannot show</h2>
+<ul>
+{% for limit in limits %}
+<li>{{ limit }}</li>
+{% endfor %}
+</ul>
+</section>
+</main>
+</body>
+</html>

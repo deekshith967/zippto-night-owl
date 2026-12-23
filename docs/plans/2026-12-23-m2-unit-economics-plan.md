@@ -1,6 +1,6 @@
 # M2 Plan: Exploratory Analysis and Unit Economics
 
-**Status:** approved on 23 December 2026, with the four decisions in Part 12.
+**Status:** approved and carried out on 23 December 2026, with the four decisions in Part 12. Results are in the [M2 report](../reports/2026-12-23-m2-unit-economics.md).
 
 **Goal:** show where night orders make or lose money, by city and hour, with every rupee traceable to the cleaned orders and the cost files.
 
@@ -235,6 +235,8 @@ Its use is to show the size of the volume problem and to suggest a trial, not to
 | `outputs/unit_economics.json`, `outputs/eda.json` | Grouped results only | Yes, local |
 | `outputs/m2_review.html` | Charts and tables for your review | No; it can be rebuilt |
 
+**Added while building,** to keep the other files short: `nightowl/targets.py` (the numbers in Part 3), `nightowl/review.py` and `nightowl/templates/review.html` (the review page), `tests/test_review.py` and `tests/test_economics_pipeline.py`.
+
 No new packages are needed. Nothing is published. The design also places the `users` table and the experiment group in `model.py`; both wait for M4.
 
 ## Part 9. Tasks
@@ -311,54 +313,54 @@ Order 7 is for store A on 29 September at 02:00. The raw rows hold it twice, the
 
 **Produces:** `read_costs(raw_dir: Path) -> Costs`; `load_clean_orders(raw_dir: Path, data_dir: Path) -> DataFrame`; `load_cancelled_orders(raw_dir: Path, data_dir: Path) -> DataFrame`; `add_economics(orders, costs) -> DataFrame`; `build_store_nights(orders, stores, costs, nights) -> DataFrame`
 
-- [ ] Test the example's net revenue and direct contribution for all six orders.
-- [ ] Test the edges: 00:00:00, 03:59:59, 04:00:00, 22:00:00, and the last second before launch.
-- [ ] Test that these stop the run: a missing or repeated hour in the cost file, a missing or negative cost, a changed cleaned file, a night order at store C, an unknown store.
-- [ ] Test that each order gets its own hour's rider cost, using a cost file where all 24 hours differ. In the real file hours 0 to 3 all cost ₹58, which would hide a mistake.
-- [ ] Test that the cancelled order is found once, at 02:00 IST, although the raw rows hold it twice.
-- [ ] Test the two idle store-nights, and that shared plus idle cost is 9,200.
-- [ ] Implement, then run on the real data: 896 store-nights, ₹20,60,800.
+- [x] Test the example's net revenue and direct contribution for all six orders.
+- [x] Test the edges: 00:00:00, 03:59:59, 04:00:00, 22:00:00, and the last second before launch.
+- [x] Test that these stop the run: a missing or repeated hour in the cost file, a missing or negative cost, a changed cleaned file, a night order at store C, an unknown store.
+- [x] Test that each order gets its own hour's rider cost, using a cost file where all 24 hours differ. In the real file hours 0 to 3 all cost ₹58, which would hide a mistake.
+- [x] Test that the cancelled order is found once, at 02:00 IST, although the raw rows hold it twice.
+- [x] Test the two idle store-nights, and that shared plus idle cost is 9,200.
+- [x] Implement, then run on the real data: 896 store-nights, ₹20,60,800.
 
 ### Task 2: Measures and the margin build-up (`metrics.py`, `unit_economics.py`)
 
 **Produces:** `summarise(orders, by: list[str]) -> DataFrame` (totals first, then ratios); `margin_build_up(orders, store_nights, by)`; `refund_views(...)`; `hour_views(...)`; `break_even(...)`; `store_scenario(...)`
 
-- [ ] Test every margin, refund, hour, break-even and store-count result in the hand-worked tables.
-- [ ] Test the combined city × hour table: Bengaluru 00 = -1,080, 03 = -1,138, idle -2,300; Hyderabad 01 = -2,274, idle -2,300.
-- [ ] Test break-even with zero, negative and no contribution: "cannot be calculated", never infinity or a negative count.
-- [ ] Test that a group with no orders returns "no orders", and that a store cost with no orders still appears in the city total.
-- [ ] Test that total ÷ total is used, with unequal store-nights where averaging averages gives another answer.
-- [ ] Test that delivered exactly at the promised minute counts as on time.
-- [ ] Implement, then compare with Part 3.
+- [x] Test every margin, refund, hour, break-even and store-count result in the hand-worked tables.
+- [x] Test the combined city × hour table: Bengaluru 00 = -1,080, 03 = -1,138, idle -2,300; Hyderabad 01 = -2,274, idle -2,300.
+- [x] Test break-even with zero, negative and no contribution: "cannot be calculated", never infinity or a negative count.
+- [x] Test that a group with no orders returns "no orders", and that a store cost with no orders still appears in the city total.
+- [x] Test that total ÷ total is used, with unequal store-nights where averaging averages gives another answer.
+- [x] Test that delivered exactly at the promised minute counts as on time.
+- [x] Implement, then compare with Part 3.
 
 ### Task 3: Second calculation and checks (`unit_economics.sql`, `economics_checks.py`)
 
-- [ ] For each of U1 to U11 and U14, damage a correct result and expect that check, by name, to fail. Include one changed cell in each column, a missing store-night, a repeated order, a stale input and a swapped pair of cities with unchanged totals.
-- [ ] Implement, then run on the real data and compare with Part 3, except the ranges. U12 and the rest of U13 follow in Task 5, when their inputs exist.
+- [x] For each of U1 to U11 and U14, damage a correct result and expect that check, by name, to fail. Include one changed cell in each column, a missing store-night, a repeated order, a stale input and a swapped pair of cities with unchanged totals.
+- [x] Implement, then run on the real data and compare with Part 3, except the ranges. U12 and the rest of U13 follow in Task 5, when their inputs exist.
 
 ### Task 4: Uncertainty (`uncertainty.py`)
 
-- [ ] Test that identical nights give a range of zero width, and that the same seed gives the same answer.
-- [ ] Test that store cost stays fixed in every resample: 4 stores × 56 nights in each city.
-- [ ] Test that both cities use the same nights: when two cities rise and fall together every night, the range of their difference has zero width.
-- [ ] Test that whole nights are picked, not orders or store-nights: with a strong effect shared by all stores on a night, the range must be close to the one worked out by formula, and clearly wider than picking store-nights.
-- [ ] Test that the weekly version picks blocks of seven nights in a row.
-- [ ] Test on simulated data with a known margin that 92% to 97% of ranges contain it. Keep this under a minute.
-- [ ] Implement, then compare every range in Part 3: by night, by week, first and last four weeks, and Hyderabad minus Gurugram. Each end must match within ₹0.25.
+- [x] Test that identical nights give a range of zero width, and that the same seed gives the same answer.
+- [x] Test that store cost stays fixed in every resample: 4 stores × 56 nights in each city.
+- [x] Test that both cities use the same nights: when two cities rise and fall together every night, the range of their difference has zero width.
+- [x] Test that whole nights are picked, not orders or store-nights: with a strong effect shared by all stores on a night, the range must be close to the one worked out by formula, and clearly wider than picking store-nights.
+- [x] Test that the weekly version picks blocks of seven nights in a row.
+- [x] Test on simulated data with a known margin that 92% to 97% of ranges contain it. Keep this under a minute.
+- [x] Implement, then compare every range in Part 3: by night, by week, first and last four weeks, and Hyderabad minus Gurugram. Each end must match within ₹0.25.
 
 ### Task 5: Exploratory tables, charts and review page (`eda.py`, `charts.py`)
 
-- [ ] Test each table on the hand-worked example, including the two delivery-time thresholds, the refund-time trap and the cancelled order.
-- [ ] Test that no output contains an order or customer ID (U12). Complete U13 with the ranges.
-- [ ] Implement. Look at every chart in a browser for readable labels, honest axes and matching numbers.
+- [x] Test each table on the hand-worked example, including the two delivery-time thresholds, the refund-time trap and the cancelled order.
+- [x] Test that no output contains an order or customer ID (U12). Complete U13 with the ranges.
+- [x] Implement. Look at every chart in a browser for readable labels, honest axes and matching numbers.
 
 ### Task 6: Run, review and accept
 
-- [ ] Run the whole suite, `ruff`, coverage (at least 80%), and both pipeline commands twice. Outputs must be identical and raw hashes unchanged.
-- [ ] Break a scratch copy of the code on purpose and confirm the tests notice.
-- [ ] Complete the reviews in Part 10, fix confirmed findings and run everything again.
-- [ ] Write the M2 report, and add any real AI mistakes to the AI log.
-- [ ] Commit locally only if every critical check passes. Then stop for your approval.
+- [x] Run the whole suite, `ruff`, coverage (at least 80%), and both pipeline commands twice. Outputs must be identical and raw hashes unchanged.
+- [x] Break a scratch copy of the code on purpose and confirm the tests notice.
+- [x] Complete the reviews in Part 10, fix confirmed findings and run everything again.
+- [x] Write the M2 report, and add any real AI mistakes to the AI log.
+- [x] Commit locally only if every critical check passes. Then stop for your approval.
 
 ## Part 10. Independent reviews
 
@@ -374,16 +376,16 @@ Claude Opus 5.6 writes and integrates everything. ECC agents only read and repor
 
 I checked each finding against the data or the plan text. All were right, and all are corrected above. The statistics and test design reviewers then checked the corrected plan: every finding is settled, and the two wording errors and one small detail they added are fixed too.
 
-**Still to come**
+**During M2.** All five agents ran and changed nothing. Each finding and what was done about it is in the [M2 report](../reports/2026-12-23-m2-unit-economics.md).
 
-| When | Agent | Question it must answer |
-|---|---|---|
-| After Tasks 1 to 3 | `ecc:database-reviewer` | Can it reproduce Part 3 with its own SQL? Could a check pass on a wrong result? |
-| After Tasks 1 to 4 | `ecc:python-reviewer` | Are the calculations, joins and rounding right? |
-| After Task 4 | `ecc:mle-reviewer` | Does the code do what Part 5 says? |
-| After Task 5 | `ecc:code-reviewer` | Does everything match this plan, and does each sentence match the numbers? |
-| Before commit | `ecc:security-reviewer` | Do any outputs reveal customers or row-level data? |
-| After fixes | Whoever raised a high or medium finding | Is it really settled? |
+| When | Agent | Question it must answer | Findings |
+|---|---|---|---|
+| After Tasks 1 to 3 | `ecc:database-reviewer` | Can it reproduce Part 3 with its own SQL? Could a check pass on a wrong result? | 2 medium, 5 low |
+| After Tasks 1 to 4 | `ecc:python-reviewer` | Are the calculations, joins and rounding right? | 3 low |
+| After Task 4 | `ecc:mle-reviewer` | Does the code do what Part 5 says? | 3 medium, 2 low |
+| After Task 5 | `ecc:code-reviewer` | Does everything match this plan, and does each sentence match the numbers? | 3 medium, 8 low |
+| Before commit | `ecc:security-reviewer` | Do any outputs reveal customers or row-level data? | 1 medium, 1 low |
+| After fixes | Whoever raised a high or medium finding | Is it really settled? | Settled, except one accepted limit on a range target |
 
 ## Part 11. Limits to state in the report
 

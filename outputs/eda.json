@@ -1,0 +1,1023 @@
+{
+  "status": "passed",
+  "tables": {
+    "orders_by_hour": [
+      {
+        "hour": 0,
+        "period": "night",
+        "orders": 12281
+      },
+      {
+        "hour": 1,
+        "period": "night",
+        "orders": 8796
+      },
+      {
+        "hour": 2,
+        "period": "night",
+        "orders": 5303
+      },
+      {
+        "hour": 3,
+        "period": "night",
+        "orders": 2963
+      },
+      {
+        "hour": 4,
+        "period": "day",
+        "orders": 0
+      },
+      {
+        "hour": 5,
+        "period": "day",
+        "orders": 0
+      },
+      {
+        "hour": 6,
+        "period": "day",
+        "orders": 1407
+      },
+      {
+        "hour": 7,
+        "period": "day",
+        "orders": 2922
+      },
+      {
+        "hour": 8,
+        "period": "day",
+        "orders": 4297
+      },
+      {
+        "hour": 9,
+        "period": "day",
+        "orders": 5903
+      },
+      {
+        "hour": 10,
+        "period": "day",
+        "orders": 7253
+      },
+      {
+        "hour": 11,
+        "period": "day",
+        "orders": 8763
+      },
+      {
+        "hour": 12,
+        "period": "day",
+        "orders": 8742
+      },
+      {
+        "hour": 13,
+        "period": "day",
+        "orders": 7191
+      },
+      {
+        "hour": 14,
+        "period": "day",
+        "orders": 7345
+      },
+      {
+        "hour": 15,
+        "period": "day",
+        "orders": 7226
+      },
+      {
+        "hour": 16,
+        "period": "day",
+        "orders": 8931
+      },
+      {
+        "hour": 17,
+        "period": "day",
+        "orders": 10199
+      },
+      {
+        "hour": 18,
+        "period": "day",
+        "orders": 11572
+      },
+      {
+        "hour": 19,
+        "period": "day",
+        "orders": 13255
+      },
+      {
+        "hour": 20,
+        "period": "day",
+        "orders": 13008
+      },
+      {
+        "hour": 21,
+        "period": "day",
+        "orders": 11713
+      },
+      {
+        "hour": 22,
+        "period": "day",
+        "orders": 8833
+      },
+      {
+        "hour": 23,
+        "period": "day",
+        "orders": 5823
+      }
+    ],
+    "orders_by_weekday": [
+      {
+        "period": "day",
+        "weekday": "Mon",
+        "orders": 20378
+      },
+      {
+        "period": "day",
+        "weekday": "Tue",
+        "orders": 20560
+      },
+      {
+        "period": "day",
+        "weekday": "Wed",
+        "orders": 20717
+      },
+      {
+        "period": "day",
+        "weekday": "Thu",
+        "orders": 20564
+      },
+      {
+        "period": "day",
+        "weekday": "Fri",
+        "orders": 20455
+      },
+      {
+        "period": "day",
+        "weekday": "Sat",
+        "orders": 20839
+      },
+      {
+        "period": "day",
+        "weekday": "Sun",
+        "orders": 20870
+      },
+      {
+        "period": "night",
+        "weekday": "Mon",
+        "orders": 4134
+      },
+      {
+        "period": "night",
+        "weekday": "Tue",
+        "orders": 4240
+      },
+      {
+        "period": "night",
+        "weekday": "Wed",
+        "orders": 4308
+      },
+      {
+        "period": "night",
+        "weekday": "Thu",
+        "orders": 4076
+      },
+      {
+        "period": "night",
+        "weekday": "Fri",
+        "orders": 4210
+      },
+      {
+        "period": "night",
+        "weekday": "Sat",
+        "orders": 4166
+      },
+      {
+        "period": "night",
+        "weekday": "Sun",
+        "orders": 4209
+      }
+    ],
+    "orders_by_week": [
+      {
+        "period": "day",
+        "week": 9,
+        "orders": 18008,
+        "index_first_week_100": 100.0
+      },
+      {
+        "period": "day",
+        "week": 10,
+        "orders": 18143,
+        "index_first_week_100": 100.749666814749
+      },
+      {
+        "period": "day",
+        "week": 11,
+        "orders": 18177,
+        "index_first_week_100": 100.93847179031542
+      },
+      {
+        "period": "day",
+        "week": 12,
+        "orders": 18097,
+        "index_first_week_100": 100.49422478898268
+      },
+      {
+        "period": "day",
+        "week": 13,
+        "orders": 17884,
+        "index_first_week_100": 99.31141714793425
+      },
+      {
+        "period": "day",
+        "week": 14,
+        "orders": 18157,
+        "index_first_week_100": 100.82741003998223
+      },
+      {
+        "period": "day",
+        "week": 15,
+        "orders": 17981,
+        "index_first_week_100": 99.8500666370502
+      },
+      {
+        "period": "day",
+        "week": 16,
+        "orders": 17936,
+        "index_first_week_100": 99.60017769880054
+      },
+      {
+        "period": "night",
+        "week": 9,
+        "orders": 3946,
+        "index_first_week_100": 100.0
+      },
+      {
+        "period": "night",
+        "week": 10,
+        "orders": 3766,
+        "index_first_week_100": 95.4384186517993
+      },
+      {
+        "period": "night",
+        "week": 11,
+        "orders": 3791,
+        "index_first_week_100": 96.07197161682717
+      },
+      {
+        "period": "night",
+        "week": 12,
+        "orders": 3560,
+        "index_first_week_100": 90.21794221996959
+      },
+      {
+        "period": "night",
+        "week": 13,
+        "orders": 3538,
+        "index_first_week_100": 89.66041561074506
+      },
+      {
+        "period": "night",
+        "week": 14,
+        "orders": 3637,
+        "index_first_week_100": 92.16928535225544
+      },
+      {
+        "period": "night",
+        "week": 15,
+        "orders": 3567,
+        "index_first_week_100": 90.39533705017739
+      },
+      {
+        "period": "night",
+        "week": 16,
+        "orders": 3538,
+        "index_first_week_100": 89.66041561074506
+      }
+    ],
+    "baskets": [
+      {
+        "city": "All",
+        "period": "day",
+        "orders": 144383,
+        "mean_gmv": 575.3007707278558,
+        "median_gmv": 519.79
+      },
+      {
+        "city": "All",
+        "period": "night",
+        "orders": 29343,
+        "mean_gmv": 475.07597246361996,
+        "median_gmv": 429.37
+      },
+      {
+        "city": "Bengaluru",
+        "period": "day",
+        "orders": 48679,
+        "mean_gmv": 574.4222857905874,
+        "median_gmv": 520.13
+      },
+      {
+        "city": "Bengaluru",
+        "period": "night",
+        "orders": 10070,
+        "mean_gmv": 477.3213753723932,
+        "median_gmv": 432.94
+      },
+      {
+        "city": "Gurugram",
+        "period": "day",
+        "orders": 25770,
+        "mean_gmv": 577.495085758634,
+        "median_gmv": 523.3
+      },
+      {
+        "city": "Gurugram",
+        "period": "night",
+        "orders": 5239,
+        "mean_gmv": 471.39121206337086,
+        "median_gmv": 424.91
+      },
+      {
+        "city": "Hyderabad",
+        "period": "day",
+        "orders": 25581,
+        "mean_gmv": 575.1452648450021,
+        "median_gmv": 518.26
+      },
+      {
+        "city": "Hyderabad",
+        "period": "night",
+        "orders": 5061,
+        "mean_gmv": 478.21157873937955,
+        "median_gmv": 433.59
+      },
+      {
+        "city": "Mumbai",
+        "period": "day",
+        "orders": 44353,
+        "mean_gmv": 575.079686830654,
+        "median_gmv": 518.42
+      },
+      {
+        "city": "Mumbai",
+        "period": "night",
+        "orders": 8973,
+        "mean_gmv": 472.9388888888889,
+        "median_gmv": 426.42
+      }
+    ],
+    "service": [
+      {
+        "city": "All",
+        "period": "day",
+        "orders": 144383,
+        "on_time_pct": 66.58401612378188,
+        "average_minutes": 9.121946489545168,
+        "within_10_pct": 66.58401612378188,
+        "within_15_pct": 96.78771046452837,
+        "promised_minutes": "10"
+      },
+      {
+        "city": "All",
+        "period": "night",
+        "orders": 29343,
+        "on_time_pct": 80.31216985311659,
+        "average_minutes": 12.51439866407661,
+        "within_10_pct": 28.35088436765157,
+        "within_15_pct": 80.31216985311659,
+        "promised_minutes": "15"
+      },
+      {
+        "city": "Bengaluru",
+        "period": "day",
+        "orders": 48679,
+        "on_time_pct": 66.4557612111999,
+        "average_minutes": 9.13521230920931,
+        "within_10_pct": 66.4557612111999,
+        "within_15_pct": 96.79738696357772,
+        "promised_minutes": "10"
+      },
+      {
+        "city": "Bengaluru",
+        "period": "night",
+        "orders": 10070,
+        "on_time_pct": 80.25819265143991,
+        "average_minutes": 12.508639523336644,
+        "within_10_pct": 28.470705064548163,
+        "within_15_pct": 80.25819265143991,
+        "promised_minutes": "15"
+      },
+      {
+        "city": "Gurugram",
+        "period": "day",
+        "orders": 25770,
+        "on_time_pct": 66.20488940628638,
+        "average_minutes": 9.153667054714784,
+        "within_10_pct": 66.20488940628638,
+        "within_15_pct": 96.72487388436166,
+        "promised_minutes": "10"
+      },
+      {
+        "city": "Gurugram",
+        "period": "night",
+        "orders": 5239,
+        "on_time_pct": 79.91983202901316,
+        "average_minutes": 12.555067761023096,
+        "within_10_pct": 28.096965069669782,
+        "within_15_pct": 79.91983202901316,
+        "promised_minutes": "15"
+      },
+      {
+        "city": "Hyderabad",
+        "period": "day",
+        "orders": 25581,
+        "on_time_pct": 66.81130526562683,
+        "average_minutes": 9.104100699738087,
+        "within_10_pct": 66.81130526562683,
+        "within_15_pct": 96.90004300066455,
+        "promised_minutes": "10"
+      },
+      {
+        "city": "Hyderabad",
+        "period": "night",
+        "orders": 5061,
+        "on_time_pct": 80.08298755186722,
+        "average_minutes": 12.510966212211025,
+        "within_10_pct": 28.116972930250938,
+        "within_15_pct": 80.08298755186722,
+        "promised_minutes": "15"
+      },
+      {
+        "city": "Mumbai",
+        "period": "day",
+        "orders": 44353,
+        "on_time_pct": 66.8139697427457,
+        "average_minutes": 9.099249205239781,
+        "within_10_pct": 66.8139697427457,
+        "within_15_pct": 96.74881067796991,
+        "promised_minutes": "10"
+      },
+      {
+        "city": "Mumbai",
+        "period": "night",
+        "orders": 8973,
+        "on_time_pct": 80.73108213529477,
+        "average_minutes": 12.499052713696646,
+        "within_10_pct": 28.49660091385267,
+        "within_15_pct": 80.73108213529477,
+        "promised_minutes": "15"
+      }
+    ],
+    "refund_rates": [
+      {
+        "city": "All",
+        "period": "day",
+        "orders": 144383,
+        "refund_amount": 1503782.75,
+        "refund_rate_pct": 1.8103980846462955
+      },
+      {
+        "city": "All",
+        "period": "night",
+        "orders": 29343,
+        "refund_amount": 378998.28,
+        "refund_rate_pct": 2.718752410706824
+      },
+      {
+        "city": "Bengaluru",
+        "period": "day",
+        "orders": 48679,
+        "refund_amount": 511351.8,
+        "refund_rate_pct": 1.8287185074060308
+      },
+      {
+        "city": "Bengaluru",
+        "period": "night",
+        "orders": 10070,
+        "refund_amount": 133805.16,
+        "refund_rate_pct": 2.783764599962396
+      },
+      {
+        "city": "Gurugram",
+        "period": "day",
+        "orders": 25770,
+        "refund_amount": 266830.85,
+        "refund_rate_pct": 1.7929712600396361
+      },
+      {
+        "city": "Gurugram",
+        "period": "night",
+        "orders": 5239,
+        "refund_amount": 67463.41,
+        "refund_rate_pct": 2.73173400510887
+      },
+      {
+        "city": "Hyderabad",
+        "period": "day",
+        "orders": 25581,
+        "refund_amount": 258966.2,
+        "refund_rate_pct": 1.7601432634227685
+      },
+      {
+        "city": "Hyderabad",
+        "period": "night",
+        "orders": 5061,
+        "refund_amount": 58201.1,
+        "refund_rate_pct": 2.4047767715184616
+      },
+      {
+        "city": "Mumbai",
+        "period": "day",
+        "orders": 44353,
+        "refund_amount": 466633.9,
+        "refund_rate_pct": 1.82946985648587
+      },
+      {
+        "city": "Mumbai",
+        "period": "night",
+        "orders": 8973,
+        "refund_amount": 119528.61,
+        "refund_rate_pct": 2.8166259400315616
+      }
+    ],
+    "promos": [
+      {
+        "period": "day",
+        "promo_code": "SAVE15",
+        "orders": 25832,
+        "average_discount": 65.54300170331372,
+        "at_cap_pct": 53.2517807370703,
+        "share_of_orders_pct": 17.8913029927346
+      },
+      {
+        "period": "day",
+        "promo_code": "none",
+        "orders": 118551,
+        "average_discount": 0.0,
+        "at_cap_pct": 0.0,
+        "share_of_orders_pct": 82.10869700726539
+      },
+      {
+        "period": "night",
+        "promo_code": "NIGHT15",
+        "orders": 5317,
+        "average_discount": 59.823009215723154,
+        "at_cap_pct": 36.27985706225315,
+        "share_of_orders_pct": 18.120164945642912
+      },
+      {
+        "period": "night",
+        "promo_code": "none",
+        "orders": 24026,
+        "average_discount": 0.0,
+        "at_cap_pct": 0.0,
+        "share_of_orders_pct": 81.87983505435709
+      }
+    ],
+    "night_customers": [
+      {
+        "customers": 8968,
+        "orders": 29343,
+        "average_orders": 3.2719669937555755,
+        "median_orders": 3.0,
+        "most_orders": "withheld",
+        "top_10_pct_share_of_orders_pct": 20.352383873496233
+      }
+    ],
+    "night_stores": [
+      {
+        "city": "Bengaluru",
+        "store_id": "SBEN00",
+        "orders": 2517,
+        "orders_per_store_night": 44.94642857142857,
+        "direct_contribution_per_order": 48.80706444179579,
+        "margin_per_order": -2.364965752880412,
+        "margin": -5952.618799999997
+      },
+      {
+        "city": "Bengaluru",
+        "store_id": "SBEN01",
+        "orders": 2588,
+        "orders_per_store_night": 46.214285714285715,
+        "direct_contribution_per_order": 50.0141485316847,
+        "margin_per_order": 0.24598778979907224,
+        "margin": 636.616399999999
+      },
+      {
+        "city": "Bengaluru",
+        "store_id": "SBEN02",
+        "orders": 2494,
+        "orders_per_store_night": 44.535714285714285,
+        "direct_contribution_per_order": 48.89510825982357,
+        "margin_per_order": -2.748837209302328,
+        "margin": -6855.600000000006
+      },
+      {
+        "city": "Bengaluru",
+        "store_id": "SBEN03",
+        "orders": 2471,
+        "orders_per_store_night": 44.125,
+        "direct_contribution_per_order": 49.840501659247266,
+        "margin_per_order": -2.2841442331040063,
+        "margin": -5644.1204
+      },
+      {
+        "city": "Gurugram",
+        "store_id": "SGUR00",
+        "orders": 1269,
+        "orders_per_store_night": 22.660714285714285,
+        "direct_contribution_per_order": 48.37144964539007,
+        "margin_per_order": -53.12579227738376,
+        "margin": -67416.6304
+      },
+      {
+        "city": "Gurugram",
+        "store_id": "SGUR01",
+        "orders": 1340,
+        "orders_per_store_night": 23.928571428571427,
+        "direct_contribution_per_order": 45.793420000000005,
+        "margin_per_order": -50.32598298507462,
+        "margin": -67436.81719999999
+      },
+      {
+        "city": "Gurugram",
+        "store_id": "SGUR02",
+        "orders": 1308,
+        "orders_per_store_night": 23.357142857142858,
+        "direct_contribution_per_order": 49.36174051987768,
+        "margin_per_order": -49.10920749235474,
+        "margin": -64234.8434
+      },
+      {
+        "city": "Gurugram",
+        "store_id": "SGUR03",
+        "orders": 1322,
+        "orders_per_store_night": 23.607142857142858,
+        "direct_contribution_per_order": 47.28316127080182,
+        "margin_per_order": -50.144977912254156,
+        "margin": -66291.6608
+      },
+      {
+        "city": "Hyderabad",
+        "store_id": "SHYD00",
+        "orders": 1260,
+        "orders_per_store_night": 22.5,
+        "direct_contribution_per_order": 48.401990158730165,
+        "margin_per_order": -53.82023206349206,
+        "margin": -67813.49239999999
+      },
+      {
+        "city": "Hyderabad",
+        "store_id": "SHYD01",
+        "orders": 1263,
+        "orders_per_store_night": 22.553571428571427,
+        "direct_contribution_per_order": 49.667336025336496,
+        "margin_per_order": -52.31207806809185,
+        "margin": -66070.15460000001
+      },
+      {
+        "city": "Hyderabad",
+        "store_id": "SHYD02",
+        "orders": 1240,
+        "orders_per_store_night": 22.142857142857142,
+        "direct_contribution_per_order": 49.82211645161291,
+        "margin_per_order": -54.04885129032258,
+        "margin": -67020.5756
+      },
+      {
+        "city": "Hyderabad",
+        "store_id": "SHYD03",
+        "orders": 1298,
+        "orders_per_store_night": 23.178571428571427,
+        "direct_contribution_per_order": 50.6995748844376,
+        "margin_per_order": -48.53000909090909,
+        "margin": -62991.951799999995
+      },
+      {
+        "city": "Mumbai",
+        "store_id": "SMUM00",
+        "orders": 2169,
+        "orders_per_store_night": 38.732142857142854,
+        "direct_contribution_per_order": 49.316412632549564,
+        "margin_per_order": -10.065791147994467,
+        "margin": -21832.701
+      },
+      {
+        "city": "Mumbai",
+        "store_id": "SMUM01",
+        "orders": 2248,
+        "orders_per_store_night": 40.142857142857146,
+        "direct_contribution_per_order": 47.51346298932385,
+        "margin_per_order": -9.781910676156581,
+        "margin": -21989.735199999996
+      },
+      {
+        "city": "Mumbai",
+        "store_id": "SMUM02",
+        "orders": 2311,
+        "orders_per_store_night": 41.267857142857146,
+        "direct_contribution_per_order": 49.44255889225443,
+        "margin_per_order": -6.290889831241889,
+        "margin": -14538.246400000004
+      },
+      {
+        "city": "Mumbai",
+        "store_id": "SMUM03",
+        "orders": 2245,
+        "orders_per_store_night": 40.089285714285715,
+        "direct_contribution_per_order": 45.76351982182628,
+        "margin_per_order": -11.608417817371938,
+        "margin": -26060.898
+      }
+    ],
+    "night_city_weeks": [
+      {
+        "city": "Bengaluru",
+        "week": 9,
+        "orders": 1387,
+        "orders_per_store_night": 49.535714285714285,
+        "direct_contribution_per_order": 49.22744974765681,
+        "margin_per_order": 2.79630338860851,
+        "margin": 3878.472800000003
+      },
+      {
+        "city": "Bengaluru",
+        "week": 10,
+        "orders": 1302,
+        "orders_per_store_night": 46.5,
+        "direct_contribution_per_order": 50.47853133640553,
+        "margin_per_order": 1.0161657450076806,
+        "margin": 1323.0478000000003
+      },
+      {
+        "city": "Bengaluru",
+        "week": 11,
+        "orders": 1316,
+        "orders_per_store_night": 47.0,
+        "direct_contribution_per_order": 49.57960699088146,
+        "margin_per_order": 0.643436778115499,
+        "margin": 846.7627999999968
+      },
+      {
+        "city": "Bengaluru",
+        "week": 12,
+        "orders": 1221,
+        "orders_per_store_night": 43.607142857142854,
+        "direct_contribution_per_order": 50.19723226863227,
+        "margin_per_order": -2.5464204750204757,
+        "margin": -3109.179400000001
+      },
+      {
+        "city": "Bengaluru",
+        "week": 13,
+        "orders": 1230,
+        "orders_per_store_night": 43.92857142857143,
+        "direct_contribution_per_order": 47.079240487804874,
+        "margin_per_order": -5.278483089430896,
+        "margin": -6492.534200000002
+      },
+      {
+        "city": "Bengaluru",
+        "week": 14,
+        "orders": 1217,
+        "orders_per_store_night": 43.464285714285715,
+        "direct_contribution_per_order": 49.4069459326212,
+        "margin_per_order": -3.5100631059983574,
+        "margin": -4271.746800000001
+      },
+      {
+        "city": "Bengaluru",
+        "week": 15,
+        "orders": 1174,
+        "orders_per_store_night": 41.92857142857143,
+        "direct_contribution_per_order": 47.040118568994885,
+        "margin_per_order": -7.815077342419083,
+        "margin": -9174.900800000003
+      },
+      {
+        "city": "Bengaluru",
+        "week": 16,
+        "orders": 1223,
+        "orders_per_store_night": 43.67857142857143,
+        "direct_contribution_per_order": 51.990478331970564,
+        "margin_per_order": -0.6669215044971356,
+        "margin": -815.6449999999968
+      },
+      {
+        "city": "Gurugram",
+        "week": 9,
+        "orders": 642,
+        "orders_per_store_night": 22.928571428571427,
+        "direct_contribution_per_order": 44.87950280373832,
+        "margin_per_order": -55.43202367601246,
+        "margin": -35587.3592
+      },
+      {
+        "city": "Gurugram",
+        "week": 10,
+        "orders": 687,
+        "orders_per_store_night": 24.535714285714285,
+        "direct_contribution_per_order": 50.174094323144104,
+        "margin_per_order": -43.56680815138282,
+        "margin": -29930.3972
+      },
+      {
+        "city": "Gurugram",
+        "week": 11,
+        "orders": 686,
+        "orders_per_store_night": 24.5,
+        "direct_contribution_per_order": 49.303335276967935,
+        "margin_per_order": -44.57421574344023,
+        "margin": -30577.911999999997
+      },
+      {
+        "city": "Gurugram",
+        "week": 12,
+        "orders": 657,
+        "orders_per_store_night": 23.464285714285715,
+        "direct_contribution_per_order": 45.21811628614916,
+        "margin_per_order": -52.803192694063924,
+        "margin": -34691.6976
+      },
+      {
+        "city": "Gurugram",
+        "week": 13,
+        "orders": 632,
+        "orders_per_store_night": 22.571428571428573,
+        "direct_contribution_per_order": 48.36401139240506,
+        "margin_per_order": -53.53472278481012,
+        "margin": -33833.9448
+      },
+      {
+        "city": "Gurugram",
+        "week": 14,
+        "orders": 654,
+        "orders_per_store_night": 23.357142857142858,
+        "direct_contribution_per_order": 46.89084892966361,
+        "margin_per_order": -51.58009908256881,
+        "margin": -33733.3848
+      },
+      {
+        "city": "Gurugram",
+        "week": 15,
+        "orders": 662,
+        "orders_per_store_night": 23.642857142857142,
+        "direct_contribution_per_order": 48.69874320241692,
+        "margin_per_order": -48.58222356495468,
+        "margin": -32161.432
+      },
+      {
+        "city": "Gurugram",
+        "week": 16,
+        "orders": 619,
+        "orders_per_store_night": 22.107142857142858,
+        "direct_contribution_per_order": 47.71595444264943,
+        "margin_per_order": -56.322817770597744,
+        "margin": -34863.8242
+      },
+      {
+        "city": "Hyderabad",
+        "week": 9,
+        "orders": 697,
+        "orders_per_store_night": 24.892857142857142,
+        "direct_contribution_per_order": 45.31636470588235,
+        "margin_per_order": -47.07961807747489,
+        "margin": -32814.4938
+      },
+      {
+        "city": "Hyderabad",
+        "week": 10,
+        "orders": 649,
+        "orders_per_store_night": 23.178571428571427,
+        "direct_contribution_per_order": 51.08451278890601,
+        "margin_per_order": -48.14507118644068,
+        "margin": -31246.1512
+      },
+      {
+        "city": "Hyderabad",
+        "week": 11,
+        "orders": 656,
+        "orders_per_store_night": 23.428571428571427,
+        "direct_contribution_per_order": 47.72259115853659,
+        "margin_per_order": -50.448140548780486,
+        "margin": -33093.9802
+      },
+      {
+        "city": "Hyderabad",
+        "week": 12,
+        "orders": 608,
+        "orders_per_store_night": 21.714285714285715,
+        "direct_contribution_per_order": 48.51527565789473,
+        "margin_per_order": -57.40577697368422,
+        "margin": -34902.712400000004
+      },
+      {
+        "city": "Hyderabad",
+        "week": 13,
+        "orders": 614,
+        "orders_per_store_night": 21.928571428571427,
+        "direct_contribution_per_order": 53.38406840390879,
+        "margin_per_order": -51.50192508143323,
+        "margin": -31622.182
+      },
+      {
+        "city": "Hyderabad",
+        "week": 14,
+        "orders": 629,
+        "orders_per_store_night": 22.464285714285715,
+        "direct_contribution_per_order": 52.11071955484896,
+        "margin_per_order": -50.27401812400636,
+        "margin": -31622.3574
+      },
+      {
+        "city": "Hyderabad",
+        "week": 15,
+        "orders": 623,
+        "orders_per_store_night": 22.25,
+        "direct_contribution_per_order": 49.75773097913323,
+        "margin_per_order": -53.61305553772071,
+        "margin": -33400.933600000004
+      },
+      {
+        "city": "Hyderabad",
+        "week": 16,
+        "orders": 585,
+        "orders_per_store_night": 20.892857142857142,
+        "direct_contribution_per_order": 49.92587384615385,
+        "margin_per_order": -60.15959623931624,
+        "margin": -35193.3638
+      },
+      {
+        "city": "Mumbai",
+        "week": 9,
+        "orders": 1220,
+        "orders_per_store_night": 43.57142857142857,
+        "direct_contribution_per_order": 44.35735836065574,
+        "margin_per_order": -8.4295268852459,
+        "margin": -10284.022799999999
+      },
+      {
+        "city": "Mumbai",
+        "week": 10,
+        "orders": 1128,
+        "orders_per_store_night": 40.285714285714285,
+        "direct_contribution_per_order": 46.406342375886524,
+        "margin_per_order": -10.685856205673758,
+        "margin": -12053.645799999998
+      },
+      {
+        "city": "Mumbai",
+        "week": 11,
+        "orders": 1133,
+        "orders_per_store_night": 40.464285714285715,
+        "direct_contribution_per_order": 47.31339435127979,
+        "margin_per_order": -9.526852780229481,
+        "margin": -10793.924200000001
+      },
+      {
+        "city": "Mumbai",
+        "week": 12,
+        "orders": 1074,
+        "orders_per_store_night": 38.357142857142854,
+        "direct_contribution_per_order": 48.69256797020484,
+        "margin_per_order": -11.270188081936686,
+        "margin": -12104.182
+      },
+      {
+        "city": "Mumbai",
+        "week": 13,
+        "orders": 1062,
+        "orders_per_store_night": 37.92857142857143,
+        "direct_contribution_per_order": 49.35913935969869,
+        "margin_per_order": -11.281161958568736,
+        "margin": -11980.593999999997
+      },
+      {
+        "city": "Mumbai",
+        "week": 14,
+        "orders": 1137,
+        "orders_per_store_night": 40.607142857142854,
+        "direct_contribution_per_order": 49.41439419525066,
+        "margin_per_order": -7.225887247141601,
+        "margin": -8215.8338
+      },
+      {
+        "city": "Mumbai",
+        "week": 15,
+        "orders": 1108,
+        "orders_per_store_night": 39.57142857142857,
+        "direct_contribution_per_order": 49.600763898916966,
+        "margin_per_order": -8.521979783393503,
+        "margin": -9442.353600000002
+      },
+      {
+        "city": "Mumbai",
+        "week": 16,
+        "orders": 1111,
+        "orders_per_store_night": 39.67857142857143,
+        "direct_contribution_per_order": 49.37261530153015,
+        "margin_per_order": -8.593181278127815,
+        "margin": -9547.024400000002
+      }
+    ]
+  }
+}

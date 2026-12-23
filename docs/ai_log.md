@@ -29,14 +29,22 @@ AI reviewers share many of the same blind spots as the AI that wrote the code. S
 | 13 | Left a planned item out of the M1 report: one table with the raw count and fix for every issue | Planner, comparing the report with the design | Table added and checked |
 | 14 | The first draft of the M2 plan called Bengaluru "at or just below break-even" from its eight-week average. That hid a fall from +₹0.56 per order in the first four weeks to -₹4.28 in the last four | Statistics reviewer, confirmed by my own calculation | Weekly and half-period results added to the plan, and the wording changed |
 | 15 | The same draft said the night loss comes "from volume, not from the orders themselves", and marked only some store-count scenarios as unrealistic | Statistics reviewer, confirmed | Night rider cost added as a second cause. Every profitable scenario now carries a warning |
+| 16 | The first M2 review page overstated three things: that every figure had passed the checks, that the eight-week average hid changes in every city, and that low volume alone caused the loss | Code reviewer, confirmed against the tables | All three reworded. The page now says which figures were calculated twice, and names rider cost as a second cause |
+| 17 | The first M2 checks compared costs but not the other order columns. A changed city or order value could have passed | Database reviewer, confirmed by failing tests | Every column is now checked |
+| 18 | The test for resampling by week would also have passed a method that picks single nights | Statistics reviewer, who tried that method | Stronger test added |
+| 19 | The first set of M2 tests noticed only 48 of 55 deliberate errors. One of the seven had not been applied properly; the other six were real gaps | My own scratch-copy test | Tests added. A wider list of 60 is now fully noticed |
+| 20 | A test expected a night refund rate of 3.63% when a refund's own time is used, but got 3.71%. The test had included refunds of orders placed before launch | The test failed, and I recalculated the plan's number | The test was corrected. The plan's number was right and did not change |
+| 21 | Told the statistics reviewer that one range target "might not" pass with some other random seeds. That was too mild: 14 of 60 fail | Statistics reviewer; I measured the same 14 of 60 | The M2 report gives the figure. The limit was not changed |
 
-Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
+Items 16 to 21 did not change any M2 number. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
 
 ## Where reviewer advice was not followed
 
 - Dropping the row-order check (V7) from normal runs. It takes a few seconds and was part of the approved plan.
 - Combining two functions so the raw file is read once instead of twice. The saving is a few seconds, and separate functions are easier to explain.
 - Catching every unexpected error in the command. An unexpected error should be loud and show where it happened.
+- Adding a second set of input checks inside the range calculation. Earlier checks already stop the run on bad input.
+- Handling a city with no night orders or no night store. The run stops, which is safe, and the dataset is fixed.
 
 ## What is still uncertain
 
