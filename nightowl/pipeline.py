@@ -41,12 +41,16 @@ CONFLICTS_FILE = "audit/duplicate_conflicts.parquet"
 # comparing them shows whether all four come from the same run.
 OUTPUT_FILES = (ORDERS_FILE, LEDGER_FILE, AUDIT_FILE, SUMMARY_FILE)
 
-STEPS = (
-    ("R6", "duplicates"),
-    ("R7", "test_rows"),
-    ("R8", "refunds_attached"),
-    ("R9", "cancelled_rows"),
-    ("R10", "outside_window_rows"),
+# One line per data problem: rule, problem, fix, the count of raw rows that
+# have it, and the count of rows the rule removed (None if it removes none).
+ISSUES = (
+    ("R3", "Time recorded in UTC", "Converted to IST", "utc_rows", None),
+    ("R4", "City spelled another way", "Mapped to four names", "city_rows_changed", None),
+    ("R6", "Order recorded twice", "Kept one copy", "duplicates", "duplicates"),
+    ("R7", "Test order", "Removed", "raw_test_rows", "test_rows"),
+    ("R8", "Refund on its own row", "Attached to its order", "raw_refund_rows", "refunds_attached"),
+    ("R9", "Cancelled order", "Excluded", "raw_cancelled_rows", "cancelled_rows"),
+    ("R10", "Outside the 16 weeks", "Excluded", "outside_window_rows", "outside_window_rows"),
 )
 
 
@@ -101,7 +105,7 @@ def _summary(
     return {
         "status": "passed",
         "rule_counts": result.rule_counts,
-        "steps": _steps(result.rule_counts),
+        "issues": _issues({**result.rule_counts, **observations}),
         "totals_paise": {
             column: int(to_paise(result.orders[column]).sum())
             for column in ("gmv", "discount", "delivery_fee", "refund_amount")
@@ -115,14 +119,28 @@ def _summary(
     }
 
 
-def _steps(counts: dict[str, int]) -> list[dict[str, Any]]:
-    """Rows removed by each rule and rows left after it."""
+def _issues(counts: dict[str, Any]) -> list[dict[str, Any]]:
+    """The data quality table: what was wrong, the fix, and the rows left after it.
+
+    Rows affected can exceed rows removed. An earlier rule may already have
+    removed some, such as the second copies of test orders.
+    """
     left = counts["raw_rows"]
-    steps = [{"rule": "R2", "step": "raw_rows", "rows_removed": 0, "rows_left": left}]
-    for rule, name in STEPS:
-        left -= counts[name]
-        steps.append({"rule": rule, "step": name, "rows_removed": counts[name], "rows_left": left})
-    return steps
+    table = []
+    for rule, issue, fix, affected, removed in ISSUES:
+        rows_removed = counts[removed] if removed else 0
+        left -= rows_removed
+        table.append(
+            {
+                "rule": rule,
+                "issue": issue,
+                "fix": fix,
+                "raw_rows_affected": counts[affected],
+                "rows_removed": rows_removed,
+                "rows_left": left,
+            }
+        )
+    return table
 
 
 def _stage(staging: Path, result: CleanResult, summary: dict[str, Any]) -> dict[str, Any]:
@@ -157,11 +175,14 @@ def _publish(staging: Path, data_dir: Path) -> None:
         for name in OUTPUT_FILES:
             target = data_dir / name
             target.parent.mkdir(parents=True, exist_ok=True)
+            backup = _backup_of(target)
+            # Note each move before making it, so an interrupt cannot fall between.
             if target.exists():
-                os.replace(target, _backup_of(target))
-                backups.append((_backup_of(target), target))
-            os.replace(staging / name, target)
+                backup.unlink(missing_ok=True)
+                backups.append((backup, target))
+                os.replace(target, backup)
             written.append(target)
+            os.replace(staging / name, target)
     except BaseException:  # includes Ctrl+C
         _restore(written, backups)
         raise
@@ -170,9 +191,12 @@ def _publish(staging: Path, data_dir: Path) -> None:
 
 
 def _restore(written: list[Path], backups: list[tuple[Path, Path]]) -> None:
+    """Undo a partly finished replacement. A move that never happened needs no undoing."""
     for target in written:
         _delete(target)
     for backup, target in backups:
+        if not backup.exists():
+            continue
         try:
             os.replace(backup, target)
         except OSError:

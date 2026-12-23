@@ -71,8 +71,9 @@ RAW_HASHES = {
 class ExpectedCounts:
     """Numbers stated in the approved plan. Money is in whole paise.
 
-    They come from read-only exploration done before this code existed. If a
-    run disagrees, find out why: do not edit a number to make a check pass.
+    They come from read-only exploration done before this code existed, except
+    the last two, which were added at the quality gate. If a run disagrees,
+    find out why: do not edit a number to make a check pass.
     """
 
     raw_rows: int = 340_249
@@ -88,8 +89,11 @@ class ExpectedCounts:
     duplicate_cancelled_rows: int = 101
     duplicate_refund_rows: int = 123
     duplicate_test_rows: int = 17
+    raw_test_rows: int = 917
     test_rows: int = 900
+    raw_refund_rows: int = 10_128
     refunds_attached: int = 10_005
+    raw_cancelled_rows: int = 8_793
     cancelled_rows: int = 8_661
     outside_window_rows: int = 0
     clean_orders: int = 316_981
@@ -107,6 +111,8 @@ class ExpectedCounts:
     max_orders_per_day: int = 3_277
     night_orders_before_launch_if_unconverted: int = 3_413
     close_pairs: int = 202
+    close_pairs_both_kept: int = 191
+    close_pairs_with_a_cancelled_order: int = 11
 
 
 REAL_DATA_EXPECTED = ExpectedCounts()

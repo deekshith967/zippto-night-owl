@@ -13,6 +13,7 @@ import pandas as pd
 
 from nightowl.clean import (
     RAW_FIELDS,
+    SHORT_NAMES,
     CleanResult,
     clean_orders,
     read_orders,
@@ -88,7 +89,8 @@ def run_checks(
     raw = read_orders(raw_dir)
     with _connect(result, raw, raw_dir) as con:
         checks = [
-            *_ledger_checks(con, result),
+            *_ledger_checks(con),
+            _rule_count_check(con, result),
             *_order_checks(con, result),
             _shuffle_check(result, raw, raw_dir),
             *_sense_checks(con, result),
@@ -104,7 +106,7 @@ def run_checks(
     return checks
 
 
-def _ledger_checks(con: duckdb.DuckDBPyConnection, result: CleanResult) -> list[CheckResult]:
+def _ledger_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
     not_once = _number(
         con,
         """SELECT count(*) FROM (
@@ -132,6 +134,15 @@ def _ledger_checks(con: duckdb.DuckDBPyConnection, result: CleanResult) -> list[
               OR l.attached_to_order_id IS DISTINCT FROM
                  CASE WHEN s.outcome = 'refund_attached' THEN f.base_order_id END""",
     )
+    return [
+        _compare("V1 raw rows without exactly one outcome", 0, not_once),
+        _compare("V2 raw rows read differently by Python and SQL", 0, misread),
+        _compare("V2 raw rows with a different outcome in SQL", 0, wrong),
+        _compare("V2 ledger rows with a wrong ID, status or refund link", 0, mislabelled),
+    ]
+
+
+def _rule_count_check(con: duckdb.DuckDBPyConnection, result: CleanResult) -> CheckResult:
     outcomes = dict(con.execute("SELECT outcome, count(*) FROM row_outcomes GROUP BY 1").fetchall())
     sql_counts = {
         "raw_rows": sum(outcomes.values()),
@@ -144,13 +155,7 @@ def _ledger_checks(con: duckdb.DuckDBPyConnection, result: CleanResult) -> list[
         "outside_window_rows": outcomes.get("outside_window", 0),
         "clean_orders": outcomes.get("kept", 0),
     }
-    return [
-        _compare("V1 raw rows without exactly one outcome", 0, not_once),
-        _compare("V2 raw rows read differently by Python and SQL", 0, misread),
-        _compare("V2 raw rows with a different outcome in SQL", 0, wrong),
-        _compare("V2 ledger rows with a wrong ID, status or refund link", 0, mislabelled),
-        _compare("V2 rows affected by each rule", sql_counts, result.rule_counts),
-    ]
+    return _compare("V2 rows affected by each rule", sql_counts, result.rule_counts)
 
 
 def _order_checks(con: duckdb.DuckDBPyConnection, result: CleanResult) -> list[CheckResult]:
@@ -216,7 +221,11 @@ def _sense_checks(con: duckdb.DuckDBPyConnection, result: CleanResult) -> list[C
 
 
 def _refund_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
-    """Every raw refund row is attached, left with its order, or is a copy of one that is."""
+    """Trace every raw refund row, then test in SQL that each has one matching order.
+
+    A refund is attached to its order, leaves with it (test or outside the
+    window), or is a second copy of a refund that did one of these.
+    """
     unexplained = _number(
         con,
         """SELECT count(*)
@@ -228,7 +237,7 @@ def _refund_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
              AND NOT coalesce(
                k.order_id = r.order_id
                AND ((k.outcome = 'refund_attached' AND c.order_id = k.attached_to_order_id)
-                    OR k.outcome = 'outside_window'),
+                    OR k.outcome IN ('outside_window', 'test')),
                false)""",
     )
     unmatched = _number(con, "SELECT count(*) FROM bad_refunds")
@@ -243,6 +252,11 @@ def _duplicate_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
         f"a.{f}_kept IS DISTINCT FROM k.{f} OR a.{f}_removed IS DISTINCT FROM r.{f}"
         for f in RAW_FIELDS
     )
+    # Work out the "difference" label again: the names of the fields that differ.
+    names = ", ".join(
+        f"CASE WHEN k.{f} <> r.{f} THEN '{SHORT_NAMES.get(f, f)}' END" for f in RAW_FIELDS
+    )
+    label = f"coalesce(nullif(concat_ws('+', {names}), ''), 'identical')"
     wrong = _number(
         con,
         f"""SELECT count(*)
@@ -253,6 +267,7 @@ def _duplicate_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
             LEFT JOIN raw_orders r ON r.raw_row = a.removed_raw_row
             WHERE s.kept_raw_row IS DISTINCT FROM a.kept_raw_row
                OR s.order_id IS DISTINCT FROM a.order_id
+               OR a.difference IS DISTINCT FROM {label}
                OR {differs}""",
     )
     repeated = _number(con, "SELECT count(*) - count(DISTINCT removed_raw_row) FROM audit")
@@ -271,7 +286,6 @@ def observe(result: CleanResult, raw_dir: Path) -> dict[str, Any]:
 
 def _observe(con: duckdb.DuckDBPyConnection, result: CleanResult) -> dict[str, Any]:
     orders = result.orders
-    survivors = "(SELECT order_id FROM ledger WHERE outcome <> 'duplicate')"
     refund_rows = "FROM facts f JOIN ledger l USING (raw_row) WHERE f.is_refund"
     paise = "(-sum(f.gmv) * 100)::BIGINT"
 
@@ -296,12 +310,17 @@ def _observe(con: duckdb.DuckDBPyConnection, result: CleanResult) -> dict[str, A
                 AND NOT f.is_test_order AND o.outcome = 'duplicate'""",
         ),
         "close_pairs": _number(con, "SELECT count(*) FROM close_pairs"),
-        "close_pairs_both_kept": _number(con, "SELECT count(*) FROM close_pairs WHERE both_kept"),
-        "close_pairs_removed_as_duplicates": _number(
+        "close_pairs_both_kept": _number(
             con,
-            f"""SELECT count(*) FROM close_pairs
-                WHERE first_order_id NOT IN {survivors} OR second_order_id NOT IN {survivors}""",
+            """SELECT count(*) FROM close_pairs
+               WHERE first_order_id IN (SELECT order_id FROM clean)
+                 AND second_order_id IN (SELECT order_id FROM clean)""",
         ),
+        "close_pairs_with_a_cancelled_order": _number(
+            con, "SELECT count(*) FROM close_pairs WHERE has_cancelled_order"
+        ),
+        "raw_test_rows": _number(con, "SELECT count(*) FROM facts WHERE is_test_order"),
+        "raw_cancelled_rows": _number(con, "SELECT count(*) FROM facts WHERE status = 'CANCELLED'"),
         "raw_refund_rows": _number(con, f"SELECT count(*) {refund_rows}"),
         "raw_refund_paise": _number(con, f"SELECT {paise} {refund_rows}"),
         "duplicate_refund_rows": _number(
@@ -325,6 +344,7 @@ def _measure(result: CleanResult, seen: dict[str, Any]) -> dict[str, int]:
     refunded = orders[orders["refund_order_id"].notna()]
     since_launch = int((refunded["order_time_ist"] >= NIGHT_LAUNCH).sum())
     return {
+        # Both use the same names as ExpectedCounts.
         **result.rule_counts,
         **seen,
         "duplicates_identical": int(differences.get("identical", 0)),

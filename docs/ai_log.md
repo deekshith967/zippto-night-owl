@@ -23,9 +23,14 @@ AI reviewers share many of the same blind spots as the AI that wrote the code. S
 | 7 | Several saved columns had no check at all: ledger status and links, the duplicate audit, and the time zone flag | Python, database and code reviewers, confirmed by failing tests | All are now compared with the raw file (V2, V4, V12) |
 | 8 | An error message said "no outputs were changed" in a case where they had been changed | Python and code reviewers, reproduced in a test | Message corrected; restoring old files now also covers Ctrl+C and partly failed restores |
 | 9 | Two tests gave false comfort. One contained a line that could never fail; the other passed for the wrong reason | Python and code reviewers | Both rewritten |
-| 10 | Tests covered 7 of the 13 fields that copies of an order must agree on | Code reviewer, who removed fields one at a time | All 13 are covered. 24 deliberate errors were then introduced in a scratch copy, and the tests noticed all 24 |
+| 10 | Tests covered 7 of the 13 fields that copies of an order must agree on | Code reviewer, who removed fields one at a time | All 13 are covered |
+| 11 | After the first fixes, I reported that the tests noticed all 24 deliberate errors. The list was mine and too narrow: reviewers found changes that still slipped through, such as a shuffle check that never needed a shuffle | Test-design and code reviewers, who made their own changes | Each gap got its own test. A wider list of 80 changes, including theirs, is now fully noticed |
+| 12 | Reported a count of "close pairs removed as duplicates" as evidence. The way it was built, it could only be zero | Test-design reviewer | Replaced with two counts that can fail and must add up to 202 |
+| 13 | Left a planned item out of the M1 report: one table with the raw count and fix for every issue | Planner, comparing the report with the design | Table added and checked |
+| 14 | The first draft of the M2 plan called Bengaluru "at or just below break-even" from its eight-week average. That hid a fall from +₹0.56 per order in the first four weeks to -₹4.28 in the last four | Statistics reviewer, confirmed by my own calculation | Weekly and half-period results added to the plan, and the wording changed |
+| 15 | The same draft said the night loss comes "from volume, not from the orders themselves", and marked only some store-count scenarios as unrealistic | Statistics reviewer, confirmed | Night rider cost added as a second cause. Every profitable scenario now carries a warning |
 
-Items 4 to 10 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 10.
+Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
 
 ## Where reviewer advice was not followed
 

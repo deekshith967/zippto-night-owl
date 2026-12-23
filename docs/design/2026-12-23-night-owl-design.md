@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft for review.** Nothing in this document has been built or installed. |
+| Status | **Approved on 23 December 2026**, with the changes in [DECISIONS.md](../../DECISIONS.md) |
 | Date | 23 December 2026 |
 | Submission closes | 27 December 2026, 23:59 IST |
 | Methodology | The seven approved decisions, with the five refinements (section 3) |

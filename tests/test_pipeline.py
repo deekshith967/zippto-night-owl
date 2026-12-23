@@ -64,20 +64,23 @@ def test_summary_has_counts_and_hashes_but_no_ids(raw_dir, data_dir):
     for name in OUTPUTS[:3]:
         digest = hashlib.sha256((data_dir / name).read_bytes()).hexdigest()
         assert summary["output_sha256"][name] == digest
-    for marker in ("O0000", "C0000", "C_TEST_QA", str(raw_dir)):
+    for marker in ("O0000", "T0000", "C0000", "C_TEST_QA", "RBEN0", raw_dir.parent.name):
         assert marker not in text
 
 
-def test_summary_shows_rows_left_after_each_rule_and_totals(raw_dir, data_dir):
+def test_summary_explains_every_issue(raw_dir, data_dir):
     summary = run(raw_dir, data_dir)
-    assert [(s["rule"], s["rows_removed"], s["rows_left"]) for s in summary["steps"]] == [
-        ("R2", 0, 26),
-        ("R6", 7, 19),
-        ("R7", 1, 18),
-        ("R8", 1, 17),
-        ("R9", 1, 16),
-        ("R10", 3, 13),
+    columns = ("rule", "raw_rows_affected", "rows_removed", "rows_left")
+    assert [tuple(issue[c] for c in columns) for issue in summary["issues"]] == [
+        ("R3", 6, 0, 26),
+        ("R4", 8, 0, 26),
+        ("R6", 7, 7, 19),
+        ("R7", 2, 1, 18),
+        ("R8", 2, 1, 17),
+        ("R9", 2, 1, 16),
+        ("R10", 3, 3, 13),
     ]
+    assert all(issue["issue"] and issue["fix"] for issue in summary["issues"])
     assert summary["totals_paise"] == {
         "gmv": 234_605,
         "discount": 9_236,
@@ -103,6 +106,38 @@ def test_failed_check_leaves_earlier_outputs_untouched(raw_dir, data_dir, monkey
     assert contents(data_dir) == first
 
 
+@pytest.mark.parametrize("fail_at", range(1, 5))
+def test_failed_first_run_leaves_no_outputs(raw_dir, data_dir, monkeypatch, fail_at):
+    real_replace, calls = os.replace, []
+
+    def flaky(source, target):
+        calls.append(source)
+        if len(calls) == fail_at:
+            raise PermissionError("file is open in another program")
+        real_replace(source, target)
+
+    monkeypatch.setattr(pipeline.os, "replace", flaky)
+    with pytest.raises(PermissionError):
+        run(raw_dir, data_dir)
+    assert not [name for name in OUTPUTS if (data_dir / name).exists()]
+
+
+@pytest.mark.parametrize("stop_after", range(1, 5))
+def test_interrupted_first_run_leaves_no_outputs(raw_dir, data_dir, monkeypatch, stop_after):
+    real_replace, calls = os.replace, []
+
+    def interrupted(source, target):
+        calls.append(source)
+        real_replace(source, target)
+        if len(calls) == stop_after:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(pipeline.os, "replace", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run(raw_dir, data_dir)
+    assert not [name for name in OUTPUTS if (data_dir / name).exists()]
+
+
 @pytest.mark.parametrize("fail_at", range(1, 9))
 def test_failure_during_replacement_restores_everything(
     raw_dir, data_dir, monkeypatch, stores, raw, fail_at
@@ -125,8 +160,10 @@ def test_failure_during_replacement_restores_everything(
     assert not list(data_dir.rglob("*.bak"))
 
 
+@pytest.mark.parametrize("after_the_move", [False, True])
+@pytest.mark.parametrize("stop_at", range(1, 9))
 def test_interrupt_during_replacement_restores_everything(
-    raw_dir, data_dir, monkeypatch, stores, raw
+    raw_dir, data_dir, monkeypatch, stores, raw, caplog, stop_at, after_the_move
 ):
     run(raw_dir, data_dir)
     first = contents(data_dir)
@@ -135,14 +172,17 @@ def test_interrupt_during_replacement_restores_everything(
 
     def interrupted(source, target):
         calls.append(source)
-        if len(calls) == 4:
+        if len(calls) == stop_at and not after_the_move:
             raise KeyboardInterrupt
         real_replace(source, target)
+        if len(calls) == stop_at:
+            raise KeyboardInterrupt
 
     monkeypatch.setattr(pipeline.os, "replace", interrupted)
     with pytest.raises(KeyboardInterrupt):
         run(raw_dir, data_dir)
     assert contents(data_dir) == first
+    assert "could not restore" not in caplog.text
 
 
 def test_failed_restore_is_reported_and_the_rest_still_restored(
@@ -205,6 +245,31 @@ def test_raw_file_changed_during_the_run_stops(raw_dir, data_dir, monkeypatch):
     assert not (data_dir / OUTPUTS[0]).exists()
 
 
+def test_old_backup_is_never_restored_over_a_good_file(raw_dir, data_dir, monkeypatch):
+    run(raw_dir, data_dir)
+    first = contents(data_dir)
+    (data_dir / (OUTPUTS[0] + ".bak")).write_bytes(b"left by an older run")
+
+    real_replace, calls = os.replace, []
+
+    def first_move_fails(source, target):
+        calls.append(source)
+        if len(calls) == 1:
+            raise PermissionError("file is open in another program")
+        real_replace(source, target)
+
+    monkeypatch.setattr(pipeline.os, "replace", first_move_fails)
+    with pytest.raises(PermissionError):
+        run(raw_dir, data_dir)
+    assert contents(data_dir) == first
+
+
+def test_changed_raw_file_stops_before_cleaning(raw_dir, data_dir, monkeypatch):
+    monkeypatch.setattr(pipeline, "clean_orders", lambda *a: pytest.fail("should not be reached"))
+    with pytest.raises(CleaningError, match="R1"):
+        pipeline.run_cleaning(raw_dir, data_dir, {"orders.csv": "0"}, expected=None)
+
+
 def test_conflicting_duplicates_are_saved_then_cleared(raw_dir, data_dir, raw, stores):
     conflicts = data_dir / "audit" / "duplicate_conflicts.parquet"
     bad = raw.copy()
@@ -228,3 +293,12 @@ def test_command_line_exit_codes(raw_dir, data_dir, monkeypatch):
     assert pipeline.main(["clean"]) == 0
     monkeypatch.setattr(pipeline, "RAW_HASHES", {"orders.csv": "0"})
     assert pipeline.main(["clean"]) == 1
+
+
+def test_command_line_compares_the_plan_numbers(raw_dir, data_dir, monkeypatch):
+    # The small dataset cannot match the real plan numbers, so the command must fail.
+    monkeypatch.setattr(pipeline, "RAW_DIR", raw_dir)
+    monkeypatch.setattr(pipeline, "DATA_DIR", data_dir)
+    monkeypatch.setattr(pipeline, "RAW_HASHES", hashes(raw_dir))
+    assert pipeline.main(["clean"]) == 1
+    assert not (data_dir / OUTPUTS[0]).exists()

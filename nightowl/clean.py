@@ -268,6 +268,7 @@ def _audit(pairs: pd.DataFrame) -> pd.DataFrame:
         kept, removed = pairs[f"{field}_raw_kept"], pairs[f"{field}_raw_removed"]
         raw_text[f"{field}_kept"], raw_text[f"{field}_removed"] = kept, removed
         name = SHORT_NAMES.get(field, field)
+        # Where the two texts differ, add this field's name to the label.
         difference = difference.where(kept == removed, difference + "+" + name)
     audit = pd.DataFrame(
         {

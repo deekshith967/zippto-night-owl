@@ -2,22 +2,24 @@
 
 **Date:** 23 December 2026. **Dataset:** v1.1, raw files unchanged.
 
-**Result:** 340,249 raw rows became **316,981 delivered orders** worth **₹17,96,31,206.20**. Every raw row is accounted for, and all 50 checks pass.
+**Result:** 340,249 raw rows became **316,981 delivered orders** worth **₹17,96,31,206.20**. Every raw row is accounted for, and all 55 checks pass.
 
 To reproduce: `python -m nightowl.pipeline clean`
 
-## What was removed, and why
+## What was wrong, and what was done
 
-| Step | Rows removed | Rows left |
-|---|---|---|
-| Raw file | | 340,249 |
-| Second copies of the same order | 3,702 | 336,547 |
-| Test orders | 900 | 335,647 |
-| Refund rows, attached to their original orders | 10,005 | 325,642 |
-| Cancelled orders | 8,661 | 316,981 |
-| Outside the 16-week window | 0 | **316,981** |
+| Rule | Issue | Raw rows affected | Fix | Rows removed | Rows left |
+|---|---|---|---|---|---|
+| | Raw file | | | | 340,249 |
+| R3 | Time recorded in UTC | 102,224 | Converted to IST | 0 | 340,249 |
+| R4 | City spelled another way (9 spellings) | 102,359 | Mapped to four names | 0 | 340,249 |
+| R6 | Order recorded twice | 3,702 | Kept one copy | 3,702 | 336,547 |
+| R7 | Test order | 917 | Removed | 900 | 335,647 |
+| R8 | Refund on its own row | 10,128 | Attached to its order | 10,005 | 325,642 |
+| R9 | Cancelled order | 8,793 | Excluded | 8,661 | 316,981 |
+| R10 | Outside the 16 weeks | 0 | Excluded | 0 | **316,981** |
 
-102,224 times were converted from UTC to IST, and 102,359 city names were standardised to four.
+"Affected" counts every raw row with the issue, so one row can appear under several. "Removed" can be smaller because an earlier rule had already removed some rows: for example, 17 of the 917 test rows were second copies.
 
 | Clean totals | |
 |---|---|
@@ -71,18 +73,19 @@ In 202 pairs, one customer placed two different orders within five minutes. Clos
 | Raw rows shuffled and cleaned again | Same content |
 | Pipeline run twice | Identical files |
 | Raw file hashes, before and after | Unchanged |
-| Tests | 168 passed, 98% of code covered |
-| Deliberate errors introduced into a scratch copy | 24 of 24 noticed |
+| Tests | 246 passed, 98% of code covered |
+| Deliberate errors introduced into a scratch copy | 80 of 80 noticed |
 
 The SQL reaches several answers differently: it uses a time zone database instead of adding 5 h 30 min, takes the city from the store instead of a spelling list, and finds refunds and test orders by ID instead of by status or flag.
 
 ## Independent reviews
 
-Six AI reviewers were asked to look for problems, and all six returned reports. The planner and test-design reviewers worked before the code was written; the other four reviewed the finished code. None changed any project file. **None found an error in the cleaned data.** One recounted everything from the raw file without using project code and matched every total.
+Six AI reviewers took part, in two rounds. All of them returned reports, none changed a project file, and **none found an error in the cleaned data.** Two of them recalculated the totals from the raw file without using project code, and every total matched.
 
-After the fixes, the full test suite was run again. The four code reviewers were not asked to look a second time.
+- **Round 1:** the planner and test-design reviewers worked before the code was written. The Python, database, code and security reviewers checked the finished code.
+- **Round 2:** all six checked the work after the first fixes. Every earlier high or medium finding was confirmed as resolved, or its explanation was accepted. They raised new medium findings, listed below, which are now fixed.
 
-### Findings on the finished code, and what was done
+### Round 1 findings on the finished code
 
 "Confirmed" means a new test failed on the old code, or the claim was checked directly.
 
@@ -111,6 +114,30 @@ After the fixes, the full test suite was run again. The four code reviewers were
 | Unexpected errors show a full error trace | Python | Low | Not changed on purpose: they should be loud |
 | Indirect dependencies not pinned | Security | Low | Deferred to deployment |
 | Reference answers and author email are in the repository history | Security | Low | Deferred to publication (D12, O4). Nothing is public |
+
+### Round 2 findings
+
+| Finding | Raised by | Severity | Outcome |
+|---|---|---|---|
+| Report and summary lacked one table with the raw count, fix and rows left for every issue | Planner | Medium | Added above and to the summary. The raw counts are now checked |
+| SQL's own duplicate check was tested for one field only | Code, test design | Medium | Every field is now tested |
+| The rule in D14 was tested in Python but not in SQL | Planner, test design | Medium | Tested in both, before and after the window |
+| The shuffle check passed its test even without shuffling | Test design | Medium | A test now confirms the order really changes |
+| Tests would not notice if five columns, or most raw fields, stopped being compared | Test design | Medium | Each column and field is tested on its own |
+| One blank `delivered_minutes` against a value was untested | Test design | Medium | Tested both ways. The code was already right |
+| A failed first run was untested | Test design | Medium | Tested. The code was already right |
+| "Orders that should not be there" check was untested | Test design | Medium | Tested. The check was already right |
+| Ctrl+C at one exact moment could leave a file missing | Python, security | Low | Fixed and tested at all 16 possible moments |
+| A refund of a test order would have stopped the run | Python, database, code | Low | Fixed. None exists in this data |
+| Labels in the duplicate audit were checked only in total | Database | Low | Every row's label is now checked in SQL |
+| "Close pairs removed as duplicates" could only ever be zero | Test design | Low | Replaced with a count that can fail: 191 kept + 11 with a cancelled order = 202 |
+| Some statements in the documents were wrong or out of date | Code, planner | Low | Corrected |
+| Raw file read twice per run; unexpected errors show a full trace | Code, Python | Low | Not changed; the reviewers accepted the reasons |
+| Dependencies not fully pinned; draft answers and author email in the history | Security | Low | Deferred to deployment and publication; accepted for a local repository |
+
+After these fixes I changed a scratch copy of the code in 80 ways, one at a time, including the ones reviewers had shown to slip through. The tests noticed all 80. They covered the duplicate fields in Python and SQL, every compared column, time boundaries, refunds, D14, the checks themselves and file replacement.
+
+**Closing check.** The three reviewers who raised medium findings in round 2 looked again. All of those findings are settled, and they found nothing critical, high or medium. The code reviewer reported four small points: a comment about where two expected counts came from, and three code details without a test. All four are fixed. The code reviewer then undid each code fix in a scratch copy, saw a test fail each time, and confirmed all four as settled.
 
 ## Limits
 

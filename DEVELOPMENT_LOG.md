@@ -2,11 +2,20 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 23 December 2026: M1 quality gate and M2 plan
+
+- D14 was approved: a refund leaves with its order when the order is outside the window.
+- All six reviewers checked the M1 fixes. No high findings and no data errors. Their new medium findings were missing tests and one missing table; all are fixed.
+- Now 246 tests and 55 checks, all passing. The cleaned order file is identical to the approved one.
+- Wrote the [M2 plan](docs/plans/2026-12-23-m2-unit-economics-plan.md). Three reviewers checked the first draft, and their confirmed findings are corrected in it. It was approved the same day (D15 to D18).
+- The code reviewer rechecked its last four small findings: all settled.
+- Listed where the author's email and the draft answers sit in the local history, in the [release checklist](docs/release_checklist.md). Nothing has been published.
+
 ## 23 December 2026: M1 data cleaning
 
 - The cleaning plan was approved and carried out. Results, reviews and limits are in the [M1 report](docs/reports/2026-12-23-m1-data-quality.md).
-- Wrote the cleaning rules, a separate SQL recount, the checks, the pipeline and 168 tests. Tests were written before the code they cover.
-- 316,981 clean orders. All 50 checks pass, two runs give identical files, and the raw files are unchanged.
+- Wrote the cleaning rules, a separate SQL recount, the checks, the pipeline and 168 tests (246 after the quality gate). Tests were written before the code they cover.
+- 316,981 clean orders. All 50 checks (now 55) pass, two runs give identical files, and the raw files are unchanged.
 - Six AI reviews took place: planning and test design before the code, then Python, database, code quality and security. They found gaps in the checks but no error in the data. Confirmed findings were fixed, and the full suite was run again.
 - Real AI mistakes are recorded in the [AI judgment log](docs/ai_log.md).
 - Nothing has been published. M2 has not started.

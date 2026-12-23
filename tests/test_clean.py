@@ -287,6 +287,8 @@ def test_three_copies_keep_one_and_audit_two(raw, stores):
         (2, {"discount": "0.01"}),
         (2, {"delivery_fee": "0.0"}),
         (2, {"status": "CANCELLED"}),
+        (23, {"delivered_minutes": "9.0"}),  # a value against blank
+        (24, {"delivered_minutes": "9.0"}),  # blank against a value
     ],
 )
 def test_conflicting_copies_stop_and_are_reported(raw, stores, row, values):

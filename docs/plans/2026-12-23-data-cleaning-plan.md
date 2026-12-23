@@ -182,7 +182,7 @@ Conditions the real file does not contain, each pinned by a test in the task sho
 - `read_orders(raw_dir: Path) -> DataFrame` (text columns plus `raw_row`)
 - `standardise(raw: DataFrame, stores: DataFrame) -> DataFrame` (adds `order_time_ist`, `was_utc`, `city_raw`, `created_at_raw`; types converted)
 
-- [ ] Write tests:
+- [x] Write tests:
   - `2026-09-27T18:30:00Z` becomes `2026-09-28 00:00:00`; `2026-09-28 00:00:00` is unchanged.
   - `"bengaluru "`, `BLR`, `Bangalore` all become `Bengaluru`; `Pune` raises `CleaningError` with rule `R4`.
   - A `Mumbai` order at a Bengaluru store raises `R4`.
@@ -190,9 +190,9 @@ Conditions the real file does not contain, each pinned by a test in the task sho
   - Status `RETURNED`, a blank GMV, and a delivered row without minutes each raise `R5`.
   - One changed byte in a raw file raises `R1`.
   - The input table is not modified.
-- [ ] Run `pytest tests/test_clean.py`; expect failures because the functions do not exist.
-- [ ] Implement the three functions and `CleaningError`.
-- [ ] Run again; expect all to pass.
+- [x] Run `pytest tests/test_clean.py`; expect failures because the functions do not exist.
+- [x] Implement the three functions and `CleaningError`.
+- [x] Run again; expect all to pass.
 
 ### Task 2: Resolve duplicates (R6)
 
@@ -200,14 +200,14 @@ Conditions the real file does not contain, each pinned by a test in the task sho
 
 **Consumes:** output of `standardise`. **Produces:** `resolve_duplicates(orders: DataFrame, prefer: str = "app") -> tuple[DataFrame, DataFrame]` (kept rows, audit)
 
-- [ ] Write tests:
+- [x] Write tests:
   - A pair differing only in city spelling, time format and source gives one row, from `app`.
   - Two `app` copies keep the lower `raw_row`.
   - Three copies keep one and audit two.
   - A pair with GMV 100.00 and 100.01 raises `R6`, and the error holds both rows.
   - Blank promo code on both copies counts as equal.
   - The audit names what differed: `identical`, `city`, `time+source` or `city+time+source`.
-- [ ] Run; expect failure. Implement. Run; expect pass.
+- [x] Run; expect failure. Implement. Run; expect pass.
 
 ### Task 3: Test orders, refunds, cancellations and window (R7 to R10)
 
@@ -220,14 +220,14 @@ Conditions the real file does not contain, each pinned by a test in the task sho
 
 Outcome names: `kept`, `duplicate`, `test`, `refund_attached`, `cancelled`, `outside_window`. If several apply, the first in the order duplicate, test, cancelled, window, refund wins (changed; see Part 10).
 
-- [ ] Write tests:
+- [x] Write tests:
   - A refund of -60.00 for an order of 100.00 gives `refund_amount` 60.00, GMV still 100.00, and one row.
   - A refund stamped `2026-11-23 04:00:00` for an order at `2026-11-22 22:00:00` is attached.
   - Refunds pointing to a missing, cancelled or test order each raise `R8`. So do two refunds for one order, and a refund above GMV.
   - `2026-08-03 00:00:00` is kept; `2026-11-23 00:00:00` is `outside_window`; `2026-11-22T18:30:00Z` is `outside_window`.
   - Order ID `T0000001` with `is_test` False raises `R7`.
   - Ledger length equals raw length and each `raw_row` appears once.
-- [ ] Run; expect failure. Implement. Run; expect pass.
+- [x] Run; expect failure. Implement. Run; expect pass.
 
 ### Task 4: Independent checks (V1 to V9)
 
@@ -242,13 +242,13 @@ V1 to V9 compare the result with the raw file supplied, so they work on any data
 
 `row_outcomes.sql` returns `raw_row, outcome`. It must read the raw CSV itself and must not use any table or function from `clean.py`. Row numbers must follow the file's order, so a test compares `order_id` for every row number with the Python load.
 
-- [ ] Write tests that damage a correct result and expect the named check to fail:
+- [x] Write tests that damage a correct result and expect the named check to fail:
   - Delete one valid order from `orders`: V3 and V5 fail.
   - Change one ledger outcome: V2 fails.
   - Change one GMV by ₹0.01: V4 and V5 fail.
   - Drop one ledger row: V1 fails.
   - Skip the time conversion on a pre-launch UTC order: V8 fails.
-- [ ] Run; expect failure. Implement. Run; expect pass.
+- [x] Run; expect failure. Implement. Run; expect pass.
 
 These tests matter because a check that never fails proves nothing.
 
@@ -260,15 +260,15 @@ These tests matter because a check that never fails proves nothing.
 
 It checks hashes, cleans, runs V1 to V9, writes to a temporary folder, checks hashes again, and only then replaces the final files. If anything fails it exits with code 1 and leaves earlier outputs untouched.
 
-- [ ] Write tests:
+- [x] Write tests:
   - After a forced failure, existing outputs are byte-for-byte unchanged.
   - On the real data, every number in Parts 1 to 5 matches. These tests are skipped, with a visible message, if the raw files are absent.
   - Running twice gives identical content.
-- [ ] Run; expect failure. Implement. Run the full suite, `ruff check .` and coverage; expect passes and at least 80%.
-- [ ] Run the pipeline, then review `dq_summary.json` against this plan.
-- [ ] Ask `ecc:python-reviewer` and `ecc:database-reviewer` to review the code and SQL. Confirm each finding against the data before acting on it.
-- [ ] Update the development log and present results for review.
-- [ ] Commit locally once the whole phase passes: code, tests, SQL and documents only.
+- [x] Run; expect failure. Implement. Run the full suite, `ruff check .` and coverage; expect passes and at least 80%.
+- [x] Run the pipeline, then review `dq_summary.json` against this plan.
+- [x] Ask `ecc:python-reviewer` and `ecc:database-reviewer` to review the code and SQL. Confirm each finding against the data before acting on it.
+- [x] Update the development log and present results for review.
+- [x] Commit locally once the whole phase passes: code, tests, SQL and documents only.
 
 ## Part 8. If an actual number differs from this plan
 
@@ -294,11 +294,14 @@ No expected number was changed. These were added or corrected:
 | V10: every raw refund row is traced, and SQL confirms that each refund matches one delivered order | Totals alone would not notice a refund attached to the wrong order |
 | V11: SQL confirms that no copies of an order disagree | The SQL recount had trusted the Python rule |
 | V12: the duplicate audit is compared with the raw file | Nothing checked it |
-| V2 and V4 also compare ledger details, rule counts, city, time, refund columns and `was_utc` | These columns had no check |
+| V2 also compares ledger details, rule counts and all 15 raw columns. V4 compares every clean column, including city, time, refund columns and `was_utc` | The plan named only some of them |
 | A refund whose order is outside the window is marked `outside_window`, not `refund_attached` | It leaves with its order. No row is affected today |
-| Extra stops: ID format, `-R` ending if and only if the status is `REFUNDED`, negative discount or fee, more than two decimals, impossible dates, unknown store or source, an empty file, a repeated store | The approved rule is to stop rather than guess. No row is affected today |
+| Extra stops: ID format, `-R` ending if and only if the status is `REFUNDED`, negative discount or fee, more than two decimals, money above seven digits, minutes above three digits or not whole, impossible dates, unknown store or source, an empty file, a repeated store | The approved rule is to stop rather than guess. No row is affected today |
 | Audit labels name any raw field that differs, not only city, time and source | "Identical" should mean identical |
 | Ledger also has `status` and `attached_to_order_id`; `kept_raw_row` is filled for every row | Needed to trace refunds |
-| Summary also has file hashes, rows left after each rule, and facts that are reported but not tested | Lets a reader confirm which run produced the files |
+| Summary also has file hashes, one table of issues with raw counts, fixes and rows left, and facts that are reported but not tested. It replaces the `dq_log` table in the design | Lets a reader confirm which run produced the files |
+| `CleanResult` also holds `rule_counts` | The summary and SQL comparison need them |
+| `row_outcomes.sql` also builds the expected clean orders, conflicting copies, bad refunds and close pairs | V4, V10, V11 and the close-pair count use them |
+| The duplicate conflicts file is deleted after the next good run | An old conflict should not look current |
 | If replacing the files fails or is interrupted, the previous files are put back | The plan only covered failures before that point |
 | Added `pyproject.toml` and `tests/test_pipeline.py` | Test and lint settings; tests for the pipeline |

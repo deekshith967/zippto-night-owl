@@ -31,11 +31,22 @@ The approved [design document](docs/design/2026-12-23-night-owl-design.md) holds
 - Section 8.1: the drill-down cannot end at individual orders. It stops at an aggregate level, to be settled in the dashboard plan.
 - Repeat rate cannot be added up across groups, so each filter combination offered must be precomputed.
 
-## Made during M1, awaiting confirmation
+## Approved after M1, 23 December 2026
 
 | # | Decision |
 |---|---|
-| D14 | **A refund leaves with its order.** If an order is outside the 16-week window, its refund is marked `outside_window` too, because refunds always follow the original order. The plan's wording said otherwise. No row is affected today. |
+| D14 | **A refund leaves with its order.** If an order is outside the 16-week window, its refund is excluded too and marked `outside_window`, because refunds always follow the original order. The plan's wording said otherwise. No row is affected today. |
+
+## Approved with the M2 plan, 23 December 2026
+
+| # | Decision |
+|---|---|
+| D15 | **M2 definitions.** Part 2 of the [M2 plan](docs/plans/2026-12-23-m2-unit-economics-plan.md) is approved as written. |
+| D16 | **Delivery speed.** Actual delivery minutes, and the share delivered within 10 and within 15 minutes, are shown beside the official on-time figures. |
+| D17 | **Store-count scenario.** It is included, labelled as hypothetical, with all assumptions and warnings visible. |
+| D18 | **Bengaluru wording:** "Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks." The text beside it says that the trend is uncertain and that the final week improved. |
+
+What must be removed or settled before anything is made public is in the [release checklist](docs/release_checklist.md).
 
 ## Open questions
 

@@ -81,4 +81,5 @@ def test_refund_gap_and_attribution(result):
 def test_close_pairs_are_kept(result):
     seen = observe(result, RAW_DIR)
     assert seen["close_pairs"] == 202
-    assert seen["close_pairs_removed_as_duplicates"] == 0
+    assert seen["close_pairs_both_kept"] == 191
+    assert seen["close_pairs_with_a_cancelled_order"] == 11

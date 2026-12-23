@@ -122,7 +122,8 @@ HAVING count(DISTINCT (
     delivery_fee, promo_code, promised_minutes, delivered_minutes, is_test
 )) > 1;
 
--- R8: refunds without exactly one matching delivered order.
+-- R8: refunds without exactly one matching delivered order. Test refunds are
+-- left out, because R7 removes them together with their test orders.
 CREATE OR REPLACE TEMP TABLE bad_refunds AS
 WITH unique_rows AS (
     SELECT f.* FROM facts AS f JOIN copies AS c ON c.kept_raw_row = f.raw_row
@@ -132,12 +133,11 @@ FROM unique_rows AS r
 LEFT JOIN unique_rows AS o
     ON o.order_id = r.base_order_id
     AND o.status = 'DELIVERED'
-    AND NOT o.is_test_order
     AND o.customer_id = r.customer_id
     AND o.store_id = r.store_id
     AND o.rider_id = r.rider_id
     AND o.gmv >= -r.gmv
-WHERE r.is_refund
+WHERE r.is_refund AND NOT r.is_test_order
 GROUP BY r.order_id
 HAVING count(o.order_id) <> 1;
 
@@ -152,7 +152,7 @@ WITH unique_orders AS (
 SELECT
     a.order_id AS first_order_id,
     b.order_id AS second_order_id,
-    a.outcome = 'kept' AND b.outcome = 'kept' AS both_kept
+    'cancelled' IN (a.outcome, b.outcome) AS has_cancelled_order
 FROM unique_orders AS a
 JOIN unique_orders AS b
     ON a.customer_id = b.customer_id
