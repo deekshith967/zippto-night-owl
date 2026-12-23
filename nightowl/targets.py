@@ -1,4 +1,4 @@
-"""The numbers approved in Part 3 of the M2 plan, for check U13.
+"""The numbers approved in Part 3 of the M2 plan (check U13) and in the design (check A4).
 
 They were calculated before the code existed. If a run disagrees, stop and find
 out why: do not edit a number to make a check pass.
@@ -15,6 +15,7 @@ EXACT = 0.0
 WHOLE_RUPEE = 0.5
 ONE_DECIMAL = 0.05
 PAISE = 0.005
+FOUR_DECIMALS = 0.00005
 RANGE = 0.25
 # Keeps a value that sits exactly on a rounding edge from failing.
 EDGE = 1e-6
@@ -251,3 +252,54 @@ HALVES = _rows(
 )
 
 RANGE_TARGETS = [*RANGES, *HALVES]
+
+
+def _one_row(question: str, tolerance: float, **values: float) -> list[Target]:
+    """Targets for an answer that is a single row."""
+    return [Target(question, {}, column, value, tolerance) for column, value in values.items()]
+
+
+# Section 7.1 of the design. The alternatives come from section 3.1 of the design
+# (tests removed first), the M1 plan (exact copies) and the M2 plan (the rest).
+ANSWER_TARGETS = [
+    *_one_row("q01", EXACT, delivered_orders=316_981),
+    *_rows(
+        "q02",
+        "city",
+        {"city_rank": EXACT, "net_gmv": PAISE},
+        {
+            "Bengaluru": (1, 32123771.74),
+            "Mumbai": (2, 29164027.49),
+            "Gurugram": (3, 17017372.66),
+            "Hyderabad": (4, 16815852.52),
+        },
+    ),
+    *_one_row("q03", PAISE, night_share_pct=16.89),
+    *_rows("q04", "period", {"average_order_value": PAISE}, {"night": (475.08,), "day": (575.30,)}),
+    *_rows("q05", "period", {"on_time_pct": PAISE}, {"night": (80.31,), "day": (66.58,)}),
+    *_rows("q06", "period", {"margin_per_order": PAISE}, {"night": (-21.52,), "day": (97.17,)}),
+    Target("q06", {"period": "night"}, "after_22pct_refunds_per_order", -24.36, PAISE),
+    Target("q06", {"period": "night"}, "after_100pct_refunds_per_order", -34.44, PAISE),
+    *_rows(
+        "q07",
+        "city",
+        {"margin_rank": EXACT, "margin_per_order": PAISE},
+        {
+            "Hyderabad": (1, -52.14),
+            "Gurugram": (2, -50.65),
+            "Mumbai": (3, -9.41),
+            "Bengaluru": (4, -1.77),
+        },
+    ),
+    *_one_row("q08", EXACT, night_customers=8_968),
+    *_one_row("q08", PAISE, repeat_rate_pct=85.72),
+    *_rows("q09", "period", {"refund_rate_pct": PAISE}, {"night": (2.72,), "day": (1.81,)}),
+    Target("q09", {"period": "night"}, "rate_by_refund_time_pct", 3.63, PAISE),
+    *_one_row(
+        "q10", EXACT, duplicate_rows=3_702, if_tests_removed_first=3_685, exact_copies_only=1_133
+    ),
+    *_one_row("q11", EXACT, utc_rows=102_224),
+    *_one_row("q12", EXACT, free_users=21_098, control_users=20_902),
+    *_one_row("q12", FOUR_DECIMALS, free_orders_per_user=0.7467, control_orders_per_user=0.6501),
+    *_one_row("q12", PAISE, lift_pct=14.85),
+]

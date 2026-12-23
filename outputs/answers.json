@@ -1,0 +1,838 @@
+{
+  "status": "passed",
+  "input_sha256": "05fb79b90fc40edcf74d15dc9ea391761b3c973d235619fc33f66e723281fc12",
+  "answers": [
+    {
+      "question_number": 1,
+      "question": "How many **delivered orders** are there after cleaning (all 16 weeks)?",
+      "answer": "316,981",
+      "unit": "orders",
+      "definition": "Delivered orders from 3 August to 22 November 2026 (IST), without duplicate rows, test orders and cancelled orders. A refunded order still counts as delivered.",
+      "query_file": "sql/q01.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "delivered_orders": 316981
+        }
+      ]
+    },
+    {
+      "question_number": 2,
+      "question": "What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities.",
+      "answer": "1. Bengaluru \u20b93,21,23,771.74; 2. Mumbai \u20b92,91,64,027.49; 3. Gurugram \u20b91,70,17,372.66; 4. Hyderabad \u20b91,68,15,852.52",
+      "unit": "\u20b9",
+      "definition": "Orders since 28 September 2026, 00:00 IST. GMV minus the refunds of those orders, by city, highest first. Discounts are not deducted.",
+      "query_file": "sql/q02.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "city_rank": 1,
+          "city": "Bengaluru",
+          "gmv": 32768928.7,
+          "refunds": 645156.96,
+          "net_gmv": 32123771.74
+        },
+        {
+          "city_rank": 2,
+          "city": "Mumbai",
+          "gmv": 29750190.0,
+          "refunds": 586162.51,
+          "net_gmv": 29164027.49
+        },
+        {
+          "city_rank": 3,
+          "city": "Gurugram",
+          "gmv": 17351666.92,
+          "refunds": 334294.26,
+          "net_gmv": 17017372.66
+        },
+        {
+          "city_rank": 4,
+          "city": "Hyderabad",
+          "gmv": 17133019.82,
+          "refunds": 317167.3,
+          "net_gmv": 16815852.52
+        }
+      ]
+    },
+    {
+      "question_number": 3,
+      "question": "What **share of orders** since launch are night orders (%)?",
+      "answer": "16.89%",
+      "unit": "% of orders",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Night orders divided by all orders. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q03.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "night_orders": 29343,
+          "all_orders": 173726,
+          "night_share_pct": 16.890390615106547
+        }
+      ]
+    },
+    {
+      "question_number": 4,
+      "question": "What is the **average order value** (GMV) of night orders and of day orders since launch?",
+      "answer": "Night \u20b9475.08; day \u20b9575.30",
+      "unit": "\u20b9 per order",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Total GMV divided by orders, before discounts and refunds. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q04.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "period": "night",
+          "orders": 29343,
+          "gmv": 13940154.26,
+          "average_order_value": 475.07597246361996
+        },
+        {
+          "period": "day",
+          "orders": 144383,
+          "gmv": 83063651.18,
+          "average_order_value": 575.3007707278558
+        }
+      ]
+    },
+    {
+      "question_number": 5,
+      "question": "What is the **on-time %** (delivered within the promised minutes) for night and for day orders since launch?",
+      "answer": "Night 80.31%; day 66.58%",
+      "unit": "% of orders",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Orders delivered in no more than the promised minutes, divided by all orders. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q05.sql",
+      "alternative_interpretation": "",
+      "note": "Night orders are promised in 15 minutes and day orders in 10, so the two figures measure different promises.",
+      "results": [
+        {
+          "period": "night",
+          "orders": 29343,
+          "on_time_orders": 23566,
+          "on_time_pct": 80.31216985311659
+        },
+        {
+          "period": "day",
+          "orders": 144383,
+          "on_time_orders": 96136,
+          "on_time_pct": 66.58401612378188
+        }
+      ]
+    },
+    {
+      "question_number": 6,
+      "question": "What is the **contribution margin per order** for night and for day orders since launch (net revenue after discounts, minus rider cost, packaging and night store cost, including store-nights with no orders)?",
+      "answer": "Night -\u20b921.52 (after night store cost); day \u20b997.17 (before store costs)",
+      "unit": "\u20b9 per order",
+      "definition": "Orders since 28 September 2026, 00:00 IST. 22% of (GMV minus discount), plus the delivery fee, minus rider cost and \u20b97 packaging. The night total also deducts \u20b92,300 for every night store on every night, with or without orders. Each total is then divided by its orders. Refunds are not deducted. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q06.sql",
+      "alternative_interpretation": "If the goods margin (22%) on refunded value is also deducted: night -\u20b924.36; day \u20b994.88. If the full refunded value is deducted: night -\u20b934.44; day \u20b986.76. Day figures are before store costs.",
+      "note": "The data has no day store cost, so the two figures are not like for like. Before store costs, the contribution per order is night \u20b948.71; day \u20b997.17.",
+      "results": [
+        {
+          "period": "night",
+          "basis": "after night store cost",
+          "orders": 29343,
+          "contribution_before_store_cost": 1429286.5704,
+          "night_store_cost": 2060800.0,
+          "margin_per_order": -21.521774515216574,
+          "after_22pct_refunds_per_order": -24.363325195106153,
+          "after_100pct_refunds_per_order": -34.43791396926013
+        },
+        {
+          "period": "day",
+          "basis": "before store costs",
+          "orders": 144383,
+          "contribution_before_store_cost": 14030313.7592,
+          "night_store_cost": null,
+          "margin_per_order": 97.17427785265578,
+          "after_22pct_refunds_per_order": 94.88292634312903,
+          "after_100pct_refunds_per_order": 86.75904371844331
+        }
+      ]
+    },
+    {
+      "question_number": 7,
+      "question": "Which **city** has the most negative contribution margin per night order?",
+      "answer": "Hyderabad, -\u20b952.14 per night order",
+      "unit": "\u20b9 per night order",
+      "definition": "Orders since 28 September 2026, 00:00 IST. The night margin of question 6 for each city: its total margin divided by its night orders. The answer is the city with the lowest figure.",
+      "query_file": "sql/q07.sql",
+      "alternative_interpretation": "",
+      "note": "Hyderabad is \u20b91.49 per order below Gurugram, the next lowest. The 95% range for Hyderabad minus Gurugram is -\u20b96.14 to \u20b93.16. It includes zero, so Hyderabad has the lowest figure but is not proven to be worse than Gurugram.",
+      "results": [
+        {
+          "margin_rank": 1,
+          "city": "Hyderabad",
+          "orders": 5061,
+          "margin": -263896.1744,
+          "margin_per_order": -52.14308919185932
+        },
+        {
+          "margin_rank": 2,
+          "city": "Gurugram",
+          "orders": 5239,
+          "margin": -265379.95180000004,
+          "margin_per_order": -50.654695896163396
+        },
+        {
+          "margin_rank": 3,
+          "city": "Mumbai",
+          "orders": 8973,
+          "margin": -84421.58059999999,
+          "margin_per_order": -9.40840082469631
+        },
+        {
+          "margin_rank": 4,
+          "city": "Bengaluru",
+          "orders": 10070,
+          "margin": -17815.72279999999,
+          "margin_per_order": -1.769187964250247
+        }
+      ]
+    },
+    {
+      "question_number": 8,
+      "question": "What is the **night repeat rate**: of customers with at least one night order since launch, what % placed 2 or more?",
+      "answer": "85.72%",
+      "unit": "% of night customers",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Customers with two or more night orders, divided by customers with at least one. Day orders do not count. Two orders on one night do. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q08.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "night_customers": 8968,
+          "repeat_customers": 7687,
+          "repeat_rate_pct": 85.71587867975022
+        }
+      ]
+    },
+    {
+      "question_number": 9,
+      "question": "What is the **refund rate** (refunded GMV as % of GMV) for night and for day orders since launch?",
+      "answer": "Night 2.72%; day 1.81%",
+      "unit": "% of GMV",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Refunded value divided by GMV. A refund belongs to the period in which its order was placed. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q09.sql",
+      "alternative_interpretation": "If refunds are counted at the time they were recorded: night 3.63%; day 1.66%.",
+      "note": "",
+      "results": [
+        {
+          "period": "night",
+          "gmv": 13940154.26,
+          "refunds": 378998.28,
+          "refund_rate_pct": 2.718752410706824,
+          "rate_by_refund_time_pct": 3.6339214800052004
+        },
+        {
+          "period": "day",
+          "gmv": 83063651.18,
+          "refunds": 1503782.75,
+          "refund_rate_pct": 1.8103980846462955,
+          "rate_by_refund_time_pct": 1.6568098686364534
+        }
+      ]
+    },
+    {
+      "question_number": 10,
+      "question": "How many **duplicate order rows** did you remove?",
+      "answer": "3,702",
+      "unit": "raw rows",
+      "definition": "Raw rows, all 16 weeks, minus different order IDs. One row was kept for each ID. This includes second copies of cancelled, refund and test rows.",
+      "query_file": "sql/q10.sql",
+      "alternative_interpretation": "3,685 if test orders are removed first; 1,133 if only exact copies of a row are counted.",
+      "note": "",
+      "results": [
+        {
+          "raw_rows": 340249,
+          "different_order_ids": 336547,
+          "duplicate_rows": 3702,
+          "if_tests_removed_first": 3685,
+          "exact_copies_only": 1133
+        }
+      ]
+    },
+    {
+      "question_number": 11,
+      "question": "How many **raw rows** have timestamps stamped in UTC?",
+      "answer": "102,224",
+      "unit": "raw rows",
+      "definition": "Rows of the raw file, all 16 weeks and before any cleaning, whose timestamp ends in Z.",
+      "query_file": "sql/q11.sql",
+      "alternative_interpretation": "",
+      "note": "",
+      "results": [
+        {
+          "utc_rows": 102224
+        }
+      ]
+    },
+    {
+      "question_number": 12,
+      "question": "Experiment: how many **night orders per assigned user** did the free-delivery group and the control group place since launch, and what is the % lift?",
+      "answer": "Free delivery 0.7467; control 0.6501; lift +14.85%",
+      "unit": "night orders per assigned user; lift in %",
+      "definition": "Orders since 28 September 2026, 00:00 IST. Night orders of each group divided by all users assigned to it, including those who never ordered. Lift is free delivery divided by control, minus 1. Night is 00:00:00 to 03:59:59 IST; the rest is day.",
+      "query_file": "sql/q12.sql",
+      "alternative_interpretation": "",
+      "note": "Both groups could order at night. The control group paid the \u20b925 night delivery fee, so this compares free with paid night delivery, not night delivery against none.",
+      "results": [
+        {
+          "free_users": 21098,
+          "free_night_orders": 15754,
+          "free_orders_per_user": 0.74670584889563,
+          "control_users": 20902,
+          "control_night_orders": 13589,
+          "control_orders_per_user": 0.6501291742416994,
+          "lift_pct": 14.85499781894516
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check": "A1 input files are the ones M1 and M2 used",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q01 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q02 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q03 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q04 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q05 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q06 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q07 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q08 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q09 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q10 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q11 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A2 q12 Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A3 q01 delivered_orders",
+      "passed": true,
+      "expected": "316981",
+      "actual": "316981.0000"
+    },
+    {
+      "check": "A3 q02 Bengaluru net_gmv",
+      "passed": true,
+      "expected": "32123771.74",
+      "actual": "32123771.7400"
+    },
+    {
+      "check": "A3 q02 Gurugram net_gmv",
+      "passed": true,
+      "expected": "17017372.66",
+      "actual": "17017372.6600"
+    },
+    {
+      "check": "A3 q02 Hyderabad net_gmv",
+      "passed": true,
+      "expected": "16815852.52",
+      "actual": "16815852.5200"
+    },
+    {
+      "check": "A3 q02 Mumbai net_gmv",
+      "passed": true,
+      "expected": "29164027.49",
+      "actual": "29164027.4900"
+    },
+    {
+      "check": "A3 q03 night_orders",
+      "passed": true,
+      "expected": "29343",
+      "actual": "29343.0000"
+    },
+    {
+      "check": "A3 q03 all_orders",
+      "passed": true,
+      "expected": "173726",
+      "actual": "173726.0000"
+    },
+    {
+      "check": "A3 q04 day average_order_value",
+      "passed": true,
+      "expected": "575.3007707278558",
+      "actual": "575.3008"
+    },
+    {
+      "check": "A3 q04 night average_order_value",
+      "passed": true,
+      "expected": "475.07597246361996",
+      "actual": "475.0760"
+    },
+    {
+      "check": "A3 q05 day on_time_pct",
+      "passed": true,
+      "expected": "66.58401612378188",
+      "actual": "66.5840"
+    },
+    {
+      "check": "A3 q05 night on_time_pct",
+      "passed": true,
+      "expected": "80.31216985311659",
+      "actual": "80.3122"
+    },
+    {
+      "check": "A3 q06 night margin_per_order",
+      "passed": true,
+      "expected": "-21.521774515216574",
+      "actual": "-21.5218"
+    },
+    {
+      "check": "A3 q06 day margin_per_order",
+      "passed": true,
+      "expected": "97.17427785265578",
+      "actual": "97.1743"
+    },
+    {
+      "check": "A3 q06 night after_22pct_refunds_per_order",
+      "passed": true,
+      "expected": "-24.363325195106153",
+      "actual": "-24.3633"
+    },
+    {
+      "check": "A3 q06 day after_22pct_refunds_per_order",
+      "passed": true,
+      "expected": "94.88292634312903",
+      "actual": "94.8829"
+    },
+    {
+      "check": "A3 q06 night after_100pct_refunds_per_order",
+      "passed": true,
+      "expected": "-34.43791396926013",
+      "actual": "-34.4379"
+    },
+    {
+      "check": "A3 q06 day after_100pct_refunds_per_order",
+      "passed": true,
+      "expected": "86.75904371844331",
+      "actual": "86.7590"
+    },
+    {
+      "check": "A3 q07 Bengaluru margin_per_order",
+      "passed": true,
+      "expected": "-1.769187964250247",
+      "actual": "-1.7692"
+    },
+    {
+      "check": "A3 q07 Gurugram margin_per_order",
+      "passed": true,
+      "expected": "-50.654695896163396",
+      "actual": "-50.6547"
+    },
+    {
+      "check": "A3 q07 Hyderabad margin_per_order",
+      "passed": true,
+      "expected": "-52.14308919185932",
+      "actual": "-52.1431"
+    },
+    {
+      "check": "A3 q07 Mumbai margin_per_order",
+      "passed": true,
+      "expected": "-9.40840082469631",
+      "actual": "-9.4084"
+    },
+    {
+      "check": "A3 q08 night_customers",
+      "passed": true,
+      "expected": "8968",
+      "actual": "8968.0000"
+    },
+    {
+      "check": "A3 q09 day refund_rate_pct",
+      "passed": true,
+      "expected": "1.8103980846462955",
+      "actual": "1.8104"
+    },
+    {
+      "check": "A3 q09 night refund_rate_pct",
+      "passed": true,
+      "expected": "2.718752410706824",
+      "actual": "2.7188"
+    },
+    {
+      "check": "A3 q10 duplicate_rows",
+      "passed": true,
+      "expected": "3702",
+      "actual": "3702.0000"
+    },
+    {
+      "check": "A3 q10 if_tests_removed_first",
+      "passed": true,
+      "expected": "3685",
+      "actual": "3685.0000"
+    },
+    {
+      "check": "A3 q11 utc_rows",
+      "passed": true,
+      "expected": "102224",
+      "actual": "102224.0000"
+    },
+    {
+      "check": "A3 q12 both_groups_night_orders",
+      "passed": true,
+      "expected": "29343.0",
+      "actual": "29343.0000"
+    },
+    {
+      "check": "A3 ranges saved by M2",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A4 q01 delivered_orders",
+      "passed": true,
+      "expected": "316981",
+      "actual": "316981.0000"
+    },
+    {
+      "check": "A4 q02 Bengaluru city_rank",
+      "passed": true,
+      "expected": "1",
+      "actual": "1.0000"
+    },
+    {
+      "check": "A4 q02 Bengaluru net_gmv",
+      "passed": true,
+      "expected": "32123771.74",
+      "actual": "32123771.7400"
+    },
+    {
+      "check": "A4 q02 Mumbai city_rank",
+      "passed": true,
+      "expected": "2",
+      "actual": "2.0000"
+    },
+    {
+      "check": "A4 q02 Mumbai net_gmv",
+      "passed": true,
+      "expected": "29164027.49",
+      "actual": "29164027.4900"
+    },
+    {
+      "check": "A4 q02 Gurugram city_rank",
+      "passed": true,
+      "expected": "3",
+      "actual": "3.0000"
+    },
+    {
+      "check": "A4 q02 Gurugram net_gmv",
+      "passed": true,
+      "expected": "17017372.66",
+      "actual": "17017372.6600"
+    },
+    {
+      "check": "A4 q02 Hyderabad city_rank",
+      "passed": true,
+      "expected": "4",
+      "actual": "4.0000"
+    },
+    {
+      "check": "A4 q02 Hyderabad net_gmv",
+      "passed": true,
+      "expected": "16815852.52",
+      "actual": "16815852.5200"
+    },
+    {
+      "check": "A4 q03 night_share_pct",
+      "passed": true,
+      "expected": "16.89",
+      "actual": "16.8904"
+    },
+    {
+      "check": "A4 q04 night average_order_value",
+      "passed": true,
+      "expected": "475.08",
+      "actual": "475.0760"
+    },
+    {
+      "check": "A4 q04 day average_order_value",
+      "passed": true,
+      "expected": "575.3",
+      "actual": "575.3008"
+    },
+    {
+      "check": "A4 q05 night on_time_pct",
+      "passed": true,
+      "expected": "80.31",
+      "actual": "80.3122"
+    },
+    {
+      "check": "A4 q05 day on_time_pct",
+      "passed": true,
+      "expected": "66.58",
+      "actual": "66.5840"
+    },
+    {
+      "check": "A4 q06 night margin_per_order",
+      "passed": true,
+      "expected": "-21.52",
+      "actual": "-21.5218"
+    },
+    {
+      "check": "A4 q06 day margin_per_order",
+      "passed": true,
+      "expected": "97.17",
+      "actual": "97.1743"
+    },
+    {
+      "check": "A4 q06 night after_22pct_refunds_per_order",
+      "passed": true,
+      "expected": "-24.36",
+      "actual": "-24.3633"
+    },
+    {
+      "check": "A4 q06 night after_100pct_refunds_per_order",
+      "passed": true,
+      "expected": "-34.44",
+      "actual": "-34.4379"
+    },
+    {
+      "check": "A4 q07 Hyderabad margin_rank",
+      "passed": true,
+      "expected": "1",
+      "actual": "1.0000"
+    },
+    {
+      "check": "A4 q07 Hyderabad margin_per_order",
+      "passed": true,
+      "expected": "-52.14",
+      "actual": "-52.1431"
+    },
+    {
+      "check": "A4 q07 Gurugram margin_rank",
+      "passed": true,
+      "expected": "2",
+      "actual": "2.0000"
+    },
+    {
+      "check": "A4 q07 Gurugram margin_per_order",
+      "passed": true,
+      "expected": "-50.65",
+      "actual": "-50.6547"
+    },
+    {
+      "check": "A4 q07 Mumbai margin_rank",
+      "passed": true,
+      "expected": "3",
+      "actual": "3.0000"
+    },
+    {
+      "check": "A4 q07 Mumbai margin_per_order",
+      "passed": true,
+      "expected": "-9.41",
+      "actual": "-9.4084"
+    },
+    {
+      "check": "A4 q07 Bengaluru margin_rank",
+      "passed": true,
+      "expected": "4",
+      "actual": "4.0000"
+    },
+    {
+      "check": "A4 q07 Bengaluru margin_per_order",
+      "passed": true,
+      "expected": "-1.77",
+      "actual": "-1.7692"
+    },
+    {
+      "check": "A4 q08 night_customers",
+      "passed": true,
+      "expected": "8968",
+      "actual": "8968.0000"
+    },
+    {
+      "check": "A4 q08 repeat_rate_pct",
+      "passed": true,
+      "expected": "85.72",
+      "actual": "85.7159"
+    },
+    {
+      "check": "A4 q09 night refund_rate_pct",
+      "passed": true,
+      "expected": "2.72",
+      "actual": "2.7188"
+    },
+    {
+      "check": "A4 q09 day refund_rate_pct",
+      "passed": true,
+      "expected": "1.81",
+      "actual": "1.8104"
+    },
+    {
+      "check": "A4 q09 night rate_by_refund_time_pct",
+      "passed": true,
+      "expected": "3.63",
+      "actual": "3.6339"
+    },
+    {
+      "check": "A4 q10 duplicate_rows",
+      "passed": true,
+      "expected": "3702",
+      "actual": "3702.0000"
+    },
+    {
+      "check": "A4 q10 if_tests_removed_first",
+      "passed": true,
+      "expected": "3685",
+      "actual": "3685.0000"
+    },
+    {
+      "check": "A4 q10 exact_copies_only",
+      "passed": true,
+      "expected": "1133",
+      "actual": "1133.0000"
+    },
+    {
+      "check": "A4 q11 utc_rows",
+      "passed": true,
+      "expected": "102224",
+      "actual": "102224.0000"
+    },
+    {
+      "check": "A4 q12 free_users",
+      "passed": true,
+      "expected": "21098",
+      "actual": "21098.0000"
+    },
+    {
+      "check": "A4 q12 control_users",
+      "passed": true,
+      "expected": "20902",
+      "actual": "20902.0000"
+    },
+    {
+      "check": "A4 q12 free_orders_per_user",
+      "passed": true,
+      "expected": "0.7467",
+      "actual": "0.7467"
+    },
+    {
+      "check": "A4 q12 control_orders_per_user",
+      "passed": true,
+      "expected": "0.6501",
+      "actual": "0.6501"
+    },
+    {
+      "check": "A4 q12 lift_pct",
+      "passed": true,
+      "expected": "14.85",
+      "actual": "14.8550"
+    },
+    {
+      "check": "A5 IDs in answers.csv",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "A5 IDs in answers.json",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "A5 IDs in reconciliation.md",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "A6 answers in the table",
+      "passed": true,
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "check": "A6 answer table built from SQL",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A6 answer file read back",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "A6 cells a spreadsheet would read as a formula",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "A6 query files that do not exist",
+      "passed": true,
+      "expected": "none",
+      "actual": "none"
+    }
+  ]
+}

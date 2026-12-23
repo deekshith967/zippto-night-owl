@@ -2,22 +2,28 @@
 
 import dataclasses
 
+import duckdb
 import pandas as pd
 import pytest
 
+from nightowl.answer_checks import compare, run_queries
+from nightowl.answers import QUESTIONS, answer_table, calculate_answers, load_inputs, read_questions
 from nightowl.clean import clean_orders, read_orders, verify_raw_files
 from nightowl.config import (
     DATA_DIR,
     LAUNCH_NIGHTS,
     NIGHT_END_HOUR,
+    PROJECT_ROOT,
     RAW_DIR,
     RAW_HASHES,
     REAL_DATA_EXPECTED,
+    SQL_DIR,
 )
 from nightowl.economics_checks import check_targets, run_economics_checks
 from nightowl.eda import explore
+from nightowl.model import read_groups
 from nightowl.quality import observe, run_checks
-from nightowl.targets import RANGE_TARGETS, TABLE_TARGETS
+from nightowl.targets import ANSWER_TARGETS, RANGE_TARGETS, TABLE_TARGETS
 from nightowl.uncertainty import uncertainty_tables
 from nightowl.unit_economics import calculate
 from tests.test_clean import BUSINESS_COLUMNS
@@ -128,3 +134,78 @@ def test_exploratory_numbers_in_the_m2_plan(economics):
     at_night = recent[recent["refund_time_ist"].dt.hour < NIGHT_END_HOUR]
     night_gmv = economics.tables["night_total"]["gmv"].iloc[0]
     assert round(100 * at_night["refund_amount"].sum() / night_gmv, 2) == 3.63
+
+
+# --- The 12 answers -------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def answers(economics):
+    return calculate_answers(load_inputs(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS))
+
+
+@pytest.fixture(scope="module")
+def answer_rows(answers, economics):
+    ranges = uncertainty_tables(economics.store_nights)["ranges"]
+    return answer_table(answers, read_questions(RAW_DIR), ranges).set_index("question_number")
+
+
+def test_python_and_sql_agree_and_match_the_design(answers):
+    checks, comparisons = compare(answers, run_queries(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS))
+    targets = check_targets(answers, ANSWER_TARGETS, label="A4")
+    assert [c for c in [*checks, *targets] if not c.passed] == []
+    assert (len(checks), len(comparisons), len(targets)) == (12, 102, 40)
+
+
+def test_queries_give_the_same_answers_when_run_by_hand(answers, monkeypatch):
+    """No variables are set, so the defaults in tables.sql must be right."""
+    monkeypatch.chdir(PROJECT_ROOT)
+    with duckdb.connect(config={"temp_directory": ""}) as con:
+        con.execute((SQL_DIR / "tables.sql").read_text(encoding="utf-8"))
+        by_hand = {
+            name: con.execute((SQL_DIR / f"{name}.sql").read_text(encoding="utf-8")).df()
+            for name in QUESTIONS
+        }
+    assert [c for c in compare(answers, by_hand)[0] if not c.passed] == []
+
+
+@pytest.mark.parametrize(
+    ("number", "text"),
+    [
+        (1, "316,981"),
+        (
+            2,
+            "1. Bengaluru ₹3,21,23,771.74; 2. Mumbai ₹2,91,64,027.49; "
+            "3. Gurugram ₹1,70,17,372.66; 4. Hyderabad ₹1,68,15,852.52",
+        ),
+        (3, "16.89%"),
+        (4, "Night ₹475.08; day ₹575.30"),
+        (5, "Night 80.31%; day 66.58%"),
+        (6, "Night -₹21.52 (after night store cost); day ₹97.17 (before store costs)"),
+        (7, "Hyderabad, -₹52.14 per night order"),
+        (8, "85.72%"),
+        (9, "Night 2.72%; day 1.81%"),
+        (10, "3,702"),
+        (11, "102,224"),
+        (12, "Free delivery 0.7467; control 0.6501; lift +14.85%"),
+    ],
+)
+def test_text_of_each_answer(answer_rows, number, text):
+    assert answer_rows.loc[number, "answer"] == text
+
+
+def test_wording_that_depends_on_the_real_data(answer_rows, economics):
+    lines = (RAW_DIR / "questions.md").read_text(encoding="utf-8").splitlines()
+    assert all(f"{n}. {text}" in lines for n, text in answer_rows["question"].items())
+    assert "not proven to be worse than Gurugram" in answer_rows.loc[7, "note"]
+    assert "night ₹48.71; day ₹97.17" in answer_rows.loc[6, "note"]
+    # The note to question 5 states both promises, and the definition of question 6 the costs.
+    recent = economics.orders[economics.orders["since_launch"]]
+    promised = recent.groupby("period")["promised_minutes"].unique().map(list).to_dict()
+    assert promised == {"day": [10], "night": [15]}
+    night = recent[recent["period"] == "night"]
+    group = night["customer_id"].map(read_groups(RAW_DIR).set_index("customer_id").squeeze())
+    fees = night.groupby(group)["delivery_fee"].unique().map(list).to_dict()
+    assert fees == {"control": [25], "free_delivery": [0]}  # the note to question 12
+    costs = economics.costs
+    assert (costs.goods_margin, costs.packaging, costs.night_store) == (0.22, 7, 2300)

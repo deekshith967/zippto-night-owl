@@ -435,15 +435,18 @@ def _cancelled_checks(
 # --- U12 and U13: finished outputs ------------------------------------------------
 
 
-def check_no_ids(texts: dict[str, str]) -> list[CheckResult]:
-    """U12: no order, customer or rider ID in anything meant to be shared."""
+def check_no_ids(texts: dict[str, str], label: str = "U12") -> list[CheckResult]:
+    """U12: no order, customer or rider ID in anything meant to be shared. A5 in M3."""
     return [
-        _none(f"U12 IDs in {name}", len(ID_PATTERN.findall(text))) for name, text in texts.items()
+        _none(f"{label} IDs in {name}", len(ID_PATTERN.findall(text)))
+        for name, text in texts.items()
     ]
 
 
-def check_targets(tables: dict[str, pd.DataFrame], targets: Iterable[Target]) -> list[CheckResult]:
-    """U13: the numbers in Part 3 of the plan."""
+def check_targets(
+    tables: dict[str, pd.DataFrame], targets: Iterable[Target], label: str = "U13"
+) -> list[CheckResult]:
+    """U13: the numbers in Part 3 of the plan. M3 uses it for A3 and A4."""
     checks = []
     for target in targets:
         table = tables[target.table]
@@ -455,8 +458,8 @@ def check_targets(tables: dict[str, pd.DataFrame], targets: Iterable[Target]) ->
         where = " ".join(str(value) for value in target.where.values())
         checks.append(
             CheckResult(
-                " ".join(f"U13 {target.table} {where} {target.column}".split()),
-                abs(actual - target.value) <= target.tolerance + EDGE,
+                " ".join(f"{label} {target.table} {where} {target.column}".split()),
+                bool(abs(actual - target.value) <= target.tolerance + EDGE),
                 str(target.value),
                 f"{actual:.4f}",
             )

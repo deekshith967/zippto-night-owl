@@ -1,8 +1,10 @@
-"""Clean the orders or calculate the unit economics: prove the result, then write it.
+"""Clean the orders, calculate the unit economics, or answer the 12 questions.
 
     python -m nightowl.pipeline clean
     python -m nightowl.pipeline economics
+    python -m nightowl.pipeline answers
 
+Run them in this order: each command reads what the one before it wrote.
 Outputs are replaced only if every check passes. If the replacement itself
 fails, the previous files are put back. Run one copy at a time.
 """
@@ -14,13 +16,22 @@ import logging
 import os
 import shutil
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 import duckdb
 import pandas as pd
 
+from nightowl.answer_checks import (
+    check_answer_file,
+    check_ranges,
+    check_reproduced,
+    compare,
+    reconciliation,
+    run_queries,
+)
+from nightowl.answers import answer_table, calculate_answers, load_inputs, read_questions
 from nightowl.clean import (
     CleaningError,
     CleanResult,
@@ -44,7 +55,7 @@ from nightowl.eda import explore
 from nightowl.model import ModelError, verify_m1_outputs
 from nightowl.quality import CheckResult, observe, run_checks
 from nightowl.review import review_page, text_without_library
-from nightowl.targets import RANGE_TARGETS, TABLE_TARGETS, Target
+from nightowl.targets import ANSWER_TARGETS, RANGE_TARGETS, TABLE_TARGETS, Target
 from nightowl.uncertainty import uncertainty_tables
 from nightowl.unit_economics import calculate
 
@@ -66,6 +77,12 @@ STORE_NIGHTS_FILE = "processed/store_nights.parquet"
 ECONOMICS_FILE = "unit_economics.json"
 EDA_FILE = "eda.json"
 REVIEW_FILE = "m2_review.html"
+
+# Written by the answers command.
+ANSWERS_FILE = "answers.csv"
+ANSWERS_JSON_FILE = "answers.json"
+RECONCILIATION_FILE = "reconciliation.md"
+RUN_ECONOMICS = "run: python -m nightowl.pipeline economics"
 
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
@@ -224,7 +241,7 @@ def run_economics(
             "status": "passed",
             "input_sha256": verify_m1_outputs(raw_dir, data_dir)["output_sha256"][ORDERS_FILE],
             "output_sha256": _stage_tables(staging, row_level),
-            "nights": {"first": str(nights[0].date()), "last": str(nights[-1].date())},
+            "nights": _first_and_last(nights),
             "costs": dataclasses.asdict(result.costs),
             "tables": _records(tables),
         }
@@ -250,6 +267,117 @@ def run_economics(
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return checks
+
+
+# --- The 12 answers ---------------------------------------------------------------
+
+
+def run_answers(
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+    targets: Iterable[Target],
+) -> list[CheckResult]:
+    """Answer the 12 questions in Python and in SQL, compare, and write. Returns the checks."""
+    summary, saved, goods_margin = _read_economics(raw_dir, data_dir, output_dir, nights)
+    inputs = load_inputs(raw_dir, data_dir, nights)
+    ranges = uncertainty_tables(inputs.economics.store_nights)["ranges"]
+    results = calculate_answers(inputs)
+    from_sql = run_queries(raw_dir, data_dir, nights)
+    agreement, comparisons = compare(results, from_sql)
+    checks = [
+        # Reaching this line means that both functions above accepted the files.
+        CheckResult("A1 input files are the ones M1 and M2 used", True, "same", "same"),
+        *agreement,
+        *check_reproduced(results, summary, saved, goods_margin),
+        check_ranges(ranges, saved["ranges"]),
+        *check_targets(results, targets, label="A4"),
+    ]
+    _stop_if_any_failed(checks)
+
+    questions = read_questions(raw_dir)
+    table = answer_table(results, questions, ranges)
+    csv_text = table.to_csv(index=False, lineterminator="\n")
+    unrounded = _records(results).values()
+    report = {
+        "status": "passed",
+        "input_sha256": summary["output_sha256"][ORDERS_FILE],
+        "answers": [
+            {**row, "results": rows}
+            for row, rows in zip(table.to_dict("records"), unrounded, strict=True)
+        ],
+    }
+    texts = {
+        ANSWERS_FILE: csv_text,
+        ANSWERS_JSON_FILE: _json(report),
+        RECONCILIATION_FILE: reconciliation(comparisons, agreement),
+    }
+    final_checks = [
+        *check_no_ids(texts, label="A5"),
+        *check_answer_file(table, answer_table(from_sql, questions, ranges), csv_text),
+    ]
+    _stop_if_any_failed(final_checks)
+    checks = [*checks, *final_checks]
+    # The list of checks joins the JSON last, so the finished text is searched for IDs again.
+    complete = _json({**report, "checks": [dataclasses.asdict(check) for check in checks]})
+    _stop_if_any_failed(check_no_ids({ANSWERS_JSON_FILE: complete}, label="A5"))
+    _write_answers({**texts, ANSWERS_JSON_FILE: complete}, raw_dir, data_dir, output_dir)
+    return checks
+
+
+def _write_answers(texts: dict[str, str], raw_dir: Path, data_dir: Path, output_dir: Path) -> None:
+    staging = data_dir / ".staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        staging.mkdir(parents=True)
+        for name, text in texts.items():
+            # Excel only reads the rupee sign in a CSV that starts with a byte order mark.
+            encoding = "utf-8-sig" if name == ANSWERS_FILE else "utf-8"
+            (staging / name).write_text(text, encoding=encoding, newline="\n")
+        verify_m1_outputs(raw_dir, data_dir)
+        _publish(staging, {name: output_dir / name for name in texts})
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+def _read_economics(
+    raw_dir: Path, data_dir: Path, output_dir: Path, nights: pd.DatetimeIndex
+) -> tuple[dict[str, Any], dict[str, pd.DataFrame], float]:
+    """A1: the M1 summary, and the M2 tables if they were made from the same orders and nights."""
+    summary = verify_m1_outputs(raw_dir, data_dir)
+    economics = _read_report(output_dir / ECONOMICS_FILE)
+    exploratory = _read_report(output_dir / EDA_FILE)
+    same_orders = economics.get("input_sha256") == summary["output_sha256"][ORDERS_FILE]
+    if not same_orders or economics.get("nights") != _first_and_last(nights):
+        raise ModelError(f"{ECONOMICS_FILE} was made from other orders or nights; {RUN_ECONOMICS}")
+
+    names = ["period", "all_orders_by_city", "night_total", "night_by_city", "ranges"]
+    try:
+        rows = {name: economics["tables"][name] for name in names}
+        rows["night_customers"] = exploratory["tables"]["night_customers"]
+        goods_margin = economics["costs"]["goods_margin"]
+    except KeyError as error:
+        raise ModelError(f"the M2 output has no {error}; {RUN_ECONOMICS}") from error
+    if not all(rows.values()):
+        raise ModelError(f"the M2 output has an empty table; {RUN_ECONOMICS}")
+    return summary, {name: pd.DataFrame(table) for name, table in rows.items()}, goods_margin
+
+
+def _read_report(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise ModelError(f"{path.name} is missing; {RUN_ECONOMICS}")
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("status") != "passed":
+        raise ModelError(f"{path.name} is not from a run that passed; {RUN_ECONOMICS}")
+    return report
+
+
+def _first_and_last(nights: pd.DatetimeIndex) -> dict[str, str]:
+    return {"first": str(nights[0].date()), "last": str(nights[-1].date())}
+
+
+# --- Reports ------------------------------------------------------------------------
 
 
 def _records(tables: dict[str, pd.DataFrame]) -> dict[str, list[dict[str, Any]]]:
@@ -320,9 +448,13 @@ def _delete(path: Path) -> None:
 
 def main(arguments: list[str]) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    commands = {"clean": _clean_command, "economics": _economics_command}
+    commands = {
+        "clean": _clean_command,
+        "economics": _economics_command,
+        "answers": _answers_command,
+    }
     if len(arguments) != 1 or arguments[0] not in commands:
-        log.error("usage: python -m nightowl.pipeline clean|economics")
+        log.error("usage: python -m nightowl.pipeline clean|economics|answers")
         return 2
     return commands[arguments[0]]()
 
@@ -340,9 +472,17 @@ def _clean_command() -> int:
 
 
 def _economics_command() -> int:
-    targets = [*TABLE_TARGETS, *RANGE_TARGETS]
+    return _calculate("economics", run_economics, [*TABLE_TARGETS, *RANGE_TARGETS])
+
+
+def _answers_command() -> int:
+    return _calculate("answers", run_answers, ANSWER_TARGETS)
+
+
+def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:
+    """Run one calculation on the real data and report how it ended."""
     try:
-        checks = run_economics(RAW_DIR, DATA_DIR, OUTPUT_DIR, LAUNCH_NIGHTS, targets)
+        checks = run(RAW_DIR, DATA_DIR, OUTPUT_DIR, LAUNCH_NIGHTS, targets)
     except (
         CleaningError,
         ModelError,
@@ -351,7 +491,7 @@ def _economics_command() -> int:
         OSError,
         duckdb.Error,
     ) as error:
-        log.error("economics stopped: %s", error)
+        log.error("%s stopped: %s", name, error)
         return 1
     log.info("all %d checks passed", len(checks))
     return 0

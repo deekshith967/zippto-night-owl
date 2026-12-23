@@ -92,7 +92,14 @@ This is what margin per order would be if the same orders came from fewer stores
 | Raw files and cleaned orders | Unchanged |
 | Charts | Looked at in a browser on a desktop screen. The weekly chart is cramped on a phone |
 
-**The ranges depend on random draws,** so they differ slightly from the plan's. The seed is fixed, so reruns give the same numbers. One target is close to the limit: the plan has 5.28 for the high end of Hyderabad's change, and the value averages about 5.1 to 5.2 over many draws. The fixed seed passes, but **14 of 60 other seeds failed a range check, all on Hyderabad's half-period figures.** No conclusion changes, because that range includes zero by a wide margin. I did not change the target or the limit. A change would be the owner's decision.
+**The ranges depend on random draws,** so they differ slightly from the plan's. The seed is fixed, so reruns give the same numbers. One target is close to the limit: the plan has 5.28 for the high end of Hyderabad's change, and the value averages about 5.1 to 5.2 over many draws. The fixed seed passes, but **14 of 60 other seeds failed a range check, all on Hyderabad's half-period figures.** No conclusion changes, because that range includes zero by a wide margin. The exact ends of the ranges are therefore **not** stable across seeds, and should be read as approximate. I did not change the target or the limit. A change would be the owner's decision.
+
+**Why it happens** (looked into after M2 was accepted, with 200 further seeds, for the first- and last-four-week figures only): two things add up.
+
+- **Random noise.** Hyderabad's change is the widest range, and with 10,000 draws its ends move by about ₹0.11 to ₹0.12 from one seed to the next. That is nearly twice as much as for Gurugram, and nearly three times as much as for Bengaluru and Mumbai.
+- **An off-centre target.** The plan's 5.28 came from one such run. With 200,000 draws the value settles at about 5.16, so the target sits ₹0.12 too high and uses up half of the limit.
+
+In that test the high end missed the limit for 10% of seeds and the low end for 4%. No other city's figures missed it. With 200,000 draws the ends move by about ₹0.03, and none of 12 seeds missed. More draws would therefore cure it without a wider limit, but that changes an approved setting, so it is left to the owner.
 
 ## Independent reviews
 

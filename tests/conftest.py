@@ -146,18 +146,42 @@ def write_costs(folder: Path, sheet: dict | None = None, rider: list | None = No
     return folder
 
 
+# C000005 never ordered. Control has three users and free delivery two.
+EXAMPLE_FREE = {"C000001", "C000003"}
+EXAMPLE_CUSTOMERS = [f"C{number:06d}" for number in range(1, 6)]
+
+
+def write_answer_files(folder: Path, customers: list[str], free: set[str]) -> Path:
+    """The experiment groups, and a stand-in for the file with the 12 questions."""
+    lines = ["customer_id,experiment_group,assigned_at"]
+    for customer in customers:
+        group = "free_delivery" if customer in free else "control"
+        lines.append(f"{customer},{group},2026-09-28")
+    (folder / "experiment_assignment.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    questions = [f"{number}. What is **answer {number}**?" for number in range(1, 13)]
+    text = "# Questions\n\n- A definition.\n\n" + "\n".join(questions) + "\n"
+    (folder / "questions.md").write_text(text, encoding="utf-8")
+    return folder
+
+
 def write_example(folder: Path) -> Path:
     """The example as raw files. Returns the folder that holds them."""
     write_raw(folder / "raw", _read(EXAMPLE_ORDERS_CSV), _read(EXAMPLE_STORES_CSV))
+    write_answer_files(folder / "raw", EXAMPLE_CUSTOMERS, EXAMPLE_FREE)
     return write_costs(folder / "raw")
 
 
 def clean_example(folder: Path, cost_sheet: dict | None = None) -> tuple[Path, Path]:
     """The example as raw files, and what the M1 pipeline makes of them."""
     raw_dir = write_costs(write_example(folder), cost_sheet)
+    return clean_folder(raw_dir, folder)
+
+
+def clean_folder(raw_dir: Path, data_dir: Path) -> tuple[Path, Path]:
+    """Run the M1 pipeline on made-up raw files."""
     raw_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
-    pipeline.run_cleaning(raw_dir, folder, raw_hashes, expected=None)
-    return raw_dir, folder
+    pipeline.run_cleaning(raw_dir, data_dir, raw_hashes, expected=None)
+    return raw_dir, data_dir
 
 
 TWO_WEEKS = pd.date_range("2026-09-28", periods=14)
@@ -202,8 +226,9 @@ def two_weeks_source(tmp_path_factory: pytest.TempPathFactory) -> Path:
     folder = tmp_path_factory.mktemp("two_weeks")
     stores = _read(EXAMPLE_STORES_CSV.replace("SBEN01,Bengaluru,False", "SGUR00,Gurugram,True"))
     raw_dir = write_costs(write_raw(folder / "raw", two_weeks_orders(), stores))
-    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
-    pipeline.run_cleaning(raw_dir, folder / "data", hashes, expected=None)
+    customers = [f"C{number:06d}" for number in range(40)]
+    write_answer_files(raw_dir, customers, free=set(customers[::2]))
+    clean_folder(raw_dir, folder / "data")
     return folder
 
 
@@ -249,3 +274,64 @@ def example_since_launch(example: Economics) -> pd.DataFrame:
 @pytest.fixture(scope="session")
 def example_night(example: Economics) -> pd.DataFrame:
     return night_orders(example.orders)
+
+
+# --- M3: Example C in Part 4 of the M3 plan ------------------------------------
+#
+# Each value is chosen so that a common mistake gives a different answer. The
+# costs differ from the real ones, and no store has an order on 29 September.
+
+EXAMPLE_C_STORES_CSV = """store_id,city,night_enabled
+SBEN00,Bengaluru,True
+SGUR00,Gurugram,True
+SMUM00,Mumbai,True
+"""
+
+EXAMPLE_C_ORDERS_CSV = """\
+order_id,customer_id,store_id,rider_id,city,created_at,source_system,status,gmv,discount,delivery_fee,promo_code,promised_minutes,delivered_minutes,is_test
+O0000001,C000001,SMUM00,RMUM001,Mumbai,2026-09-28 00:30:00,app,DELIVERED,100.00,0.0,0.0,,15,15.0,False
+O0000002,C000001,SMUM00,RMUM001,Mumbai,2026-09-28 01:00:00,app,DELIVERED,200.00,40.0,10.0,NIGHT15,15,16.0,False
+O0000003,C000002,SMUM00,RMUM001,Mumbai,2026-09-30 02:00:00,app,DELIVERED,600.00,0.0,10.0,,15,9.0,False
+O0000003-R,C000002,SMUM00,RMUM001,Mumbai,2026-09-30 04:00:00,app,REFUNDED,-400.00,0.0,0.0,,15,,False
+O0000004,C000003,SGUR00,RGUR001,Gurugram,2026-09-30 03:59:59,app,DELIVERED,400.00,0.0,0.0,,15,12.0,False
+O0000004-R,C000003,SGUR00,RGUR001,Gurugram,2026-09-30 09:59:59,app,REFUNDED,-40.00,0.0,0.0,,15,,False
+O0000005,C000004,SBEN00,RBEN001,Bengaluru,2026-09-28 03:00:00,app,DELIVERED,160.00,0.0,10.0,,15,17.0,False
+O0000006,C000005,SBEN00,RBEN001,Bengaluru,2026-09-28 00:00:00,app,DELIVERED,40.00,0.0,0.0,,15,20.0,False
+O0000007,C000005,SBEN00,RBEN001,Bengaluru,2026-09-28 04:00:00,app,DELIVERED,900.00,100.0,15.0,SAVE15,10,12.0,False
+O0000007-R,C000005,SBEN00,RBEN001,Bengaluru,2026-09-28 10:00:00,app,REFUNDED,-700.00,0.0,0.0,,10,,False
+O0000008,C000003,SGUR00,RGUR001,Gurugram,2026-09-30 12:00:00,app,DELIVERED,300.00,0.0,15.0,,10,10.0,False
+O0000009,C000002,SMUM00,RMUM001,Mumbai,2026-11-22 20:00:00,app,DELIVERED,200.00,20.0,15.0,SAVE15,10,8.0,False
+O0000009-R,C000002,SMUM00,RMUM001,Mumbai,2026-11-23 02:00:00,app,REFUNDED,-50.00,0.0,0.0,,10,,False
+O0000010,C000001,SBEN00,RBEN001,Bengaluru,2026-09-27 23:59:59,app,DELIVERED,500.00,0.0,15.0,,10,9.0,False
+O0000010-R,C000001,SBEN00,RBEN001,Bengaluru,2026-09-28 03:30:00,app,REFUNDED,-80.00,0.0,0.0,,10,,False
+"""
+
+EXAMPLE_C_COST_SHEET = {
+    "gross_margin_on_goods": 0.25,
+    "packaging_cost_per_order": 5.0,
+    "night_store_cost_per_store_per_night_inr": 100.0,
+}
+EXAMPLE_C_RIDER_COSTS = [10 + hour for hour in range(24)]
+EXAMPLE_C_NIGHTS = pd.date_range("2026-09-28", "2026-09-30")
+EXAMPLE_C_CUSTOMERS = [f"C{number:06d}" for number in range(1, 8)]
+EXAMPLE_C_FREE = {"C000001", "C000004", "C000006"}
+
+
+@pytest.fixture(scope="session")
+def example_b_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """The 26 rows at the top of this file, with groups and costs."""
+    folder = tmp_path_factory.mktemp("example_b")
+    orders = _read(ORDERS_CSV).drop(columns="expect")
+    raw_dir = write_costs(write_raw(folder / "raw", orders, _read(STORES_CSV)))
+    customers = [f"C{number:06d}" for number in range(1, 17)]
+    write_answer_files(raw_dir, customers, free=set(customers[::2]))
+    return clean_folder(raw_dir, folder / "data")
+
+
+@pytest.fixture(scope="session")
+def example_c_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    folder = tmp_path_factory.mktemp("example_c")
+    raw_dir = write_raw(folder / "raw", _read(EXAMPLE_C_ORDERS_CSV), _read(EXAMPLE_C_STORES_CSV))
+    write_costs(raw_dir, EXAMPLE_C_COST_SHEET, EXAMPLE_C_RIDER_COSTS)
+    write_answer_files(raw_dir, EXAMPLE_C_CUSTOMERS, EXAMPLE_C_FREE)
+    return clean_folder(raw_dir, folder / "data")

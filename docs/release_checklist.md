@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 23 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`) and the files in the M2 commit.
+Last checked: 23 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`) and the uncommitted M3 files.
 
 ## 1. Personal details
 
@@ -29,12 +29,16 @@ These files show results for the 12 official questions. They are preliminary, an
 | `docs/reports/2026-12-23-m2-unit-economics.md` | All results. The number of night customers is part of question 8 | 3 to 9 | The M2 commit |
 | `outputs/unit_economics.json` | All tables | 2 to 7 and 9 | The M2 commit |
 | `outputs/eda.json` | All tables. The number of night customers is part of question 8 | 3, 4, 5, 8 and 9 | The M2 commit |
-| `nightowl/targets.py` | Expected results | 2 to 7 and 9 | The M2 commit |
+| `nightowl/targets.py` | Expected results. M3 adds every answer | All 12 | The M2 commit; M3 not committed yet |
 | `nightowl/review.py` | The approved Bengaluru sentence | 6 | The M2 commit |
-| `tests/test_real_data.py` | M2 tests: supporting figures, such as median order values | 4 and 9 | The M2 commit |
+| `tests/test_real_data.py` | M2 tests: supporting figures, such as median order values. M3 adds the text of every answer | All 12 | The M2 commit; M3 not committed yet |
 | `tests/test_review.py` | Number-formatting tests that use real totals | 5 and 6 | The M2 commit |
 | `DEVELOPMENT_LOG.md` | M2 entry | 6 and 7 | The M2 commit |
-| `docs/ai_log.md` | Bengaluru margins and refund rates in the list of mistakes | 6 and 9 | `516f7df` |
+| `docs/ai_log.md` | Bengaluru margins, refund rates and the question 6 answer in the list of mistakes | 6 and 9 | `516f7df` |
+| `outputs/answers.csv`, `outputs/answers.json`, `outputs/reconciliation.md` | The final answers | All 12 | M3, not committed yet |
+| `sql/q01.sql` to `sql/q12.sql`, `sql/tables.sql` and `nightowl/answers.py` | The method for each answer, without results | All 12 | M3, not committed yet |
+| `docs/reports/2026-12-23-m3-twelve-answers.md` | All answers | All 12 | M3, not committed yet |
+| `docs/plans/2026-12-23-m3-twelve-answers-plan.md` | Period and cost rules only. Its worked examples use made-up data | None | M3, not committed yet |
 
 `outputs/m2_review.html` also shows draft answers. Git ignores it, so keep it out of any public repository.
 
@@ -50,16 +54,20 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 |---|---|
 | No raw, processed or audit file has ever been committed | Confirmed for all commits |
 | No real order or customer ID appears in a committed file | Documents checked. The IDs in `tests/` are made up |
-| The competition's terms allow publishing results from this dataset (O4) | **Open.** The dataset's own README states no terms |
+| The competition's terms allow publishing results from this dataset (O4) | **Open.** The dataset's own README states no terms. `answers.csv` and `answers.json` also copy the official question wording |
 | Smallest group size that is safe to publish (O5) | **Open** |
 | Published dashboard data is aggregated only (D11) | To check when it exists |
 
-## 5. Software
+## 5. Known limit on the M2 ranges
+
+- [ ] Decide what to do about the ₹0.25 limit before any range is published. The ends of Hyderabad's first- and last-four-week ranges depend on the random seed: 14 of 60 other seeds missed the limit. **Do not describe the ranges as stable across seeds.** The cause and a possible cure (more draws) are in the [M2 report](reports/2026-12-23-m2-unit-economics.md). The limit has not been changed.
+
+## 6. Software
 
 - [ ] Pin indirect dependencies.
 - [ ] Check all dependencies for known vulnerabilities.
 
-## 6. Final check before going public
+## 7. Final check before going public
 
 - [ ] Search the new repository's files **and** commit details for the email address, local paths, secrets and IDs.
 - [ ] Have the security reviewer check the new repository.

@@ -35,8 +35,13 @@ AI reviewers share many of the same blind spots as the AI that wrote the code. S
 | 19 | The first set of M2 tests noticed only 48 of 55 deliberate errors. One of the seven had not been applied properly; the other six were real gaps | My own scratch-copy test | Tests added. A wider list of 60 is now fully noticed |
 | 20 | A test expected a night refund rate of 3.63% when a refund's own time is used, but got 3.71%. The test had included refunds of orders placed before launch | The test failed, and I recalculated the plan's number | The test was corrected. The plan's number was right and did not change |
 | 21 | Told the statistics reviewer that one range target "might not" pass with some other random seeds. That was too mild: 14 of 60 fail | Statistics reviewer; I measured the same 14 of 60 | The M2 report gives the figure. The limit was not changed |
+| 22 | Counted 8 UTC rows by hand in a small example for the M3 plan. There are 6 | I counted again before the plan was reviewed | The example was corrected |
+| 23 | The M3 plan checked the calculations but not the finished answer file, and had no test for the wording of question 7. Its two examples would also have let several wrong methods pass | Test-design reviewer, before any code was written | A check on the finished file, tests for the wording, and a third example built so that common mistakes give a different number |
+| 24 | The answer to question 6 read "Night -₹21.52; day ₹97.17 (before store costs)". A reader could think that the night figure also leaves out the store cost, which is the opposite of the truth | Code reviewer | Each figure now has its own label |
+| 25 | The note to question 7 quoted a range straight from a saved M2 file, and no check compared it. With an edited file, the note could have said that Hyderabad is clearly worse | Python and security reviewers, confirmed by a failing test | The range is calculated again on every run and must match the saved one |
+| 26 | Counted every deliberate error in the M3 `answers` command as noticed. One test always fails in a scratch copy, so any error there looked noticed | The Python reviewer named an untested rule that my list showed as noticed | Unchanged copies are now tested first, as a control. The corrected run notices 97 of 99. The other two cannot change a result on input the pipeline accepts |
 
-Items 16 to 21 did not change any M2 number. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
+Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change any figure in the 12 answers. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
 
 ## Where reviewer advice was not followed
 

@@ -84,3 +84,47 @@ def break_even_orders(direct_per_order: pd.Series, night_store_cost: float) -> p
     Missing if an order earns nothing or loses money: no volume would be enough.
     """
     return night_store_cost / direct_per_order.where(direct_per_order > 0)
+
+
+def repeat_rate(night_customers: pd.Series) -> pd.DataFrame:
+    """Customers with two or more night orders, among those with at least one.
+
+    `night_customers` holds the customer of each night order.
+    """
+    orders = night_customers.value_counts()
+    totals = pd.DataFrame(
+        {"night_customers": [len(orders)], "repeat_customers": [int((orders >= 2).sum())]}
+    )
+    return totals.assign(
+        repeat_rate_pct=100 * per(totals["repeat_customers"], totals["night_customers"])
+    )
+
+
+def orders_per_user(night_customers: pd.Series, groups: pd.DataFrame) -> pd.DataFrame:
+    """Night orders per assigned user in each group, and the lift of free delivery over control.
+
+    Every assigned user counts, including those who never ordered.
+    """
+    users = groups["experiment_group"].value_counts()
+    ordered = night_customers.map(groups.set_index("customer_id")["experiment_group"])
+    orders = ordered.value_counts()
+    totals = pd.DataFrame(
+        {
+            f"{name}_{measure}": [int(counts.get(group, 0))]
+            for name, group in (("free", "free_delivery"), ("control", "control"))
+            for measure, counts in (("users", users), ("night_orders", orders))
+        }
+    )
+    free = per(totals["free_night_orders"], totals["free_users"])
+    control = per(totals["control_night_orders"], totals["control_users"])
+    return pd.DataFrame(
+        {
+            "free_users": totals["free_users"],
+            "free_night_orders": totals["free_night_orders"],
+            "free_orders_per_user": free,
+            "control_users": totals["control_users"],
+            "control_night_orders": totals["control_night_orders"],
+            "control_orders_per_user": control,
+            "lift_pct": 100 * per(free - control, control),
+        }
+    )

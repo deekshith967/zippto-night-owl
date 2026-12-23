@@ -19,6 +19,8 @@
 .tmp/
 # If an aggregated CSV should be published later, add an exception for it by name.
 *.csv
+# The answer table: 12 rows of grouped results
+!/outputs/answers.csv
 
 # Local review page: large, and it can be rebuilt from the data
 /outputs/m2_review.html

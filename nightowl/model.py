@@ -20,6 +20,8 @@ SUMMARY_FILE = "audit/dq_summary.json"
 ORDERS_FILE = "processed/orders_clean.parquet"
 LEDGER_FILE = "audit/row_ledger.parquet"
 
+EXPERIMENT_GROUPS = ("free_delivery", "control")
+
 BAND_OF_HOUR = {
     hour: band for band, (first, last) in HOUR_BANDS.items() for hour in range(first, last + 1)
 }
@@ -70,6 +72,20 @@ def _rider_costs(path: Path) -> tuple[float, ...]:
         raise ModelError("rider cost must be a number of zero or more for every hour")
     by_hour = pd.Series(costs.to_numpy(), index=table["hour"].astype("int64")).sort_index()
     return tuple(float(cost) for cost in by_hour)
+
+
+def read_groups(raw_dir: Path) -> pd.DataFrame:
+    """The experiment group of every assigned user, one row each."""
+    table = pd.read_csv(raw_dir / "experiment_assignment.csv", dtype=str, keep_default_na=False)[
+        ["customer_id", "experiment_group"]
+    ]
+    if table["customer_id"].duplicated().any():
+        raise ModelError("experiment_assignment.csv lists a customer more than once")
+    if not table["experiment_group"].isin(EXPERIMENT_GROUPS).all():
+        raise ModelError("experiment_assignment.csv has an unknown group")
+    if set(table["experiment_group"]) != set(EXPERIMENT_GROUPS):
+        raise ModelError("experiment_assignment.csv has a group with no users")
+    return table
 
 
 def load_clean_orders(raw_dir: Path, data_dir: Path) -> pd.DataFrame:

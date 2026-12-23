@@ -2,6 +2,15 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 23 December 2026: M3 twelve official answers
+
+- M2 was accepted. Looked into why some of its ranges depend on the random seed, and recorded the cause in the [M2 report](docs/reports/2026-12-23-m2-unit-economics.md). The limit was not changed.
+- Answered the 12 questions, each with a Python function and a separate SQL query. Results, reviews and limits are in the [M3 report](docs/reports/2026-12-23-m3-twelve-answers.md).
+- Added the `answers` command. It writes the answer table, the unrounded results and the reconciliation only if every check passes.
+- Python and SQL agree on all 102 values. All 90 checks and 829 tests pass, two runs give identical files, and the raw files are unchanged.
+- Five AI reviews took place: test design before the code, then database, Python, code and security. They found no wrong answer. All high and medium findings are fixed.
+- Not committed. The work waits for the owner's review. M4 has not started.
+
 ## 23 December 2026: M2 unit economics
 
 - Carried out the approved M2 plan. Results, reviews and limits are in the [M2 report](docs/reports/2026-12-23-m2-unit-economics.md).
