@@ -1,0 +1,55 @@
+# Development Log
+
+What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
+
+## 23 December 2026: initial setup
+
+**Scope:** environment and repository setup only. No analytics, dashboard, forecasting or chat code was written.
+
+### Actions
+
+1. Inspected the workspace. It held the nine raw files and the design document.
+2. Initialised a local Git repository on branch `main`. No commit, no remote.
+3. Created `.gitignore`, covering all of `data/`, row-level exports, secrets and the environment.
+4. Checked that the approved versions resolve together before installing.
+5. Created `.venv` with Python 3.13.2.
+6. Created `requirements.txt` and `requirements-dev.txt`, and installed them into `.venv`.
+7. Verified the environment (below).
+8. Created this log, [DECISIONS.md](DECISIONS.md) and [RESEARCH_AND_ARCHITECTURE.md](RESEARCH_AND_ARCHITECTURE.md).
+
+### Versions installed and tested
+
+| Package | Version | Package | Version |
+|---|---|---|---|
+| streamlit | 1.69.0 | scipy | 1.18.1 |
+| pandas | 3.1.2 | statsmodels | 0.15.0 |
+| numpy | 2.5.5 | jinja2 | 3.1.6 |
+| plotly | 7.2.0 | pytest | 9.2.0 |
+| pyarrow | 26.0.1 | pytest-cov | 7.1.0 |
+| duckdb | 2.0.1 | ruff | 0.17.8 |
+
+With indirect dependencies, 50 packages were installed.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `pip check` | No broken requirements |
+| Imports and versions | All match the pins and load from `.venv` |
+| Anthropic, LangChain, Prophet | Not installed |
+| Small synthetic checks: Parquet round trip, DuckDB with pandas, robust regression, Welch and Holm tests, Plotly, Jinja2 | Passed |
+| Small Streamlit test app: a filter changes a metric | Passed |
+| SHA-256 of all nine raw files, before and after | Unchanged |
+| Global Python package list, before and after | Unchanged |
+
+The synthetic checks ran in a temporary folder outside the project. They show that the packages work together, not that any project calculation is correct.
+
+### Problems found
+
+- **Development release selected.** pip chose `wrapt 2.6.0.dev1`, because `formulaic` (needed by `statsmodels`) names a pre-release in its requirement. Fixed by pinning the stable `wrapt==2.5.2`.
+- **AI mistake: outdated DuckDB call.** The AI's check used `fetchone()` on a query result, which DuckDB 2.0 removed. The check failed with a clear error and was corrected to `fetchall()`. Calling `fetchone()` on a connection still works. Project code must follow the 2.0 behaviour.
+
+### After the review
+
+- The setup was approved. Decisions D9 to D13 were added to [DECISIONS.md](DECISIONS.md).
+- The setup and documentation files were approved for the first local commit.

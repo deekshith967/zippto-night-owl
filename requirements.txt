@@ -1,0 +1,7 @@
+# What the live dashboard needs. Python 3.13.
+# Design document, section 6.
+streamlit==1.69.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+pyarrow==26.0.1  # Streamlit 1.69.0 requires pyarrow below 27
