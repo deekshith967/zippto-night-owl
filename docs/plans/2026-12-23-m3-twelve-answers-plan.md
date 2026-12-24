@@ -28,6 +28,8 @@
 
 `answers.csv` has these columns: question_number, question, answer, unit, definition, query_file, alternative_interpretation (questions 6, 9 and 10 only) and note. An answer with several values is one line of text, such as "Night ₹100.00; day ₹200.00". A cell never starts with `=`, `+`, `-` or `@`, so a spreadsheet does not read it as a formula.
 
+> **Changed on 24 December 2026:** `sql/tables.sql` now also cleans the orders, so that the queries need only the supplied files. See [DECISIONS.md](../../DECISIONS.md). The next paragraph describes the first version.
+
 `sql/tables.sql` only names the files and gives money exact decimals. It has no filter, no time conversion and no night or launch flag, so that every query makes those decisions itself.
 
 ## Part 2. What each answer returns

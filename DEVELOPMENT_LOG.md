@@ -2,6 +2,18 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 24 December 2026: the 12 queries run from the supplied files alone
+
+- An audit of M1 to M4 found that nine of the 12 queries needed a file that Python makes and Git ignores. The audit report is a local file and is not in this repository. `sql/tables.sql` now cleans the supplied files itself. The queries and the 12 answers are unchanged.
+- Added `sql/run.py`, instructions in [sql/README.md](sql/README.md), and `outputs/answers_with_queries.md`, which shows each answer with its full query.
+- All 12 run in a separate folder with only the raw files, and in an environment with only DuckDB. SQL and Python clean the orders alike: 0 rows differ. They agree on all 102 values.
+- The `answers` command now makes 92 checks (90 before) and `experiment` still makes 121. All pass, and two runs give identical files. `answers.csv` and the M2 and M4 outputs did not change.
+- 1,304 tests pass, with 99% of the code covered. Of 94 errors planted in a scratch copy, 93 were noticed. The last one cannot change a result, because no order can appear twice there. The last three changed lines of SQL came after that round, and the final reviewer tested them.
+- Four AI reviews took place: SQL, data quality, business definitions and test coverage. They found no wrong answer and nothing critical or high. All medium findings are fixed. The low findings left are listed in the limits of `sql/README.md`.
+- The SQL reviewer then checked the fixes and raised two low points about reused sessions. Both were fixed, and the owner asked for one more independent review of them.
+- That reviewer reproduced both problems and confirmed both fixes: 18 kinds of bad input left no old orders, and no saved table was lost. It raised more low points for unusual use. Two are fixed, and the rest are in the limits of `sql/README.md`, which advises a new connection.
+- Stage 2 has not started.
+
 ## 24 December 2026: M4 experiment analysis
 
 - Carried out the approved M4 plan (D19, D20). Results, limits, evidence and reviews are in the [M4 readout](docs/reports/2026-12-24-m4-experiment-readout.md).
@@ -10,7 +22,7 @@ What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.
 - A separate script recalculated 233 figures from the raw files, and none differs. All 121 checks and 1,120 tests pass, two runs of all four commands give identical files, and no M1 to M3 output changed.
 - An audit before the commit showed that two commands running at the same time could lose a file. A lock now allows only one.
 - Six AI reviews of the code, two of the readout and one of the lock took place. They found no wrong figure. All high and medium findings are fixed.
-- Not committed. The work waits for the owner's review. M5 has not started.
+- Accepted and committed the same day as `18e7a23`. Nothing has been published.
 
 ## 23 December 2026: M3 twelve official answers
 

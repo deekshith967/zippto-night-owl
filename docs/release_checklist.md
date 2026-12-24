@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 24 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`) and the uncommitted M4 files.
+Last checked: 24 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`) and the files of the Stage 1 commit.
 
 ## 1. Personal details
 
@@ -29,25 +29,29 @@ These files show results for the 12 official questions. They are preliminary, an
 | `docs/reports/2026-12-23-m2-unit-economics.md` | All results. The number of night customers is part of question 8 | 3 to 9 | The M2 commit |
 | `outputs/unit_economics.json` | All tables | 2 to 7 and 9 | The M2 commit |
 | `outputs/eda.json` | All tables. The number of night customers is part of question 8 | 3, 4, 5, 8 and 9 | The M2 commit |
-| `nightowl/targets.py` | Expected results. M3 adds every answer, and M4 the experiment's results | All 12 | The M2 and M3 commits; M4 not committed yet |
+| `nightowl/targets.py` | Expected results. M3 adds every answer, and M4 the experiment's results | All 12 | The M2, M3 and M4 commits |
 | `nightowl/review.py` | The approved Bengaluru sentence | 6 | The M2 commit |
-| `tests/test_real_data.py` | M2 tests: supporting figures, such as median order values. M3 adds the text of every answer. M4 adds checks of the experiment, without figures | All 12 | The M2 and M3 commits; M4 not committed yet |
+| `tests/test_real_data.py` | M2 tests: supporting figures, such as median order values. M3 adds the text of every answer. M4 adds checks of the experiment, without figures | All 12 | The M2, M3 and M4 commits |
 | `tests/test_review.py` | Number-formatting tests that use real totals | 5 and 6 | The M2 commit |
 | `DEVELOPMENT_LOG.md` | M2 entry | 6 and 7 | The M2 commit |
-| `DEVELOPMENT_LOG.md` | M4 entry | 12 | M4, not committed yet |
-| `docs/ai_log.md` | Item 35: one experiment figure | 12 | M4, not committed yet |
+| `DEVELOPMENT_LOG.md` | M4 entry | 12 | The M4 commit |
+| `docs/ai_log.md` | Item 35: one experiment figure | 12 | The M4 commit |
 | `docs/ai_log.md` | Bengaluru margins, refund rates and the question 6 answer in the list of mistakes | 6 and 9 | `516f7df` |
 | `outputs/answers.csv`, `outputs/answers.json`, `outputs/reconciliation.md` | The final answers | All 12 | The M3 commit |
+| `outputs/answers_with_queries.md` | The final answers, each with its query | All 12 | The Stage 1 commit |
+| `sql/README.md` and `sql/run.py` | How to run the queries. The README gives the raw row count | 10 | The Stage 1 commit |
+| `tests/test_sql_standalone.py` | Made-up data. No results | None | The Stage 1 commit |
+| The audit report of M1 to M4 | Results, and new figures that have not been checked twice yet | All 12 | Never. It is a local file, not in this repository. Check it before adding it |
 | `sql/q01.sql` to `sql/q12.sql`, `sql/tables.sql` and `nightowl/answers.py` | The method for each answer, without results | All 12 | The M3 commit |
 | `docs/reports/2026-12-23-m3-twelve-answers.md` | All answers | All 12 | The M3 commit |
 | `docs/plans/2026-12-23-m3-twelve-answers-plan.md` | Period and cost rules only. Its worked examples use made-up data | None | The M3 commit |
-| `outputs/experiment.json` | All tables | 12. Night totals by group also bear on 6 and 8 | M4, not committed yet |
-| `docs/reports/2026-12-24-m4-experiment-readout.md` | All results | 12 | M4, not committed yet |
-| `docs/plans/2026-12-23-m4-experiment-analysis-plan.md` | Parts 1, 3, 4 and 6: group sizes, question 12, weekly orders | 12 | M4, not committed yet |
-| `nightowl/inference.py`, `nightowl/experiment.py`, `nightowl/experiment_checks.py` and `sql/checks/experiment.sql` | The method, without results | 12 | M4, not committed yet |
-| `tests/test_inference.py`, `tests/test_simulations.py` and the four `tests/test_experiment*.py` files | Method and made-up data. A few use real group sizes or results as expected values | 12 | M4, not committed yet |
-| `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | M4, not committed yet |
-| `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | M4, not committed yet |
+| `outputs/experiment.json` | All tables | 12. Night totals by group also bear on 6 and 8 | The M4 commit |
+| `docs/reports/2026-12-24-m4-experiment-readout.md` | All results | 12 | The M4 commit |
+| `docs/plans/2026-12-23-m4-experiment-analysis-plan.md` | Parts 1, 3, 4 and 6: group sizes, question 12, weekly orders | 12 | The M4 commit |
+| `nightowl/inference.py`, `nightowl/experiment.py`, `nightowl/experiment_checks.py` and `sql/checks/experiment.sql` | The method, without results | 12 | The M4 commit |
+| `tests/test_inference.py`, `tests/test_simulations.py` and the four `tests/test_experiment*.py` files | Method and made-up data. A few use real group sizes or results as expected values | 12 | The M4 commit |
+| `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | The M4 commit |
+| `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | The M4 commit |
 
 `outputs/m2_review.html` also shows draft answers. Git ignores it, so keep it out of any public repository.
 

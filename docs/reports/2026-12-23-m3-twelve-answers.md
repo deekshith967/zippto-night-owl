@@ -6,6 +6,8 @@
 
 To reproduce, run in this order: `python -m nightowl.pipeline clean`, then `economics`, then `answers`.
 
+> **Changed on 24 December 2026.** At first nine of the queries (2 to 9 and 12) started from the orders that our Python code had cleaned, so they could not run from the repository alone. `sql/tables.sql` now cleans the supplied files itself, and all 12 run without any file made by Python. No answer changed. The steps are in [sql/README.md](../../sql/README.md). Where this report describes the old arrangement, a note says so.
+
 ## The answers
 
 Questions 1, 10 and 11 cover all 16 weeks. The others cover orders since 28 September 2026, 00:00 IST. "Night" means midnight to 03:59:59 IST.
@@ -118,7 +120,7 @@ Claude Opus 5.6 wrote and corrected everything. The reviewers are separate AI ag
 
 ## Limits
 
-- **Shared cleaning.** Nine queries (2 to 9 and 12) start from the cleaned orders, as Python does. Agreement there does not test the cleaning. The separate SQL recount in M1 does.
+- **Shared cleaning (settled on 24 December 2026).** Nine queries (2 to 9 and 12) started from the cleaned orders, as Python does, so agreement there did not test the cleaning. SQL now cleans the orders itself, and a check compares them with Python's, row by row.
 - **Shared definitions.** Python and SQL follow the same approved definitions, so agreement does not prove that the answer key uses them too. The table above gives the other readings.
 - **No significance test yet** for the lift in question 12.
 - The limits in the M2 report also apply to questions 6 and 7.

@@ -301,6 +301,12 @@
       "actual": "same"
     },
     {
+      "check": "A2 orders cleaned in SQL and in Python",
+      "passed": true,
+      "expected": "0 rows differ",
+      "actual": "0 rows differ"
+    },
+    {
       "check": "A2 q01 Python and SQL agree",
       "passed": true,
       "expected": "same",
@@ -800,6 +806,12 @@
     },
     {
       "check": "A5 IDs in reconciliation.md",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "A5 IDs in answers_with_queries.md",
       "passed": true,
       "expected": "0",
       "actual": "0"

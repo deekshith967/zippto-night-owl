@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from nightowl.answer_checks import (
+    answers_with_queries,
     check_answer_file,
     check_reproduced,
     compare,
@@ -21,8 +22,10 @@ from nightowl.answers import (
     load_inputs,
     read_questions,
 )
+from nightowl.config import PROJECT_ROOT
 from nightowl.economics_checks import check_targets
 from nightowl.eda import explore
+from nightowl.quality import CheckResult
 from nightowl.targets import Target
 from nightowl.unit_economics import calculate
 from tests.conftest import EXAMPLE_C_NIGHTS
@@ -39,7 +42,7 @@ def python(example_c_dirs):
 
 @pytest.fixture(scope="module")
 def sql(example_c_dirs):
-    return run_queries(*example_c_dirs, EXAMPLE_C_NIGHTS)
+    return run_queries(example_c_dirs[0], EXAMPLE_C_NIGHTS)
 
 
 @pytest.fixture(scope="module")
@@ -235,20 +238,35 @@ def test_a_cell_that_starts_a_formula_is_noticed(tables, start):
     ]
 
 
-# --- The reconciliation report --------------------------------------------------------------------
+# --- The two reports ------------------------------------------------------------------------------
+
+CLEANED = CheckResult("A2 orders cleaned in SQL and in Python", True, "", "0 rows differ")
+
+
+def test_every_answer_stands_beside_the_text_of_its_query(tables):
+    mine, _ = tables
+    sections = answers_with_queries(mine).split("\n## Question ")[1:]
+    assert len(sections) == 12
+    for section, row in zip(sections, mine.to_dict("records"), strict=True):
+        assert section.startswith(f"{row['question_number']}\n")
+        for column in ("question", "answer", "definition", "alternative_interpretation", "note"):
+            assert row[column] in section
+        query = (PROJECT_ROOT / row["query_file"]).read_text(encoding="utf-8").strip()
+        assert f"```sql\n{query}\n```" in section
 
 
 def test_reconciliation_shows_every_number_of_every_question(python, sql):
     checks, comparisons = compare(python, sql)
-    text = reconciliation(comparisons, checks)
+    text = reconciliation(comparisons, checks, CLEANED)
     assert text.count("| yes |") == len(comparisons)
     assert "| no |" not in text
     for number in range(1, 13):
         assert f"## Question {number}\n" in text
     assert "-100.6666666667" in text
+    assert "that the queries read: 0 rows differ." in text
 
 
 def test_reconciliation_marks_a_difference(python, sql):
     table = python["q03"].assign(night_orders=7)
     checks, comparisons = compare({**python, "q03": table}, sql)
-    assert reconciliation(comparisons, checks).count("| **no** |") == 1
+    assert reconciliation(comparisons, checks, CLEANED).count("| **no** |") == 1

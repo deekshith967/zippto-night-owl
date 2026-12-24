@@ -17,6 +17,7 @@ import pandas as pd
 from nightowl.answers import QUESTIONS
 from nightowl.config import PROJECT_ROOT, SQL_DIR
 from nightowl.economics_checks import cell_differences, check_targets
+from nightowl.model import ORDERS_FILE
 from nightowl.quality import CheckResult
 from nightowl.targets import EXACT, Target
 
@@ -37,16 +38,16 @@ class Comparison:
 
 
 @contextmanager
-def open_database(
-    raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex
-) -> Iterator[duckdb.DuckDBPyConnection]:
-    """DuckDB with the input tables of tables.sql. Closed at the end, even after an error."""
+def open_database(raw_dir: Path, nights: pd.DatetimeIndex) -> Iterator[duckdb.DuckDBPyConnection]:
+    """DuckDB with the tables of tables.sql, made from the raw files alone.
+
+    Closed at the end, even after an error.
+    """
     # An empty temp_directory stops DuckDB writing order rows to disk.
     with duckdb.connect(config={"temp_directory": ""}) as con:
         con.execute("SET TimeZone = 'UTC'")
         for name, value in {
             "raw_dir": raw_dir.as_posix(),
-            "data_dir": data_dir.as_posix(),
             "first_night": str(nights[0].date()),
             "last_night": str(nights[-1].date()),
         }.items():
@@ -55,9 +56,9 @@ def open_database(
         yield con
 
 
-def run_queries(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
+def run_queries(raw_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
     """The result of each query, q01.sql to q12.sql."""
-    with open_database(raw_dir, data_dir, nights) as con:
+    with open_database(raw_dir, nights) as con:
         return {
             name: con.execute((SQL_DIR / f"{name}.sql").read_text(encoding="utf-8")).df()
             for name in QUESTIONS
@@ -65,6 +66,27 @@ def run_queries(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict
 
 
 # --- A2: Python against SQL -----------------------------------------------------------
+
+
+def check_cleaning(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> CheckResult:
+    """The orders SQL cleaned are the ones Python cleaned, in every column the queries read."""
+    with open_database(raw_dir, nights) as con:
+        names = ", ".join(row[0] for row in con.execute("DESCRIBE clean_orders").fetchall())
+        # Python's values are not rounded here, because that could hide a difference.
+        python = f"SELECT {names} FROM read_parquet($file)"
+        different = con.execute(
+            f"""SELECT count(*) FROM (
+                (FROM clean_orders EXCEPT ALL {python})
+                UNION ALL ({python} EXCEPT ALL FROM clean_orders)
+            )""",
+            {"file": (data_dir / ORDERS_FILE).as_posix()},
+        ).fetchone()[0]
+    return CheckResult(
+        "A2 orders cleaned in SQL and in Python",
+        different == 0,
+        "0 rows differ",
+        f"{different:,} rows differ",
+    )
 
 
 def compare(
@@ -262,7 +284,9 @@ def _same_text(check: str, expected: pd.DataFrame, found: pd.DataFrame) -> Check
 # --- The reconciliation report ---------------------------------------------------------------
 
 
-def reconciliation(comparisons: list[Comparison], checks: list[CheckResult]) -> str:
+def reconciliation(
+    comparisons: list[Comparison], checks: list[CheckResult], cleaning: CheckResult
+) -> str:
     """Every Python value beside its SQL value, as Markdown."""
     passed = sum(check.passed for check in checks)
     lines = [
@@ -274,9 +298,11 @@ def reconciliation(comparisons: list[Comparison], checks: list[CheckResult]) -> 
         f"and names must be equal. Amounts and ratios may differ by {TOLERANCE:.6f} at most. "
         "An empty value matches only an empty value.",
         "",
-        "Questions 1, 10 and 11 are counted from the raw file in SQL. The others start from the "
-        "cleaned orders in both languages, so this report does not test the cleaning. A separate "
-        "SQL recount of the raw file does that whenever the clean command runs.",
+        "Python and SQL both start from the supplied files, and each cleans the orders with its "
+        "own code: `nightowl/clean.py` and `sql/tables.sql`. The two sets of cleaned orders are "
+        "compared row by row, in every column that the queries read: "
+        f"{cleaning.actual}. Both follow the same approved rules, so this "
+        "report cannot show that a rule itself is right.",
     ]
     for number, (name, check) in enumerate(zip(QUESTIONS, checks, strict=True), start=1):
         lines += ["", f"## Question {number}", "", f"Query: `sql/{name}.sql`.", ""]
@@ -290,6 +316,30 @@ def reconciliation(comparisons: list[Comparison], checks: list[CheckResult]) -> 
             f"| {'yes' if cell.agrees else '**no**'} |"
             for cell in cells
         ]
+    return "\n".join(lines) + "\n"
+
+
+def answers_with_queries(table: pd.DataFrame) -> str:
+    """Each question with its answer and the full text of its query, as Markdown."""
+    lines = [
+        "# The 12 answers, each with its query",
+        "",
+        "Written by `python -m nightowl.pipeline answers`. Do not edit it by hand.",
+        "",
+        "Every query runs on the supplied files alone, after `sql/tables.sql`, which reads and "
+        "cleans them. `sql/README.md` gives the steps.",
+    ]
+    for row in table.to_dict("records"):
+        query = (PROJECT_ROOT / row["query_file"]).read_text(encoding="utf-8").strip()
+        lines += [
+            *("", f"## Question {row['question_number']}", "", row["question"], ""),
+            *(f"**Answer:** {row['answer']}", "", f"**Definition:** {row['definition']}"),
+        ]
+        if row["alternative_interpretation"]:
+            lines += ["", f"**Other reading:** {row['alternative_interpretation']}"]
+        if row["note"]:
+            lines += ["", f"**Note:** {row['note']}"]
+        lines += ["", f"`{row['query_file']}`:", "", "```sql", query, "```"]
     return "\n".join(lines) + "\n"
 
 

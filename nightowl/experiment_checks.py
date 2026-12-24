@@ -40,9 +40,9 @@ PYTHON_ONLY = {
 }
 
 
-def sql_results(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
+def sql_results(raw_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
     """The user table and every output table, calculated in SQL."""
-    with open_database(raw_dir, data_dir, nights) as con:
+    with open_database(raw_dir, nights) as con:
         con.execute((SQL_DIR / "checks" / "experiment.sql").read_text(encoding="utf-8"))
         return {
             name: con.execute(f"SELECT * FROM sql_{name}").df() for name in ("users", *PYTHON_ONLY)

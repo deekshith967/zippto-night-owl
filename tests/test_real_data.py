@@ -1,13 +1,14 @@
 """Acceptance tests on the full raw dataset. Skipped if it is not present."""
 
 import dataclasses
+import shutil
 
 import duckdb
 import numpy as np
 import pandas as pd
 import pytest
 
-from nightowl.answer_checks import compare, run_queries
+from nightowl.answer_checks import check_cleaning, compare, run_queries
 from nightowl.answers import (
     QUESTIONS,
     answer_table,
@@ -22,7 +23,6 @@ from nightowl.config import (
     LAUNCH_NIGHTS,
     NIGHT_END_HOUR,
     NIGHT_LAUNCH,
-    PROJECT_ROOT,
     RAW_DIR,
     RAW_HASHES,
     REAL_DATA_EXPECTED,
@@ -164,15 +164,22 @@ def answer_rows(answers, economics):
 
 
 def test_python_and_sql_agree_and_match_the_design(answers):
-    checks, comparisons = compare(answers, run_queries(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS))
+    checks, comparisons = compare(answers, run_queries(RAW_DIR, LAUNCH_NIGHTS))
     targets = check_targets(answers, ANSWER_TARGETS, label="A4")
     assert [c for c in [*checks, *targets] if not c.passed] == []
     assert (len(checks), len(comparisons), len(targets)) == (12, 102, 40)
 
 
-def test_queries_give_the_same_answers_when_run_by_hand(answers, monkeypatch):
-    """No variables are set, so the defaults in tables.sql must be right."""
-    monkeypatch.chdir(PROJECT_ROOT)
+def test_sql_and_python_clean_the_real_orders_alike(economics):
+    assert check_cleaning(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS).actual == "0 rows differ"
+
+
+def test_queries_give_the_same_answers_from_the_raw_files_alone(answers, tmp_path, monkeypatch):
+    """An empty folder with the raw files only. No variables are set, so the defaults must hold."""
+    (tmp_path / "data" / "raw").mkdir(parents=True)
+    for name in RAW_HASHES:
+        shutil.copy(RAW_DIR / name, tmp_path / "data" / "raw")
+    monkeypatch.chdir(tmp_path)
     with duckdb.connect(config={"temp_directory": ""}) as con:
         con.execute((SQL_DIR / "tables.sql").read_text(encoding="utf-8"))
         by_hand = {
@@ -249,7 +256,7 @@ def experiment_tables(experiment_inputs, experiment_users):
 def test_every_experiment_check_and_reference_value(
     experiment_inputs, experiment_users, experiment_tables
 ):
-    from_sql = sql_results(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
+    from_sql = sql_results(RAW_DIR, LAUNCH_NIGHTS)
     saved = experiment_inputs.economics.tables
     checks = [
         *check_totals(

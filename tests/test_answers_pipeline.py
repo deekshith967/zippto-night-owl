@@ -8,14 +8,14 @@ import subprocess
 import pandas as pd
 import pytest
 
-from nightowl import pipeline
+from nightowl import answer_checks, pipeline
 from nightowl.answers import read_questions
-from nightowl.config import PROJECT_ROOT
+from nightowl.config import PROJECT_ROOT, SQL_DIR
 from nightowl.economics_checks import check_no_ids
 from nightowl.targets import ANSWER_TARGETS, Target
 from tests.conftest import TWO_WEEKS
 
-FILES = ("answers.csv", "answers.json", "reconciliation.md")
+FILES = ("answers.csv", "answers.json", "reconciliation.md", "answers_with_queries.md")
 
 
 def run(project, targets=()):
@@ -52,7 +52,7 @@ def finished(with_m2, tmp_path_factory):
     return folder, before, checks
 
 
-def test_writes_three_files_and_changes_nothing_else(finished):
+def test_writes_four_files_and_changes_nothing_else(finished):
     project, before, checks = finished
     after = every_file(project)
     assert {name: after[name] for name in before} == before
@@ -122,6 +122,26 @@ def test_disagreement_with_sql_stops(project, monkeypatch):
 
     monkeypatch.setattr(pipeline, "run_queries", one_more_order)
     assert_stops(project, "A2 q01", pipeline.ChecksFailedError)
+
+
+@pytest.mark.parametrize("order_id", ["order_id", "'O9999999'"], ids=["row twice", "new order"])
+def test_orders_cleaned_differently_in_sql_stop(project, monkeypatch, order_id):
+    """The answers come from another connection and still agree, so only this check can stop."""
+    real = pipeline.check_cleaning
+    script = (SQL_DIR / "tables.sql").read_text(encoding="utf-8")
+    folder = project / "sql"
+    folder.mkdir()
+    extra = f"""INSERT INTO clean_orders
+        SELECT * REPLACE ({order_id} AS order_id) FROM clean_orders LIMIT 1;"""
+    (folder / "tables.sql").write_text(script + extra, encoding="utf-8")
+
+    def with_one_more(*arguments):
+        with monkeypatch.context() as patch:
+            patch.setattr(answer_checks, "SQL_DIR", folder)
+            return real(*arguments)
+
+    monkeypatch.setattr(pipeline, "check_cleaning", with_one_more)
+    assert_stops(project, "A2 orders cleaned", pipeline.ChecksFailedError)
 
 
 def test_missing_m2_output_stops(project):

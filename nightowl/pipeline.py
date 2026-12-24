@@ -25,7 +25,9 @@ import duckdb
 import pandas as pd
 
 from nightowl.answer_checks import (
+    answers_with_queries,
     check_answer_file,
+    check_cleaning,
     check_ranges,
     check_reproduced,
     compare,
@@ -94,6 +96,7 @@ REVIEW_FILE = "m2_review.html"
 ANSWERS_FILE = "answers.csv"
 ANSWERS_JSON_FILE = "answers.json"
 RECONCILIATION_FILE = "reconciliation.md"
+ANSWERS_WITH_QUERIES_FILE = "answers_with_queries.md"
 RUN_ECONOMICS = "run: python -m nightowl.pipeline economics"
 RUN_ANSWERS = "run: python -m nightowl.pipeline answers"
 
@@ -300,11 +303,13 @@ def run_answers(
     inputs = load_inputs(raw_dir, data_dir, nights)
     ranges = uncertainty_tables(inputs.economics.store_nights)["ranges"]
     results = calculate_answers(inputs)
-    from_sql = run_queries(raw_dir, data_dir, nights)
+    from_sql = run_queries(raw_dir, nights)
     agreement, comparisons = compare(results, from_sql)
+    cleaning = check_cleaning(raw_dir, data_dir, nights)
     checks = [
         # Reaching this line means that both functions above accepted the files.
         CheckResult("A1 input files are the ones M1 and M2 used", True, "same", "same"),
+        cleaning,
         *agreement,
         *check_reproduced(results, summary, saved, goods_margin),
         check_ranges(ranges, saved["ranges"]),
@@ -327,7 +332,8 @@ def run_answers(
     texts = {
         ANSWERS_FILE: csv_text,
         ANSWERS_JSON_FILE: _json(report),
-        RECONCILIATION_FILE: reconciliation(comparisons, agreement),
+        RECONCILIATION_FILE: reconciliation(comparisons, agreement, cleaning),
+        ANSWERS_WITH_QUERIES_FILE: answers_with_queries(table),
     }
     final_checks = [
         *check_no_ids(texts, label="A5"),
@@ -412,7 +418,7 @@ def run_experiment(
     store_cost = float(saved["night_total"]["store_cost"].iloc[0])
     night = night_orders(inputs.economics.orders)
     tables = calculate_experiment(users, night, store_cost, draws=DRAWS, seed=SEED)
-    from_sql = sql_results(raw_dir, data_dir, nights)
+    from_sql = sql_results(raw_dir, nights)
     checks = [
         # Reaching this line means that the functions above accepted the files.
         CheckResult("E1 input files are the ones M1, M2 and M3 used", True, "same", "same"),

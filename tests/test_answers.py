@@ -90,10 +90,40 @@ BY_HAND = {
         "q11": [(2,)],
         "q12": [(2, 2, 1, 3, 1, 1 / 3, 200)],
     },
+    # The 26 messy rows at the top of conftest.py. Night orders: 2, 4 and 5. The refund
+    # decides who is first in question 2. Costs: 5 stores x 56 nights x 2,300 = 644,000.
+    #   night  order 2: 0.22 x 180.50 + 0 - 58 - 7 = -25.29;  order 4: 33 + 15 - 65 = -17;
+    #          order 5: 0.22 x 70.09 + 15 - 65 = -34.5802
+    #   day    0.22 x (1,785.45 - 62.35) + 105 fees - (6 x 34 + 3 x 42) riders - 63 = 91.082
     "B": {
         "q01": [(13,)],
+        "q02": [
+            (1, "Mumbai", 875.25, 0, 875.25),
+            (2, "Bengaluru", 920.50, 60.40, 860.10),
+            (3, "Gurugram", 310.30, 0, 310.30),
+            (4, "Hyderabad", 110, 0, 110),
+        ],
+        "q03": [(3, 12, 25)],
+        "q04": [("night", 3, 430.60, 430.60 / 3), ("day", 9, 1785.45, 1785.45 / 9)],
+        "q05": [("night", 3, 2, 200 / 3), ("day", 9, 9, 100)],
+        "q06": [
+            ("night", AFTER, 3, -76.8702, 644_000, *[-644_076.8702 / 3] * 3),
+            ("day", BEFORE, 9, 91.082, None, 91.082 / 9, 77.794 / 9, 30.682 / 9),
+        ],
+        "q07": [
+            (1, "Bengaluru", 1, -257_625.29, -257_625.29),
+            (2, "Gurugram", 1, -128_834.5802, -128_834.5802),
+            (3, "Mumbai", 1, -128_817, -128_817),
+            (4, "Hyderabad", 0, -128_800, None),
+        ],
+        "q08": [(3, 0, 0)],
+        "q09": [
+            ("night", 430.60, 0, 0, 0),
+            ("day", 1785.45, 60.40, 6040 / 1785.45, 6040 / 1785.45),
+        ],
         "q10": [(26, 19, 7, 6, 3)],
         "q11": [(6,)],
+        "q12": [(8, 1, 0.125, 8, 2, 0.25, -50)],
     },
     "C": {
         "q01": [(10,)],
@@ -129,7 +159,7 @@ BY_HAND = {
 def both(dirs, nights) -> dict[str, dict[str, pd.DataFrame]]:
     return {
         "python": calculate_answers(load_inputs(*dirs, nights)),
-        "sql": run_queries(*dirs, nights),
+        "sql": run_queries(dirs[0], nights),
     }
 
 
@@ -173,16 +203,16 @@ HEADER = (
 STORES = [("SMUM00", "Mumbai"), ("SBEN00", "Bengaluru")]
 
 
-def small_project(folder, orders, customers, free):
+def small_project(folder, orders, customers, free, shops=STORES):
     """Orders given as (customer, store, time, gmv). Every order is on time with no discount."""
-    city = dict(STORES)
+    city = dict(shops)
     lines = [
         f"O{n:07d},{customer},{store},R{store[1:4]}001,{city[store]},{time},app,DELIVERED,"
         f"{gmv}.00,0.0,15.0,,15,9.0,False"
         for n, (customer, store, time, gmv) in enumerate(orders, start=1)
     ]
     rows = pd.DataFrame([line.split(",") for line in lines], columns=HEADER.split(","))
-    stores = pd.DataFrame(STORES, columns=["store_id", "city"]).assign(night_enabled="True")
+    stores = pd.DataFrame(shops, columns=["store_id", "city"]).assign(night_enabled="True")
     raw_dir = write_costs(write_raw(folder / "raw", rows, stores))
     write_answer_files(raw_dir, customers, free)
     return clean_folder(raw_dir, folder / "data")
@@ -240,6 +270,47 @@ def test_open_stores_without_night_orders_still_cost_money(tmp_path, engine):
         both(dirs, EXAMPLE_NIGHTS)[engine]["q07"],
         [(1, "Mumbai", 1, direct - 4600, direct - 4600), (2, "Bengaluru", 0, -4600, None)],
     )
+
+
+@pytest.mark.parametrize("engine", ["python", "sql"])
+def test_the_city_after_a_tie_is_third(tmp_path, engine):
+    orders = [
+        ("C000001", "SMUM00", "2026-09-28 01:00:00", 100),
+        ("C000001", "SBEN00", "2026-09-28 01:00:00", 100),
+        ("C000002", "SHYD00", "2026-09-28 01:00:00", 90),
+    ]
+    shops = [*STORES, ("SHYD00", "Hyderabad")]
+    dirs = small_project(tmp_path, orders, ["C000001", "C000002"], {"C000001"}, shops)
+    by_sales = both(dirs, EXAMPLE_NIGHTS)[engine]["q02"]
+    assert by_sales["city"].tolist() == ["Bengaluru", "Mumbai", "Hyderabad"]
+    assert by_sales["city_rank"].tolist() == [1, 1, 3]
+
+
+@pytest.mark.parametrize("engine", ["python", "sql"])
+def test_a_rounding_error_does_not_break_a_tie_between_cities(tmp_path, engine):
+    """Mumbai makes in 12 orders exactly 12 times what Bengaluru makes in one."""
+    one = 19_204
+    twelve = [12 * one - 230_000 - 11 * 10, *[10] * 11]
+    margin = (22 * one - 465_000) / 100  # 22% of the order + 15 - 58 - 7 - 4600
+    assert 12 * margin / 12 != margin  # what floating point makes of it
+    orders = [
+        ("C000001", "SBEN00", "2026-09-28 01:00:00", one),
+        *[
+            ("C000002", "SMUM00", f"2026-09-28 01:{minute:02d}:00", gmv)
+            for minute, gmv in enumerate(twelve)
+        ],
+    ]
+    dirs = small_project(tmp_path, orders, ["C000001", "C000002"], {"C000001"})
+    table = both(dirs, EXAMPLE_NIGHTS)[engine]["q07"]
+    assert table["city"].tolist() == ["Bengaluru", "Mumbai"]
+    assert table["margin_rank"].tolist() == [1, 1]
+
+
+@pytest.mark.parametrize("engine", ["python", "sql"])
+def test_no_repeat_rate_without_night_customers(tmp_path, engine):
+    orders = [("C000001", "SMUM00", "2026-09-28 12:00:00", 100)]
+    dirs = small_project(tmp_path, orders, ["C000001", "C000002"], {"C000001"})
+    assert_rows(both(dirs, EXAMPLE_NIGHTS)[engine]["q08"], [(0, 0, None)])
 
 
 def test_a_rounding_error_does_not_break_a_tie():

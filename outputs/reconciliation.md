@@ -4,7 +4,7 @@ Written by `python -m nightowl.pipeline answers`. Do not edit it by hand.
 
 **12 of 12 questions agree**, over 102 values. Counts and names must be equal. Amounts and ratios may differ by 0.000001 at most. An empty value matches only an empty value.
 
-Questions 1, 10 and 11 are counted from the raw file in SQL. The others start from the cleaned orders in both languages, so this report does not test the cleaning. A separate SQL recount of the raw file does that whenever the clean command runs.
+Python and SQL both start from the supplied files, and each cleans the orders with its own code: `nightowl/clean.py` and `sql/tables.sql`. The two sets of cleaned orders are compared row by row, in every column that the queries read: 0 rows differ. Both follow the same approved rules, so this report cannot show that a rule itself is right.
 
 ## Question 1
 

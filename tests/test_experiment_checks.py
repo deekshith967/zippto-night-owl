@@ -43,7 +43,7 @@ def run_both(raw_dir, data_dir, nights) -> dict:
     return {
         "users": users,
         "tables": calculate_experiment(users, night, cost, draws=50),
-        "sql": sql_results(raw_dir, data_dir, nights),
+        "sql": sql_results(raw_dir, nights),
         "saved": saved,
         "q12": experiment_lift(inputs),
     }
@@ -317,7 +317,7 @@ def test_total_check_notices_a_missing_user_a_blank_and_question_12(trial_result
 
 
 def test_connection_writes_no_temporary_files_and_closes(experiment_c_dirs):
-    with open_database(*experiment_c_dirs, EXAMPLE_C_NIGHTS) as con:
+    with open_database(experiment_c_dirs[0], EXAMPLE_C_NIGHTS) as con:
         row = con.execute("SELECT current_setting('temp_directory')").fetchone()
         assert row == ("",)
         assert con.execute("SELECT count(*) FROM clean_orders").fetchone() == (10,)
@@ -338,7 +338,7 @@ def test_connection_closes_if_loading_fails(experiment_c_dirs, tmp_path, monkeyp
     monkeypatch.setattr(answer_checks.duckdb, "connect", connect)
     with (
         pytest.raises(duckdb.CatalogException),
-        open_database(*experiment_c_dirs, EXAMPLE_C_NIGHTS),
+        open_database(experiment_c_dirs[0], EXAMPLE_C_NIGHTS),
     ):
         pass
     with pytest.raises(duckdb.ConnectionException):

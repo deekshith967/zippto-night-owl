@@ -310,6 +310,8 @@ calculate_experiment(users, night_orders, total_store_cost, draws=DRAWS, seed=SE
 
 The shared SQL function keeps today's settings: no temporary files on disk, UTC, the four variables, then `tables.sql`. It is a context manager, so the connection closes even if loading fails, and a test checks that. `run_queries` keeps its name and signature. The other two DuckDB connections (M1 and M2) stay as they are. `experiment.sql` reads `customers.csv` itself, so `tables.sql` does not change either.
 
+> **Changed on 24 December 2026, after M4:** there are now three variables, because `tables.sql` cleans the supplied files itself and no longer reads Python's cleaned file. No M4 result changed. See [DECISIONS.md](../../DECISIONS.md).
+
 **Output:** `outputs/experiment.json`, with grouped figures only, unrounded, the input hash, seed, number of draws and every check.
 
 | Table | One row for each |
@@ -345,6 +347,8 @@ A failed check stops the run and leaves the old file in place, as in M1 to M3.
 **What SQL does not cover** ("Python only"): interval ends, p-values, the chi-square and joint tests, Holm, the regressions and the bootstrap. DuckDB has no functions for them. The fixed projection sentence is not compared either. So **the headline interval has no SQL check**, only its two parts: the difference and its standard error. For AOV, SQL checks the difference; its clustered standard error has no SQL check. The rest is tested by hand-worked numbers, a second formula, simulation and the separate recalculation below.
 
 Both languages start from the same cleaned orders, so a cleaning mistake would pass E4 and E5. M1's own SQL recount covers that.
+
+> **Changed on 24 December 2026, after M4:** SQL now cleans the orders itself, so this limit no longer holds for the comparison with SQL.
 
 **The comparison is new code.** The M2 helper `cell_differences` must not be used here: it allows ₹0.01 on any column it does not recognise as a ratio, so it would accept a standard error of 0.015 for 0.007, and it prints row labels, which would be customer IDs. E5 follows the M3 rule: counts equal, everything else 0.000001.
 

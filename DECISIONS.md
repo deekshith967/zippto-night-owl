@@ -66,6 +66,15 @@ Changes that M4 made to code shared with M1 to M3. No earlier output changed:
 
 What must be removed or settled before anything is made public is in the [release checklist](docs/release_checklist.md).
 
+## Settled while making the 12 queries run alone, 24 December 2026
+
+An audit of M1 to M4 found that nine queries needed a file that Python makes and Git ignores. The audit report is a local file and is not in this repository. No approved rule, definition or answer changed.
+
+- **`sql/tables.sql` cleans the supplied files itself.** It follows R3 to R10 and stops if a file breaks a rule. This replaces the M3 plan's rule that `tables.sql` only names the files. The 12 queries are unchanged.
+- **Night and launch dates stay in each query,** so that every query still shows its own definition.
+- **One more check in `answers`.** It stops unless the orders cleaned in SQL and in Python are the same, row by row. `experiment` has no such check. Its SQL side now starts from the orders that SQL cleaned, and its totals for every user are compared with Python's.
+- **The queries are shown beside the answers** in a separate file, `outputs/answers_with_queries.md`. Whole queries inside the cells of `answers.csv` would be hard to read, and that file stays as it was approved.
+
 ## Open questions
 
 | # | Question | Needed before |
