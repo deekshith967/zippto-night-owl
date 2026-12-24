@@ -1,8 +1,9 @@
-"""The numbers approved in the M2 plan (check U13), the design (A4) and the M4 plan (E7).
+"""The numbers approved in the M2 plan (check U13), the design (A4) and the M4 plan (E7), and
+those of the fee decision (F7).
 
-They were calculated before the code existed, except EFFECT_TARGETS, which were recorded
-after the first run. If a run disagrees, stop and find out why: do not edit a number to
-make a check pass.
+They were calculated before the code existed, except EFFECT_TARGETS and part of FEE_TARGETS,
+which were recorded after the first run. If a run disagrees, stop and find out why: do not
+edit a number to make a check pass.
 
 A tolerance is half of the last digit written here, so 49.39 accepts
 anything that rounds to 49.39. Ranges come from random draws, so they may
@@ -442,3 +443,87 @@ EXPERIMENT_TARGETS = [
         {"free_delivery": (2_060_800,), "control": (2_060_800,)},
     ),
 ]
+
+
+# --- The fee decision ----------------------------------------------------------------------
+
+
+def _city(view: str, scenario: str, results: dict[str, float]) -> list[Target]:
+    where = {"view": view, "scenario": scenario}
+    return [
+        Target("city_results", {**where, "city": city}, "result", value, WHOLE_RUPEE)
+        for city, value in results.items()
+    ]
+
+
+def _over_time(
+    measure: str, tolerance: float, periods: dict[str, tuple[float, float]]
+) -> list[Target]:
+    """The value of free delivery, and its difference from control."""
+    return [
+        Target("over_time", {"measure": measure, "period": period}, column, value, tolerance)
+        for period, values in periods.items()
+        for column, value in zip(("free_value", "difference"), values, strict=True)
+    ]
+
+
+# An audit with its own scripts found these before the code existed.
+FEE_TARGETS_BEFORE = [
+    *_city(
+        "official",
+        "everyone pays ₹25",
+        {"Bengaluru": 75_430, "Mumbai": -6_086, "Gurugram": -226_502, "Hyderabad": -210_871},
+    ),
+    *_city(
+        "official",
+        "everyone free",
+        {"Bengaluru": -109_314, "Mumbai": -161_126, "Gurugram": -304_977, "Hyderabad": -316_978},
+    ),
+    *_one_row("order_margin", PAISE, free_value=37.26, control_value=61.99, difference=-24.73),
+    *_one_row("order_margin", PAISE, low=-25.87, high=-23.59),
+    *_over_time(
+        "ordered at night in the period",
+        FOUR_DECIMALS,
+        {
+            "week 9": (0.0857, 0.0196),
+            "weeks 9 to 12": (0.1861, 0.0153),
+            "weeks 13 to 16": (0.1760, 0.0026),
+            "week 16": (0.0692, -0.0024),
+        },
+    ),
+]
+# Recorded after the first run, on 24 December 2026. They guard against later changes and are
+# not evidence that the first run was right.
+FEE_TARGETS_AFTER = [
+    *_city(
+        "after 22% of refunds",
+        "everyone pays ₹25",
+        {"Bengaluru": 46_640, "Mumbai": -30_530, "Gurugram": -240_784, "Hyderabad": -221_347},
+    ),
+    *_city(
+        "after all refunds",
+        "everyone pays ₹25",
+        {"Bengaluru": -55_433, "Mumbai": -117_197, "Gurugram": -291_421, "Hyderabad": -258_490},
+    ),
+    *_rows(
+        "network",
+        "scenario",
+        {"city_mix_term": PAISE, "unexplained": PAISE},
+        {"everyone pays ₹25": (236.61, 0), "everyone free": (-79.27, 0)},
+    ),
+    *_over_time(
+        "night contribution per user, before store cost",
+        FOUR_DECIMALS,
+        {
+            "weeks 9 to 12": (14.6807, -5.1989),
+            "weeks 13 to 16": (13.1403, -7.2785),
+            "change: weeks 13 to 16 minus weeks 9 to 12": (-1.5404, -2.0796),
+        },
+    ),
+    *_over_time(
+        "had ordered at night by the end of the period",
+        FOUR_DECIMALS,
+        {"week 9": (0.0857, 0.0196), "week 12": (0.1861, 0.0153), "week 16": (0.2153, 0.0035)},
+    ),
+]
+FEE_TARGETS = [*FEE_TARGETS_BEFORE, *FEE_TARGETS_AFTER]

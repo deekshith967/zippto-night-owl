@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 24 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`) and the files of the Stage 1 commit.
+Last checked: 24 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`) and the files of the city results.
 
 ## 1. Personal details
 
@@ -50,6 +50,11 @@ These files show results for the 12 official questions. They are preliminary, an
 | `docs/plans/2026-12-23-m4-experiment-analysis-plan.md` | Parts 1, 3, 4 and 6: group sizes, question 12, weekly orders | 12 | The M4 commit |
 | `nightowl/inference.py`, `nightowl/experiment.py`, `nightowl/experiment_checks.py` and `sql/checks/experiment.sql` | The method, without results | 12 | The M4 commit |
 | `tests/test_inference.py`, `tests/test_simulations.py` and the four `tests/test_experiment*.py` files | Method and made-up data. A few use real group sizes or results as expected values | 12 | The M4 commit |
+| `outputs/fee_decision.json` | All tables | 12. Today's result by city also bears on 6 | The city results commit |
+| `docs/reports/2026-12-24-fee-decision.md` | All results | 6 and 12 | The city results commit |
+| `nightowl/targets.py`, `tests/test_real_data.py` and `tests/test_fee_decision_pipeline.py` | City results, conversion and contribution over time | 6 and 12 | The city results commit |
+| `nightowl/fee_decision.py`, `nightowl/fee_decision_checks.py`, `sql/checks/fee_decision.sql` and `tests/test_fee_decision.py` | The method, without results. The tests use made-up data | 12 | The city results commit |
+| `DEVELOPMENT_LOG.md` and `docs/ai_log.md` | City results in words | 6 and 12 | The city results commit |
 | `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | The M4 commit |
 | `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | The M4 commit |
 
@@ -77,7 +82,7 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 
 ## 6. Software
 
-- [ ] **Required before publication: stop `clean` from logging database error text.** The other three commands hide the text of a library error that may quote a customer's row. `clean` still logs it word for word, so a failed run could print a row on the screen or in a saved log. Nothing in the repository contains such text. Not fixed in M4, because `clean` belongs to M1. The fix is to use `_without_rows` in `_clean_command` too, with a test.
+- [ ] **Required before publication: stop `clean` from logging database error text.** The other four commands hide the text of a library error that may quote a customer's row. `clean` still logs it word for word, so a failed run could print a row on the screen or in a saved log. Nothing in the repository contains such text. Not fixed in M4, because `clean` belongs to M1. The fix is to use `_without_rows` in `_clean_command` too, with a test.
 - [ ] Pin indirect dependencies.
 - [ ] Check all dependencies for known vulnerabilities.
 

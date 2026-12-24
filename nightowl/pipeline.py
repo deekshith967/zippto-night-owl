@@ -1,9 +1,11 @@
-"""Clean the orders, calculate the unit economics, answer the questions, analyse the experiment.
+"""Clean the orders, calculate the unit economics, answer the questions, analyse the experiment,
+and compare the two fees city by city.
 
     python -m nightowl.pipeline clean
     python -m nightowl.pipeline economics
     python -m nightowl.pipeline answers
     python -m nightowl.pipeline experiment
+    python -m nightowl.pipeline decision
 
 Run them in this order: each command reads what the one before it wrote.
 Outputs are replaced only if every check passes. If the replacement itself
@@ -57,6 +59,20 @@ from nightowl.economics_checks import check_no_ids, check_targets, run_economics
 from nightowl.eda import explore
 from nightowl.experiment import DRAWS, SEED, build_users, calculate_experiment, read_customers
 from nightowl.experiment_checks import check_totals, compare_tables, compare_users, sql_results
+from nightowl.fee_decision import (
+    CITY_NOTE,
+    CITY_STATEMENTS,
+    FEES_NOTE,
+    POST_HOC,
+    calculate_fee_decision,
+    fee_users,
+)
+from nightowl.fee_decision_checks import (
+    check_coverage,
+    check_saved,
+    compare_with_sql,
+    sql_tables,
+)
 from nightowl.lock import AlreadyRunningError, one_at_a_time
 from nightowl.model import ModelError, verify_m1_outputs
 from nightowl.quality import CheckResult, observe, run_checks
@@ -64,6 +80,7 @@ from nightowl.review import review_page, text_without_library
 from nightowl.targets import (
     ANSWER_TARGETS,
     EXPERIMENT_TARGETS,
+    FEE_TARGETS,
     RANGE_TARGETS,
     TABLE_TARGETS,
     Target,
@@ -102,6 +119,8 @@ RUN_ANSWERS = "run: python -m nightowl.pipeline answers"
 
 # Written by the experiment command. Grouped results only: the user table is never saved.
 EXPERIMENT_FILE = "experiment.json"
+RUN_EXPERIMENT = "run: python -m nightowl.pipeline experiment"
+FEE_DECISION_FILE = "fee_decision.json"
 
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
@@ -468,6 +487,68 @@ def _read_earlier_results(
     return summary, saved, pd.DataFrame(results[12])
 
 
+# --- The fee decision ----------------------------------------------------------------
+
+
+def run_fee_decision(
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+    targets: Iterable[Target],
+) -> list[CheckResult]:
+    """Each city at one fee, and the experiment over time. Returns the checks."""
+    # Also stops if M3 is missing or used other orders: all results must rest on the same data.
+    summary, economics, _ = _read_earlier_results(raw_dir, data_dir, output_dir, nights)
+    experiment = _read_experiment(output_dir, summary["output_sha256"][ORDERS_FILE], nights)
+    inputs = load_inputs(raw_dir, data_dir, nights)
+    users = fee_users(inputs, read_customers(raw_dir))
+    tables = calculate_fee_decision(users, inputs.economics)
+    checks = [
+        # Reaching this line means that the functions above accepted the files.
+        CheckResult("F1 input files are the ones M1, M2, M3 and M4 used", True, "same", "same"),
+        *check_saved(tables, economics, experiment),
+        *check_coverage(tables),
+        *compare_with_sql(tables, sql_tables(raw_dir, nights)),
+        *check_targets(tables, targets, label="F7"),
+    ]
+    _stop_if_any_failed(checks)
+
+    report = {
+        "status": "passed",
+        "input_sha256": summary["output_sha256"][ORDERS_FILE],
+        "nights": _first_and_last(nights),
+        "city_statements": CITY_STATEMENTS,
+        "city_note": CITY_NOTE,
+        "over_time_note": POST_HOC,
+        "fees_note": FEES_NOTE,
+        "tables": _records(tables),
+        "checks": [dataclasses.asdict(check) for check in checks],
+    }
+    # The text searched for IDs is complete, except for the result of this search.
+    id_checks = check_no_ids({FEE_DECISION_FILE: _json(report)}, label="F6")
+    _stop_if_any_failed(id_checks)
+    listed = [*report["checks"], *(dataclasses.asdict(check) for check in id_checks)]
+    text = _json({**report, "checks": listed})
+    _write_texts({FEE_DECISION_FILE: text}, raw_dir, data_dir, output_dir)
+    return [*checks, *id_checks]
+
+
+def _read_experiment(
+    output_dir: Path, orders_sha256: str, nights: pd.DatetimeIndex
+) -> dict[str, pd.DataFrame]:
+    """The M4 tables, if they were made from the same orders and nights."""
+    saved = _read_report(output_dir / EXPERIMENT_FILE, RUN_EXPERIMENT)
+    same_nights = saved.get("nights") == _first_and_last(nights)
+    if saved.get("input_sha256") != orders_sha256 or not same_nights:
+        raise ModelError(f"{EXPERIMENT_FILE} was made from other orders; {RUN_EXPERIMENT}")
+    tables = saved.get("tables", {})
+    for name in ("groups", "effects", "weekly", "novelty", "projection"):
+        if not tables.get(name):
+            raise ModelError(f"the M4 output has no {name}; {RUN_EXPERIMENT}")
+    return {name: pd.DataFrame(rows) for name, rows in tables.items()}
+
+
 # --- Reports ------------------------------------------------------------------------
 
 
@@ -544,9 +625,10 @@ def main(arguments: list[str]) -> int:
         "economics": _economics_command,
         "answers": _answers_command,
         "experiment": _experiment_command,
+        "decision": _decision_command,
     }
     if len(arguments) != 1 or arguments[0] not in commands:
-        log.error("usage: python -m nightowl.pipeline clean|economics|answers|experiment")
+        log.error("usage: python -m nightowl.pipeline clean|economics|answers|experiment|decision")
         return 2
     try:
         # Held from the first file read to the last one replaced.
@@ -579,6 +661,10 @@ def _answers_command() -> int:
 
 def _experiment_command() -> int:
     return _calculate("experiment", run_experiment, EXPERIMENT_TARGETS)
+
+
+def _decision_command() -> int:
+    return _calculate("decision", run_fee_decision, FEE_TARGETS)
 
 
 def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:

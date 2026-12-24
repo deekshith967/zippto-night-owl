@@ -2,6 +2,16 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 24 December 2026: which fee works in which city
+
+- Added the `decision` command (D21 to D23). Results, limits and evidence are in [Free or ₹25, City by City](docs/reports/2026-12-24-fee-decision.md).
+- Free delivery loses money in all four cities. At ₹25, Bengaluru's night orders would have covered its night stores before refunds and at a 22% refund loss. If Zippto bears all refunds, Bengaluru loses money. For Mumbai we cannot tell, and Gurugram and Hyderabad lose money. The loss per user from free delivery was larger in the second four weeks.
+- The four cities differ from the M4 network projection by ₹236.61 (₹25) and -₹79.27 (free). Different city mixes explain both in full.
+- A separate SQL calculation starts from the supplied files and works out every figure and range another way.
+- All 159 checks and 1,459 tests pass, with 99% of the code covered. Python and SQL agree on all 1,073 numbers, and two runs of all five commands give identical files. The tests notice 75 of 76 planted errors, and the last cannot change a result.
+- Four AI reviewers took part: statistics, SQL, Python, and code and documents. All of them also checked the fixes. They found no wrong result. Both high findings were about wording and are fixed.
+- `experiment.json`, the 12 answers, the M4 readout and every other earlier output are unchanged.
+
 ## 24 December 2026: the 12 queries run from the supplied files alone
 
 - An audit of M1 to M4 found that nine of the 12 queries needed a file that Python makes and Git ignores. The audit report is a local file and is not in this repository. `sql/tables.sql` now cleans the supplied files itself. The queries and the 12 answers are unchanged.

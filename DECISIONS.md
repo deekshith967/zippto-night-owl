@@ -75,6 +75,23 @@ An audit of M1 to M4 found that nine queries needed a file that Python makes and
 - **One more check in `answers`.** It stops unless the orders cleaned in SQL and in Python are the same, row by row. `experiment` has no such check. Its SQL side now starts from the orders that SQL cleaned, and its totals for every user are compared with Python's.
 - **The queries are shown beside the answers** in a separate file, `outputs/answers_with_queries.md`. Whole queries inside the cells of `answers.csv` would be hard to read, and that file stays as it was approved.
 
+## Approved with the city results, 24 December 2026
+
+| # | Decision |
+|---|---|
+| D21 | **City projections.** Each city is shown in three ways: today's mix of fees, everyone paying ₹25 and everyone free. Eight statements (four cities, two fees) share one correction for multiple comparisons, and a range that includes zero reads "cannot tell". |
+| D22 | **Store cost is not split between the groups.** Contribution per user and per order in the experiment is shown before the ₹2,300 store cost. |
+| D23 | **Figures over time are descriptive and post hoc.** Ordering in a week and having ordered so far are shown apart. Week 16 is never described as "no effect", and eight weeks are never described as a habit. |
+| D24 | **Order of work.** The dashboard comes next, before the habit bonus. |
+
+Settled while building it. No approved figure or definition changed:
+
+- **The two refund views are sensitivities.** They use the same widened ranges but are not among the eight statements. The report always gives them beside Bengaluru's result.
+- **The fee's effect is not tested city by city.** That would add four comparisons to an experiment planned without them. The report says not to judge it by whether two ranges overlap.
+- **A new file for the checks,** `nightowl/fee_decision_checks.py`, keeps the calculation and its checks apart, as for the experiment.
+
+Results are in [Free or ₹25, City by City](docs/reports/2026-12-24-fee-decision.md).
+
 ## Open questions
 
 | # | Question | Needed before |

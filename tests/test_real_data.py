@@ -32,10 +32,18 @@ from nightowl.economics_checks import check_targets, run_economics_checks
 from nightowl.eda import explore
 from nightowl.experiment import EARLY, LATE, build_users, calculate_experiment, read_customers
 from nightowl.experiment_checks import check_totals, compare_tables, compare_users, sql_results
+from nightowl.fee_decision import CANNOT_TELL, _projected, calculate_fee_decision, fee_users
+from nightowl.fee_decision_checks import FEWEST_FOR_SQL, check_saved, compare_with_sql, sql_tables
 from nightowl.inference import welch
 from nightowl.model import read_groups
 from nightowl.quality import observe, run_checks
-from nightowl.targets import ANSWER_TARGETS, EXPERIMENT_TARGETS, RANGE_TARGETS, TABLE_TARGETS
+from nightowl.targets import (
+    ANSWER_TARGETS,
+    EXPERIMENT_TARGETS,
+    FEE_TARGETS,
+    RANGE_TARGETS,
+    TABLE_TARGETS,
+)
 from nightowl.uncertainty import uncertainty_tables
 from nightowl.unit_economics import calculate, night_orders
 from tests.test_clean import BUSINESS_COLUMNS
@@ -343,3 +351,99 @@ def test_shuffled_groups_give_five_percent_false_alarms(experiment_users):
         alarms += [welch(*np.split(column, [size])).p_value < 0.05 for column in mixed.T]
     shares = alarms / 2_000
     assert ((shares >= 0.035) & (shares <= 0.065)).all(), shares.tolist()
+
+
+# --- The fee decision -----------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def night_users(experiment_inputs):
+    return fee_users(experiment_inputs, read_customers(RAW_DIR))
+
+
+@pytest.fixture(scope="module")
+def fee_tables(night_users, experiment_inputs):
+    return calculate_fee_decision(night_users, experiment_inputs.economics)
+
+
+@pytest.fixture(scope="module")
+def fee_sql():
+    return sql_tables(RAW_DIR, LAUNCH_NIGHTS)
+
+
+def test_every_fee_decision_check(fee_tables, fee_sql, experiment_inputs, experiment_tables):
+    checks = [
+        *check_saved(fee_tables, experiment_inputs.economics.tables, experiment_tables),
+        *compare_with_sql(fee_tables, fee_sql),
+        *check_targets(fee_tables, FEE_TARGETS, label="F7"),
+    ]
+    assert [c for c in checks if not c.passed] == []
+
+
+def test_sql_covers_every_end_of_a_range_on_the_real_data(fee_tables, fee_sql):
+    """The comparison may only skip small groups, and there are none."""
+    assert fee_tables["city_results"]["group_users"].min() >= FEWEST_FOR_SQL
+    projected = fee_sql["city_results"].query("basis == 'projection'")
+    assert not projected.isna().any().any()
+    assert not fee_sql["over_time"].isna().any().any()
+    assert not fee_sql["order_margin"].isna().any().any()
+
+
+def test_what_the_cities_allow_us_to_say(fee_tables):
+    found = fee_tables["city_results"].set_index(["view", "scenario", "city"])["conclusion"]
+    found = found.sort_index()
+    paid = found["official", "everyone pays ₹25"]
+    assert paid.to_dict() == {
+        **{"Bengaluru": "earns money", "Mumbai": CANNOT_TELL},
+        **{"Gurugram": "loses money", "Hyderabad": "loses money"},
+    }
+    assert set(found["official", "everyone free"]) == {"loses money"}
+    # Mumbai's ordinary range excludes zero here, and the widened one does not.
+    assert found["after 22% of refunds", "everyone pays ₹25", "Mumbai"] == CANNOT_TELL
+    # Bengaluru depends on what a refund really costs, so the readout must say so.
+    assert found["after 22% of refunds", "everyone pays ₹25", "Bengaluru"] == "earns money"
+    assert found["after all refunds", "everyone pays ₹25", "Bengaluru"] == "loses money"
+
+
+def test_how_fragile_bengaluru_is(night_users, experiment_inputs):
+    """The figures marked † in the fee report, which the saved results do not have.
+
+    Each limit is a pair: the report's figure must lie between a value on one side of the
+    change and a value on the other.
+    """
+    city = night_users[night_users["city"] == "Bengaluru"]
+    paid = city[city["experiment_group"] == "control"].set_index("customer_id")
+    orders = night_orders(experiment_inputs.economics.orders)
+    goods = (orders["gmv"] - orders["discount"]).groupby(orders["customer_id"]).sum()
+    goods = goods.reindex(paid.index).fillna(0.0)
+    refunds = paid["night_contribution"] - paid["night_contribution_after_100pct_refunds"]
+
+    def result(refund_share=0.0, margin=0.22, store_cost=1.0):
+        earned = paid["night_contribution"] - refund_share * refunds + (margin - 0.22) * goods
+        return _projected(paid.assign(earned=earned), "earned", len(city), 515_200 * store_cost)
+
+    def crosses_zero(column, name, first, second):
+        return result(**{name: first})[column] > 0 > result(**{name: second})[column]
+
+    assert result()["result"] == pytest.approx(75_430, abs=0.5)
+    assert crosses_zero("widened_low", "refund_share", 0.235, 0.245)
+    assert crosses_zero("result", "refund_share", 0.575, 0.585)
+    assert crosses_zero("widened_high", "refund_share", 0.925, 0.935)
+    assert crosses_zero("widened_low", "margin", 0.2135, 0.2125)
+    assert crosses_zero("result", "margin", 0.2035, 0.2025)
+    assert crosses_zero("widened_low", "store_cost", 1.055, 1.065)
+    assert crosses_zero("result", "store_cost", 1.145, 1.155)
+    before = city.groupby("experiment_group")["any_pre_order"].mean()
+    assert before.round(3).to_dict() == {"control": 0.850, "free_delivery": 0.869}
+
+
+def test_no_cancelled_night_order_paid_another_fee(raw, experiment_inputs):
+    """The check in the command covers delivered orders. This covers the cancelled ones."""
+    cancelled = experiment_inputs.economics.cancelled
+    wanted = cancelled[cancelled["since_launch"] & (cancelled["period"] == "night")]["order_id"]
+    rows = raw.drop_duplicates("order_id").set_index("order_id").loc[wanted]
+    groups = read_groups(RAW_DIR).set_index("customer_id")["experiment_group"]
+    fee = rows["delivery_fee"].astype(float).to_numpy()
+    paid = rows["customer_id"].map(groups).map({"free_delivery": 0.0, "control": 25.0}).to_numpy()
+    assert len(fee) == 1_253
+    assert int((fee != paid).sum()) == 0
