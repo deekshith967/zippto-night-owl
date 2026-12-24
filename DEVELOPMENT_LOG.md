@@ -2,6 +2,16 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 24 December 2026: M4 experiment analysis
+
+- Carried out the approved M4 plan (D19, D20). Results, limits, evidence and reviews are in the [M4 readout](docs/reports/2026-12-24-m4-experiment-readout.md).
+- Free delivery raised night orders by 0.097 per user (+14.9%) and lowered night contribution by ₹12.48 per user. The gain in orders shrank over the eight weeks. The two assumptions behind this are in the readout.
+- Wrote the statistics, the analysis, a second calculation in SQL and the `experiment` command, with tests first. The code was reviewed and corrected before it touched the real data.
+- A separate script recalculated 233 figures from the raw files, and none differs. All 121 checks and 1,120 tests pass, two runs of all four commands give identical files, and no M1 to M3 output changed.
+- An audit before the commit showed that two commands running at the same time could lose a file. A lock now allows only one.
+- Six AI reviews of the code, two of the readout and one of the lock took place. They found no wrong figure. All high and medium findings are fixed.
+- Not committed. The work waits for the owner's review. M5 has not started.
+
 ## 23 December 2026: M3 twelve official answers
 
 - M2 was accepted. Looked into why some of its ranges depend on the random seed, and recorded the cause in the [M2 report](docs/reports/2026-12-23-m2-unit-economics.md). The limit was not changed.
@@ -9,7 +19,7 @@ What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.
 - Added the `answers` command. It writes the answer table, the unrounded results and the reconciliation only if every check passes.
 - Python and SQL agree on all 102 values. All 90 checks and 829 tests pass, two runs give identical files, and the raw files are unchanged.
 - Five AI reviews took place: test design before the code, then database, Python, code and security. They found no wrong answer. All high and medium findings are fixed.
-- Not committed. The work waits for the owner's review. M4 has not started.
+- Accepted and committed the same day as `467a7c7`. Nothing has been published.
 
 ## 23 December 2026: M2 unit economics
 

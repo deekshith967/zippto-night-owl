@@ -15,6 +15,7 @@ Hand calculation for ORDERS_CSV (26 raw rows):
 import hashlib
 import io
 import json
+import random
 import shutil
 from pathlib import Path
 
@@ -335,3 +336,142 @@ def example_c_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path
     write_costs(raw_dir, EXAMPLE_C_COST_SHEET, EXAMPLE_C_RIDER_COSTS)
     write_answer_files(raw_dir, EXAMPLE_C_CUSTOMERS, EXAMPLE_C_FREE)
     return clean_folder(raw_dir, folder / "data")
+
+
+# --- M4: the experiment ---------------------------------------------------------
+#
+# Examples C and D of the M4 plan (Part 10), and two weeks of made-up orders. Each writes
+# customers.csv before cleaning, because cleaning records the hash of every raw file.
+
+LAUNCH_DAY = pd.Timestamp("2026-09-28")
+
+
+def write_customers(folder: Path, customers: dict[str, tuple[str, int]]) -> Path:
+    """`customers` gives the city of each customer, and the days from signing up to launch."""
+    lines = ["customer_id,city,signup_date"]
+    for customer, (city, tenure) in customers.items():
+        lines.append(f"{customer},{city},{LAUNCH_DAY - pd.Timedelta(days=tenure):%Y-%m-%d}")
+    (folder / "customers.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return folder
+
+
+EXPERIMENT_C_CUSTOMERS = {
+    "C000001": ("Mumbai", 60),
+    "C000002": ("Mumbai", 60),
+    "C000003": ("Gurugram", 70),
+    "C000004": ("Bengaluru", 80),
+    "C000005": ("Bengaluru", 70),
+    "C000006": ("Hyderabad", 100),
+    "C000007": ("Bengaluru", 60),
+}
+
+
+@pytest.fixture(scope="session")
+def experiment_c_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Example C again, with customers.csv. Shared by many tests, so never change it."""
+    folder = tmp_path_factory.mktemp("experiment_c")
+    raw_dir = write_raw(folder / "raw", _read(EXAMPLE_C_ORDERS_CSV), _read(EXAMPLE_C_STORES_CSV))
+    write_costs(raw_dir, EXAMPLE_C_COST_SHEET, EXAMPLE_C_RIDER_COSTS)
+    write_answer_files(raw_dir, EXAMPLE_C_CUSTOMERS, EXAMPLE_C_FREE)
+    write_customers(raw_dir, EXPERIMENT_C_CUSTOMERS)
+    return clean_folder(raw_dir, folder / "data")
+
+
+# F1 to F3 are customers 1 to 3 (free delivery). K1 to K5 are customers 4 to 8 (control).
+# K3's cancelled order was recorded twice, once in UTC.
+EXAMPLE_D_ORDERS = [
+    ("C000001", "2026-09-28 00:00:00", "DELIVERED"),
+    ("C000001", "2026-10-25 03:59:59", "DELIVERED"),
+    ("C000002", "2026-10-05 00:00:00", "DELIVERED"),
+    ("C000002", "2026-10-26 00:00:00", "DELIVERED"),
+    ("C000003", "2026-09-27 23:59:59", "DELIVERED"),
+    ("C000004", "2026-11-22 03:59:59", "DELIVERED"),
+    ("C000005", "2026-10-12 03:00:00", "DELIVERED"),
+    ("C000005", "2026-11-02 01:00:00", "DELIVERED"),
+    ("C000006", "2026-10-01 01:00:00", "CANCELLED"),
+    ("C000007", "2026-09-27 01:00:00", "CANCELLED"),
+    ("C000008", "2026-10-01 12:00:00", "CANCELLED"),
+]
+EXAMPLE_D_CUSTOMERS = [f"C{number:06d}" for number in range(1, 9)]
+
+
+@pytest.fixture(scope="session")
+def example_d_dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Eight weeks, for the weekly figures, the fade and cancelled orders."""
+    folder = tmp_path_factory.mktemp("example_d")
+    lines = [EXAMPLE_ORDERS_CSV.splitlines()[0]]
+    for number, (customer, time, status) in enumerate(EXAMPLE_D_ORDERS, start=1):
+        minutes = "9.0" if status == "DELIVERED" else ""
+        lines.append(
+            f"O{number:07d},{customer},SBEN00,RBEN001,Bengaluru,{time},app,{status},100.00,0.0,25.0,,15,{minutes},False"
+        )
+    lines.append(
+        "O0000009,C000006,SBEN00,RBEN001,BLR,2026-09-30T19:30:00Z,legacy_pos,CANCELLED,100.00,0.0,25.0,,15,,False"
+    )
+    orders = _read("\n".join(lines) + "\n")
+    raw_dir = write_costs(write_raw(folder / "raw", orders, _read(EXAMPLE_STORES_CSV)))
+    write_answer_files(raw_dir, EXAMPLE_D_CUSTOMERS, free=set(EXAMPLE_D_CUSTOMERS[:3]))
+    write_customers(raw_dir, dict.fromkeys(EXAMPLE_D_CUSTOMERS, ("Bengaluru", 90)))
+    return clean_folder(raw_dir, folder / "data")
+
+
+TRIAL_CUSTOMERS = [f"C{number:06d}" for number in range(60)]
+# Drawn at random: every second customer would follow the pattern of the cities and history.
+TRIAL_FREE = set(random.Random(1).sample(TRIAL_CUSTOMERS, 30))
+TRIAL_CITIES = ("Bengaluru", "Mumbai", "Gurugram", "Hyderabad")
+
+
+def trial_orders() -> pd.DataFrame:
+    """The two weeks of `two_weeks_orders`, plus history before launch and cancelled night orders.
+
+    Customers 40 to 59 never order at night. Free delivery users pay no night fee.
+    """
+    orders = two_weeks_orders()
+    at_night = orders["created_at"].str.slice(11, 13).astype(int) < 4
+    free = orders["customer_id"].isin(TRIAL_FREE)
+    orders = orders.assign(delivery_fee=orders["delivery_fee"].mask(at_night & free, "0.0"))
+    at_noon, at_one = orders.iloc[1], orders.iloc[3]
+    history = [
+        {
+            **at_noon,
+            "order_id": f"O{5000000 + 10 * number + copy:07d}",
+            "customer_id": customer,
+            "created_at": f"2026-08-{5 + number % 20:02d} {10 + copy}:15:00",
+            "gmv": f"{200 + 7 * number + 30 * copy}.00",
+        }
+        for number, customer in enumerate(TRIAL_CUSTOMERS)
+        for copy in range(number % 4)
+    ]
+    cancelled = [
+        {**at_one, "order_id": f"O{6000000 + number:07d}", "customer_id": f"C{number:06d}",
+         "created_at": f"2026-10-0{1 + number % 5} 02:{number:02d}:00", "status": "CANCELLED", "delivered_minutes": ""}
+        for number in (2, 3, 7, 45)
+    ]  # fmt: skip
+    return pd.concat([orders, pd.DataFrame(history), pd.DataFrame(cancelled)], ignore_index=True)
+
+
+@pytest.fixture(scope="session")
+def trial_source(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The trial after the clean, economics and answers commands. Copy it first: see `trial`."""
+    project = tmp_path_factory.mktemp("trial")
+    stores = _read(EXAMPLE_STORES_CSV.replace("SBEN01,Bengaluru,False", "SGUR00,Gurugram,True"))
+    raw_dir = write_costs(write_raw(project / "raw", trial_orders(), stores))
+    write_answer_files(raw_dir, TRIAL_CUSTOMERS, TRIAL_FREE)
+    write_customers(
+        raw_dir,
+        {
+            customer: (TRIAL_CITIES[(number // 2) % 4], 60 + 13 * number % 200)
+            for number, customer in enumerate(TRIAL_CUSTOMERS)
+        },
+    )
+    clean_folder(raw_dir, project / "data")
+    folders = (raw_dir, project / "data", project / "outputs")
+    pipeline.run_economics(*folders, TWO_WEEKS, targets=())
+    pipeline.run_answers(*folders, TWO_WEEKS, targets=())
+    return project
+
+
+@pytest.fixture
+def trial(trial_source: Path, tmp_path: Path) -> Path:
+    """A copy that a test may change. Holds raw/, data/ and outputs/."""
+    return Path(shutil.copytree(trial_source, tmp_path / "trial"))

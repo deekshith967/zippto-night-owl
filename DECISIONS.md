@@ -46,6 +46,24 @@ The approved [design document](docs/design/2026-12-23-night-owl-design.md) holds
 | D17 | **Store-count scenario.** It is included, labelled as hypothetical, with all assumptions and warnings visible. |
 | D18 | **Bengaluru wording:** "Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks." The text beside it says that the trend is uncertain and that the final week improved. |
 
+## Approved with the M4 plan, 24 December 2026
+
+| # | Decision |
+|---|---|
+| D19 | **M4 plan.** The corrected [M4 plan](docs/plans/2026-12-23-m4-experiment-analysis-plan.md) is approved, with the twelve additions to the design in its Part 12. |
+| D20 | **Average night order value.** The interval that leads comes from a regression clustered by user. The bootstrap is shown beside it. This replaces the line in section 3.7 of the design that named the bootstrap alone. |
+
+Settled while building M4, before the first run on the real data:
+
+- **"The primary is significant" means its own unadjusted test at 5%.** The secondary metrics depend on that test, even if the adjusted estimate were to disagree and the primary were worded "unsettled". It did not happen.
+- **Small differences from the function signatures in Part 8.** `chi_square_p` takes no expected counts, `lift_change_interval` takes four named arrays, `robust` in `joint_test` must be named, and `calculate_experiment` also takes the night orders. SQL also checks the Welch standard errors. No method changed.
+
+Changes that M4 made to code shared with M1 to M3. No earlier output changed:
+
+- **Error messages.** If a library error could quote a customer's row, `economics`, `answers` and `experiment` now log only its type. `clean` is unchanged and still logs the full text: a **required fix before publication**, listed in the [release checklist](docs/release_checklist.md).
+- **One command at a time.** All four commands now take a lock (`nightowl/lock.py`), because two at once could lose files. It protects the commands, not direct calls to the Python functions.
+- **Shared helpers.** In `pipeline.py`, `_write_answers` became `_write_texts`, and `_read_report` can name the command to run first. In `answer_checks.py`, opening the database became its own function. `metrics.py` and `targets.py` only gained entries.
+
 What must be removed or settled before anything is made public is in the [release checklist](docs/release_checklist.md).
 
 ## Open questions

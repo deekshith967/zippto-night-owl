@@ -1,9 +1,10 @@
-"""The numbers approved in Part 3 of the M2 plan (check U13) and in the design (check A4).
+"""The numbers approved in the M2 plan (check U13), the design (A4) and the M4 plan (E7).
 
-They were calculated before the code existed. If a run disagrees, stop and find
-out why: do not edit a number to make a check pass.
+They were calculated before the code existed, except EFFECT_TARGETS, which were recorded
+after the first run. If a run disagrees, stop and find out why: do not edit a number to
+make a check pass.
 
-A tolerance is half of the last digit shown in the plan, so 49.39 accepts
+A tolerance is half of the last digit written here, so 49.39 accepts
 anything that rounds to 49.39. Ranges come from random draws, so they may
 differ by up to 0.25.
 """
@@ -15,6 +16,7 @@ EXACT = 0.0
 WHOLE_RUPEE = 0.5
 ONE_DECIMAL = 0.05
 PAISE = 0.005
+THREE_DECIMALS = 0.0005
 FOUR_DECIMALS = 0.00005
 RANGE = 0.25
 # Keeps a value that sits exactly on a rounding edge from failing.
@@ -302,4 +304,141 @@ ANSWER_TARGETS = [
     *_one_row("q12", EXACT, free_users=21_098, control_users=20_902),
     *_one_row("q12", FOUR_DECIMALS, free_orders_per_user=0.7467, control_orders_per_user=0.6501),
     *_one_row("q12", PAISE, lift_pct=14.85),
+]
+
+# Part 3 of the M4 plan: the groups before launch. None of these is an effect of the fee.
+BALANCE = [
+    *_rows(
+        "balance",
+        "variable",
+        {"p_value": THREE_DECIMALS},
+        {
+            "users": (0.339,),
+            "city": (0.492,),
+            "tenure_days": (0.009,),
+            "any_pre_order": (0.002,),
+            "pre_orders": (0.826,),
+            "pre_gmv": (0.534,),
+        },
+    ),
+    *_rows(
+        "balance",
+        "variable",
+        {"standardised_difference": THREE_DECIMALS},
+        {
+            "tenure_days": (-0.026,),
+            "any_pre_order": (0.031,),
+            "pre_orders": (-0.002,),
+            "pre_gmv": (-0.006,),
+        },
+    ),
+    *_rows(
+        "balance",
+        "variable",
+        {"free": PAISE, "control": PAISE},
+        {"tenure_days": (253.62, 256.57), "pre_gmv": (1_961.78, 1_972.91)},
+    ),
+    *_rows(
+        "balance",
+        "variable",
+        {"free": THREE_DECIMALS, "control": THREE_DECIMALS},
+        {"pre_orders": (3.408, 3.414)},
+    ),
+    *_rows(
+        "balance",
+        "variable",
+        {"free": FOUR_DECIMALS, "control": FOUR_DECIMALS},
+        {"any_pre_order": (0.8682, 0.8577)},
+    ),
+    *_rows(
+        "balance",
+        "variable",
+        # EDGE makes "exact" mean within 0.000001 for the p-values. They are 0.0000025 apart.
+        {"statistic": FOUR_DECIMALS, "df_terms": EXACT, "df_residual": EXACT, "p_value": EXACT},
+        {
+            "joint test, HC2 robust": (3.7456, 6, 41_993, 0.0009953664),
+            "joint test, classic F": (3.7446, 6, 41_993, 0.0009978675),
+        },
+    ),
+]
+
+# Recorded after the first run, on 24 December 2026. They guard against later changes and are
+# not evidence that the first run was right. A separate script, which shared no code with the
+# project and read the raw files itself, had given the same figures. The ends of the lift
+# intervals are the exception: it drew them with another seed, so they were close, not equal.
+EFFECT_TARGETS = [
+    *_rows(
+        "effects",
+        "metric",
+        {
+            **{"difference": FOUR_DECIMALS, "low": FOUR_DECIMALS, "high": FOUR_DECIMALS},
+            **{"adjusted_low": FOUR_DECIMALS, "adjusted_high": FOUR_DECIMALS},
+            **{"lift_low": RANGE, "lift_high": RANGE},
+        },
+        {
+            "night_orders_per_user": (0.0966, 0.0670, 0.1262, 0.0673, 0.1266, 10.17, 19.74),
+            "night_order_incidence": (0.0035, -0.0043, 0.0114, -0.0043, 0.0114, -2.01, 5.41),
+            "night_contribution_per_user": (
+                *(-12.4774, -14.1554, -10.7993, -14.1722, -10.8135, -34.14, -27.55),
+            ),
+            "night_gmv_per_order": (0.9932, -4.2074, 6.1939, -4.0646, 6.3378, -0.88, 1.33),
+            "all_contribution_per_user": (
+                *(-7.4650, -13.7721, -1.1580, -12.2975, -1.9459, -3.68, -0.33),
+            ),
+        },
+    ),
+    *_rows(
+        "effects",
+        "metric",
+        {"holm_p": THREE_DECIMALS},
+        {
+            "night_order_incidence": (0.755,),
+            "night_contribution_per_user": (0.0,),
+            "night_gmv_per_order": (0.755,),
+        },
+    ),
+    *_rows(
+        "weekly",
+        "week",
+        {"difference": FOUR_DECIMALS},
+        {9: (0.0290,), 12: (0.0114,), 13: (0.0082,), 16: (0.0000,)},
+    ),
+    *_one_row("novelty", FOUR_DECIMALS, difference=0.0477, low=0.0317, high=0.0637),
+    *_one_row("novelty", PAISE, early_lift_pct=22.37, late_lift_pct=7.46),
+    *_one_row("economics", PAISE, break_even_lift_pct=66.37, from_extra_orders=5.99),
+    *_rows(
+        "projection",
+        "experiment_group",
+        {"network_result": WHOLE_RUPEE},
+        {"free_delivery": (-892_316,), "control": (-368_266,)},
+    ),
+]
+
+EXPERIMENT_TARGETS = [
+    *BALANCE,
+    *EFFECT_TARGETS,
+    *_rows(
+        "groups",
+        "experiment_group",
+        {
+            "users": EXACT,
+            "night_orders": EXACT,
+            "lowest_night_fee": EXACT,
+            "highest_night_fee": EXACT,
+        },
+        {"free_delivery": (21_098, 15_754, 0, 0), "control": (20_902, 13_589, 25, 25)},
+    ),
+    # Question 12 again: the experiment must start from the same figures.
+    *_rows(
+        "effects",
+        "metric",
+        {"free_value": FOUR_DECIMALS, "control_value": FOUR_DECIMALS, "lift_pct": PAISE},
+        {"night_orders_per_user": (0.7467, 0.6501, 14.85)},
+    ),
+    *_rows(
+        "projection",
+        "experiment_group",
+        {"night_store_cost": WHOLE_RUPEE},
+        {"free_delivery": (2_060_800,), "control": (2_060_800,)},
+    ),
 ]

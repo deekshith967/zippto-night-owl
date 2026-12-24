@@ -1,12 +1,13 @@
-"""Clean the orders, calculate the unit economics, or answer the 12 questions.
+"""Clean the orders, calculate the unit economics, answer the questions, analyse the experiment.
 
     python -m nightowl.pipeline clean
     python -m nightowl.pipeline economics
     python -m nightowl.pipeline answers
+    python -m nightowl.pipeline experiment
 
 Run them in this order: each command reads what the one before it wrote.
 Outputs are replaced only if every check passes. If the replacement itself
-fails, the previous files are put back. Run one copy at a time.
+fails, the previous files are put back. Only one command can run at a time.
 """
 
 import dataclasses
@@ -52,14 +53,25 @@ from nightowl.config import (
 )
 from nightowl.economics_checks import check_no_ids, check_targets, run_economics_checks
 from nightowl.eda import explore
+from nightowl.experiment import DRAWS, SEED, build_users, calculate_experiment, read_customers
+from nightowl.experiment_checks import check_totals, compare_tables, compare_users, sql_results
+from nightowl.lock import AlreadyRunningError, one_at_a_time
 from nightowl.model import ModelError, verify_m1_outputs
 from nightowl.quality import CheckResult, observe, run_checks
 from nightowl.review import review_page, text_without_library
-from nightowl.targets import ANSWER_TARGETS, RANGE_TARGETS, TABLE_TARGETS, Target
+from nightowl.targets import (
+    ANSWER_TARGETS,
+    EXPERIMENT_TARGETS,
+    RANGE_TARGETS,
+    TABLE_TARGETS,
+    Target,
+)
 from nightowl.uncertainty import uncertainty_tables
-from nightowl.unit_economics import calculate
+from nightowl.unit_economics import calculate, night_orders
 
 log = logging.getLogger("nightowl")
+
+LOCK_FILE = ".pipeline.lock"
 
 ORDERS_FILE = "processed/orders_clean.parquet"
 LEDGER_FILE = "audit/row_ledger.parquet"
@@ -83,6 +95,10 @@ ANSWERS_FILE = "answers.csv"
 ANSWERS_JSON_FILE = "answers.json"
 RECONCILIATION_FILE = "reconciliation.md"
 RUN_ECONOMICS = "run: python -m nightowl.pipeline economics"
+RUN_ANSWERS = "run: python -m nightowl.pipeline answers"
+
+# Written by the experiment command. Grouped results only: the user table is never saved.
+EXPERIMENT_FILE = "experiment.json"
 
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
@@ -322,11 +338,12 @@ def run_answers(
     # The list of checks joins the JSON last, so the finished text is searched for IDs again.
     complete = _json({**report, "checks": [dataclasses.asdict(check) for check in checks]})
     _stop_if_any_failed(check_no_ids({ANSWERS_JSON_FILE: complete}, label="A5"))
-    _write_answers({**texts, ANSWERS_JSON_FILE: complete}, raw_dir, data_dir, output_dir)
+    _write_texts({**texts, ANSWERS_JSON_FILE: complete}, raw_dir, data_dir, output_dir)
     return checks
 
 
-def _write_answers(texts: dict[str, str], raw_dir: Path, data_dir: Path, output_dir: Path) -> None:
+def _write_texts(texts: dict[str, str], raw_dir: Path, data_dir: Path, output_dir: Path) -> None:
+    """Replace the named output files, if the raw files and clean orders are still the same."""
     staging = data_dir / ".staging"
     shutil.rmtree(staging, ignore_errors=True)
     try:
@@ -364,17 +381,85 @@ def _read_economics(
     return summary, {name: pd.DataFrame(table) for name, table in rows.items()}, goods_margin
 
 
-def _read_report(path: Path) -> dict[str, Any]:
+def _read_report(path: Path, advice: str = RUN_ECONOMICS) -> dict[str, Any]:
     if not path.is_file():
-        raise ModelError(f"{path.name} is missing; {RUN_ECONOMICS}")
+        raise ModelError(f"{path.name} is missing; {advice}")
     report = json.loads(path.read_text(encoding="utf-8"))
     if report.get("status") != "passed":
-        raise ModelError(f"{path.name} is not from a run that passed; {RUN_ECONOMICS}")
+        raise ModelError(f"{path.name} is not from a run that passed; {advice}")
     return report
 
 
 def _first_and_last(nights: pd.DatetimeIndex) -> dict[str, str]:
     return {"first": str(nights[0].date()), "last": str(nights[-1].date())}
+
+
+# --- The experiment -----------------------------------------------------------------
+
+
+def run_experiment(
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+    targets: Iterable[Target],
+) -> list[CheckResult]:
+    """Analyse the free delivery experiment, check it and write it. Returns the checks."""
+    summary, saved, question_12 = _read_earlier_results(raw_dir, data_dir, output_dir, nights)
+    customers = read_customers(raw_dir)
+    inputs = load_inputs(raw_dir, data_dir, nights)
+    users = build_users(inputs, customers)
+    store_cost = float(saved["night_total"]["store_cost"].iloc[0])
+    night = night_orders(inputs.economics.orders)
+    tables = calculate_experiment(users, night, store_cost, draws=DRAWS, seed=SEED)
+    from_sql = sql_results(raw_dir, data_dir, nights)
+    checks = [
+        # Reaching this line means that the functions above accepted the files.
+        CheckResult("E1 input files are the ones M1, M2 and M3 used", True, "same", "same"),
+        CheckResult("E2 every customer was assigned as planned", True, "yes", "yes"),
+        *check_totals(users, tables, saved, question_12),
+        *compare_users(users, from_sql["users"]),
+        *compare_tables(tables, from_sql),
+        *check_targets(tables, targets, label="E7"),
+    ]
+    _stop_if_any_failed(checks)
+
+    report = {
+        "status": "passed",
+        "input_sha256": summary["output_sha256"][ORDERS_FILE],
+        "nights": _first_and_last(nights),
+        "draws": DRAWS,
+        "seed": SEED,
+        "tables": _records(tables),
+    }
+    id_checks = check_no_ids({EXPERIMENT_FILE: _json(report)}, label="E6")
+    _stop_if_any_failed(id_checks)
+    checks = [*checks, *id_checks]
+    # The list of checks joins last, so the finished text is searched for IDs again.
+    complete = _json({**report, "checks": [dataclasses.asdict(check) for check in checks]})
+    _stop_if_any_failed(check_no_ids({EXPERIMENT_FILE: complete}, label="E6"))
+    _write_texts({EXPERIMENT_FILE: complete}, raw_dir, data_dir, output_dir)
+    return checks
+
+
+def _read_earlier_results(
+    raw_dir: Path, data_dir: Path, output_dir: Path, nights: pd.DatetimeIndex
+) -> tuple[dict[str, Any], dict[str, pd.DataFrame], pd.DataFrame]:
+    """E1: the M1 summary, the M2 tables that E3 needs, and the answer to question 12."""
+    summary, saved, _ = _read_economics(raw_dir, data_dir, output_dir, nights)
+    economics = _read_report(output_dir / ECONOMICS_FILE)["tables"]
+    for name in ("cancellations", "night_by_week"):
+        if not economics.get(name):
+            raise ModelError(f"the M2 output has no {name}; {RUN_ECONOMICS}")
+        saved = {**saved, name: pd.DataFrame(economics[name])}
+
+    answers = _read_report(output_dir / ANSWERS_JSON_FILE, RUN_ANSWERS)
+    if answers.get("input_sha256") != summary["output_sha256"][ORDERS_FILE]:
+        raise ModelError(f"{ANSWERS_JSON_FILE} was made from other orders; {RUN_ANSWERS}")
+    results = {row.get("question_number"): row.get("results") for row in answers.get("answers", [])}
+    if not results.get(12):
+        raise ModelError(f"{ANSWERS_JSON_FILE} has no answer to question 12; {RUN_ANSWERS}")
+    return summary, saved, pd.DataFrame(results[12])
 
 
 # --- Reports ------------------------------------------------------------------------
@@ -452,11 +537,18 @@ def main(arguments: list[str]) -> int:
         "clean": _clean_command,
         "economics": _economics_command,
         "answers": _answers_command,
+        "experiment": _experiment_command,
     }
     if len(arguments) != 1 or arguments[0] not in commands:
-        log.error("usage: python -m nightowl.pipeline clean|economics|answers")
+        log.error("usage: python -m nightowl.pipeline clean|economics|answers|experiment")
         return 2
-    return commands[arguments[0]]()
+    try:
+        # Held from the first file read to the last one replaced.
+        with one_at_a_time(DATA_DIR / LOCK_FILE):
+            return commands[arguments[0]]()
+    except AlreadyRunningError as error:
+        log.error("%s", error)
+        return 1
 
 
 def _clean_command() -> int:
@@ -479,6 +571,10 @@ def _answers_command() -> int:
     return _calculate("answers", run_answers, ANSWER_TARGETS)
 
 
+def _experiment_command() -> int:
+    return _calculate("experiment", run_experiment, EXPERIMENT_TARGETS)
+
+
 def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:
     """Run one calculation on the real data and report how it ended."""
     try:
@@ -491,10 +587,18 @@ def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterab
         OSError,
         duckdb.Error,
     ) as error:
-        log.error("%s stopped: %s", name, error)
+        log.error("%s stopped: %s", name, _without_rows(error))
         return 1
     log.info("all %d checks passed", len(checks))
     return 0
+
+
+def _without_rows(error: Exception) -> str:
+    """The message of an error, unless a library may have quoted a customer's row in it."""
+    quotes_rows = isinstance(error, duckdb.Error | pd.errors.MergeError)
+    if quotes_rows or not check_no_ids({"message": str(error)})[0].passed:
+        return f"{type(error).__name__}. Its message is left out: it may quote customer data"
+    return str(error)
 
 
 if __name__ == "__main__":

@@ -40,8 +40,24 @@ AI reviewers share many of the same blind spots as the AI that wrote the code. S
 | 24 | The answer to question 6 read "Night -₹21.52; day ₹97.17 (before store costs)". A reader could think that the night figure also leaves out the store cost, which is the opposite of the truth | Code reviewer | Each figure now has its own label |
 | 25 | The note to question 7 quoted a range straight from a saved M2 file, and no check compared it. With an edited file, the note could have said that Hyderabad is clearly worse | Python and security reviewers, confirmed by a failing test | The range is calculated again on every run and must match the saved one |
 | 26 | Counted every deliberate error in the M3 `answers` command as noticed. One test always fails in a scratch copy, so any error there looked noticed | The Python reviewer named an untested rule that my list showed as noticed | Unchanged copies are now tested first, as a control. The corrected run notices 97 of 99. The other two cannot change a result on input the pipeline accepts |
+| 27 | The first draft of the M4 plan had wording rules that would have called a difference in order value causal, although only people who chose to order have one | Planning reviewers | The wording now depends on each metric's role, and the code applies it |
+| 28 | The same draft would have called the money result "not settled" unless contribution from all orders was also significant. That figure is so noisy that this was likely whatever the truth | Planning reviewer; I confirmed it from the size of effect each figure can detect | Night contribution decides. All orders can only overturn it |
+| 29 | The M4 plan said that the 0.8-point limit for choosing the order value interval was fixed before the simulation. It was not | The project owner | The order of events was corrected in the plan and in `validation/`. No method or result changed |
+| 30 | The first M4 tests barely checked the figures that only Python calculates: weekly intervals, the change in lift, adjusted estimates. An error there could have passed | Test-design reviewer, who planted errors | A separate recalculation of every such figure was added. It passed on the unchanged code |
+| 31 | If a database or merge step failed, the library's own error text could have put a customer's row in the log | Security reviewer | Such text is replaced by the type of error, with a test |
+| 32 | An order cancelled after the last night would be counted by Python but not by SQL | My own made-up example | The run stops if it happens. The real data has none |
+| 33 | One full test run silently did not start, because I gave my script a relative path | I noticed that its output was missing | Run again with a full path. It passed |
+| 34 | Recorded two reference values from figures that were already rounded, so each was wrong in the fourth decimal | The run stopped at the check on reference values | Recorded again from the unrounded figures, all 51 compared with the first run |
+| 35 | The first draft of the M4 readout said that every simulation used 2,000 datasets, and gave one average as 3.468 | I read the simulation code again, and a script compared each number in the readout with the results file | The last simulation row used 320. The average is 3.469 |
+| 36 | The readout said that the figure for all orders agreed with "night orders: both are below zero". Night orders went up. The sentence meant night contribution | Statistics reviewer | Corrected |
+| 37 | The readout said that a separate script had recalculated "the joint tests". It had done one of the two, and had left out the balance table and the weekly lift intervals | Statistics reviewer; I read the script to confirm it | The script was extended to cover all of them and run again: 233 figures, none different |
+| 38 | A rerun of the simulations seemed to match the saved figures. The script had failed, and the file had been compared with its own copy | I read the script's log before relying on it | Run again properly. Every figure was the same |
+| 39 | Two commands running at the same time could delete each other's files. In one case `experiment.json` was lost although a command reported success. I had only noted that commands must run one at a time | The project owner asked; I reproduced it with real processes | A lock now allows one command at a time, with tests that use real processes |
+| 40 | Nothing tested a clustered regression with exactly as many rows as coefficients. Without its guard the run would crash | I checked the planted errors that the tests had missed | A test was added. The real data has 29,343 orders and 8 coefficients |
+| 41 | My first tests of the lock did not prove that it covers reading as well as writing, and a failed test could have left processes running | Python reviewer, who moved the lock in a scratch copy | A test for each command, and a time limit for the processes. A second review showed that they could still outlive a failed test by minutes, so the tests now end them |
+| 42 | My audit report listed one planted error both as missed and as caught | The project owner | The readout now lists the five that survive apart from the four noticed since tests were added |
 
-Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change any figure in the 12 answers. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
+Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change any figure in the 12 answers. Items 27 to 42 did not change any M4 result. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
 
 ## Where reviewer advice was not followed
 
@@ -50,6 +66,8 @@ Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change a
 - Catching every unexpected error in the command. An unexpected error should be loud and show where it happened.
 - Adding a second set of input checks inside the range calculation. Earlier checks already stop the run on bad input.
 - Handling a city with no night orders or no night store. The run stops, which is safe, and the dataset is fixed.
+- Catching the error when the lock file cannot be opened. It stops the run and says why, as other unexpected errors do.
+- Keeping the script that recalculated the experiment. It handles user-level rows, so the readout describes its method instead.
 
 ## What is still uncertain
 

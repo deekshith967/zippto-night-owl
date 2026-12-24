@@ -1,0 +1,466 @@
+{
+  "purpose": "sensitivity and reproducibility check of a choice already made; not independent confirmation of a pre-registered rule",
+  "method_choice": [
+    "1. Before the first simulation, a qualitative rule was written: take the method closer to 95% in the realistic cases, A and B; if the two are within simulation error of each other, take the clustered regression, because Holm's p-value comes from it. No number was set.",
+    "2. The first simulation (seed 2026) was run, and the clustered regression was chosen. Seed 4711 was run later, during a review.",
+    "3. After those results had been seen, 'within simulation error' was given a number: less than 0.8 points apart in A and in B, on both seeds. The 0.8 was not specified in advance.",
+    "4. A, B and D were then made again in this script, with round settings, also picked after the first results, and the same seeds, to check the choice."
+  ],
+  "data": "made up; no real data was read",
+  "settings_origin": {
+    "A, B, D": "round numbers chosen to resemble combined totals of both groups",
+    "C": "invented, except for the experiment's real group sizes",
+    "E, F": "invented",
+    "money scale": "arbitrary"
+  },
+  "seeds": [
+    2026,
+    4711
+  ],
+  "seed_format": "[seed, case number from 0, part from 0 to 15]",
+  "bootstrap_draws": 999,
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "cases": [
+    {
+      "name": "A. Realistic, no difference",
+      "free": {
+        "users": 21000,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.0,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 500.0
+      },
+      "control": {
+        "users": 21000,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.0,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2863,
+            "coverage_percent": 95.18,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2857,
+            "coverage_percent": 94.98,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2561,
+            "coverage_percent": 85.14,
+            "undefined": 0
+          },
+          "only_clustered_held": 15,
+          "only_bootstrap_held": 9,
+          "bootstrap_width_against_clustered_percent": 99.6,
+          "larger_end_gap_median_percent_of_width": 2.3,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.8
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2844,
+            "coverage_percent": 94.55,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2840,
+            "coverage_percent": 94.41,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2539,
+            "coverage_percent": 84.41,
+            "undefined": 0
+          },
+          "only_clustered_held": 16,
+          "only_bootstrap_held": 12,
+          "bootstrap_width_against_clustered_percent": 99.5,
+          "larger_end_gap_median_percent_of_width": 2.3,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.93
+        }
+      }
+    },
+    {
+      "name": "B. Realistic, AOV 3% lower in free",
+      "free": {
+        "users": 21000,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.15,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 485.0
+      },
+      "control": {
+        "users": 21000,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.0,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2854,
+            "coverage_percent": 94.88,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2841,
+            "coverage_percent": 94.45,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2559,
+            "coverage_percent": 85.07,
+            "undefined": 0
+          },
+          "only_clustered_held": 18,
+          "only_bootstrap_held": 5,
+          "bootstrap_width_against_clustered_percent": 99.5,
+          "larger_end_gap_median_percent_of_width": 2.3,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.37
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2862,
+            "coverage_percent": 95.15,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2853,
+            "coverage_percent": 94.85,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2547,
+            "coverage_percent": 84.67,
+            "undefined": 0
+          },
+          "only_clustered_held": 15,
+          "only_bootstrap_held": 6,
+          "bootstrap_width_against_clustered_percent": 99.5,
+          "larger_end_gap_median_percent_of_width": 2.3,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.3
+        }
+      }
+    },
+    {
+      "name": "C. Full size, very skewed, a few users with up to 60 orders",
+      "free": {
+        "users": 21098,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "control": {
+        "users": 20902,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2864,
+            "coverage_percent": 95.21,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2858,
+            "coverage_percent": 95.01,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1395,
+            "coverage_percent": 46.38,
+            "undefined": 0
+          },
+          "only_clustered_held": 13,
+          "only_bootstrap_held": 7,
+          "bootstrap_width_against_clustered_percent": 99.6,
+          "larger_end_gap_median_percent_of_width": 2.5,
+          "larger_end_gap_over_10_percent_of_width": 0.1,
+          "disagree_about_zero_percent": 0.66
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2858,
+            "coverage_percent": 95.01,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2847,
+            "coverage_percent": 94.65,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1363,
+            "coverage_percent": 45.31,
+            "undefined": 0
+          },
+          "only_clustered_held": 18,
+          "only_bootstrap_held": 7,
+          "bootstrap_width_against_clustered_percent": 99.6,
+          "larger_end_gap_median_percent_of_width": 2.5,
+          "larger_end_gap_over_10_percent_of_width": 0.2,
+          "disagree_about_zero_percent": 0.83
+        }
+      }
+    },
+    {
+      "name": "D. As A, but 300 users a side",
+      "free": {
+        "users": 300,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.0,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 500.0
+      },
+      "control": {
+        "users": 300,
+        "share_ordering": 0.21,
+        "orders": "poisson",
+        "orders_setting": 3.0,
+        "log_value_sd": 0.45,
+        "same_user_share": 0.3,
+        "count_value_link": 0.05,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2865,
+            "coverage_percent": 95.25,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2849,
+            "coverage_percent": 94.71,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2577,
+            "coverage_percent": 85.67,
+            "undefined": 0
+          },
+          "only_clustered_held": 19,
+          "only_bootstrap_held": 3,
+          "bootstrap_width_against_clustered_percent": 98.8,
+          "larger_end_gap_median_percent_of_width": 2.5,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.73
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2854,
+            "coverage_percent": 94.88,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2850,
+            "coverage_percent": 94.75,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 2574,
+            "coverage_percent": 85.57,
+            "undefined": 0
+          },
+          "only_clustered_held": 13,
+          "only_bootstrap_held": 9,
+          "bootstrap_width_against_clustered_percent": 98.7,
+          "larger_end_gap_median_percent_of_width": 2.5,
+          "larger_end_gap_over_10_percent_of_width": 0.0,
+          "disagree_about_zero_percent": 0.73
+        }
+      }
+    },
+    {
+      "name": "E. As C, but 300 users a side",
+      "free": {
+        "users": 300,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "control": {
+        "users": 300,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2839,
+            "coverage_percent": 94.38,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2799,
+            "coverage_percent": 93.05,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1402,
+            "coverage_percent": 46.61,
+            "undefined": 0
+          },
+          "only_clustered_held": 56,
+          "only_bootstrap_held": 16,
+          "bootstrap_width_against_clustered_percent": 96.1,
+          "larger_end_gap_median_percent_of_width": 4.4,
+          "larger_end_gap_over_10_percent_of_width": 8.6,
+          "disagree_about_zero_percent": 2.39
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2783,
+            "coverage_percent": 92.52,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2740,
+            "coverage_percent": 91.09,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1390,
+            "coverage_percent": 46.21,
+            "undefined": 0
+          },
+          "only_clustered_held": 64,
+          "only_bootstrap_held": 21,
+          "bootstrap_width_against_clustered_percent": 96.1,
+          "larger_end_gap_median_percent_of_width": 4.4,
+          "larger_end_gap_over_10_percent_of_width": 8.8,
+          "disagree_about_zero_percent": 2.83
+        }
+      }
+    },
+    {
+      "name": "F. As C, but 300 free and 1,500 control users",
+      "free": {
+        "users": 300,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "control": {
+        "users": 1500,
+        "share_ordering": 0.25,
+        "orders": "long tail",
+        "orders_setting": 1.6,
+        "log_value_sd": 1.2,
+        "same_user_share": 0.5,
+        "count_value_link": 0.25,
+        "true_aov": 500.0
+      },
+      "results": {
+        "2026": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2653,
+            "coverage_percent": 88.2,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2621,
+            "coverage_percent": 87.13,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1359,
+            "coverage_percent": 45.18,
+            "undefined": 0
+          },
+          "only_clustered_held": 56,
+          "only_bootstrap_held": 24,
+          "bootstrap_width_against_clustered_percent": 97.2,
+          "larger_end_gap_median_percent_of_width": 4.2,
+          "larger_end_gap_over_10_percent_of_width": 7.8,
+          "disagree_about_zero_percent": 2.66
+        },
+        "4711": {
+          "repetitions": 3008,
+          "clustered": {
+            "held": 2660,
+            "coverage_percent": 88.43,
+            "undefined": 0
+          },
+          "bootstrap": {
+            "held": 2630,
+            "coverage_percent": 87.43,
+            "undefined": 0
+          },
+          "independent": {
+            "held": 1327,
+            "coverage_percent": 44.12,
+            "undefined": 0
+          },
+          "only_clustered_held": 55,
+          "only_bootstrap_held": 25,
+          "bootstrap_width_against_clustered_percent": 96.9,
+          "larger_end_gap_median_percent_of_width": 4.1,
+          "larger_end_gap_over_10_percent_of_width": 6.9,
+          "disagree_about_zero_percent": 2.66
+        }
+      }
+    }
+  ]
+}

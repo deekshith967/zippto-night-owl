@@ -1,0 +1,134 @@
+{
+  "data": "made up; every setting is invented and the money scale is arbitrary",
+  "settings": {
+    "users_per_group": 300,
+    "share_ordering": 0.25,
+    "most_orders": 60,
+    "orders_power": 1.6,
+    "log_value_sd": 1.2,
+    "same_user_share": 0.5,
+    "count_value_link": 0.25,
+    "true_aov_both_groups": 500.0,
+    "true_difference": 0,
+    "repetitions_per_seed": 3008,
+    "bootstrap_draws": 999,
+    "seed_format": "[seed, 4, part]",
+    "parts_per_seed": {
+      "2026": 16,
+      "4711": 16,
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "18": 1
+    }
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "seeds": {
+    "2026": {
+      "repetitions": 3008,
+      "clustered_held": 2839,
+      "bootstrap_held": 2799,
+      "clustered_coverage_percent": 94.38,
+      "bootstrap_coverage_percent": 93.05,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "4711": {
+      "repetitions": 3008,
+      "clustered_held": 2783,
+      "bootstrap_held": 2740,
+      "clustered_coverage_percent": 92.52,
+      "bootstrap_coverage_percent": 91.09,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "11": {
+      "repetitions": 3008,
+      "clustered_held": 2790,
+      "bootstrap_held": 2760,
+      "clustered_coverage_percent": 92.75,
+      "bootstrap_coverage_percent": 91.76,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "12": {
+      "repetitions": 3008,
+      "clustered_held": 2780,
+      "bootstrap_held": 2749,
+      "clustered_coverage_percent": 92.42,
+      "bootstrap_coverage_percent": 91.39,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "13": {
+      "repetitions": 3008,
+      "clustered_held": 2812,
+      "bootstrap_held": 2776,
+      "clustered_coverage_percent": 93.48,
+      "bootstrap_coverage_percent": 92.29,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "14": {
+      "repetitions": 3008,
+      "clustered_held": 2789,
+      "bootstrap_held": 2762,
+      "clustered_coverage_percent": 92.72,
+      "bootstrap_coverage_percent": 91.82,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "15": {
+      "repetitions": 3008,
+      "clustered_held": 2818,
+      "bootstrap_held": 2786,
+      "clustered_coverage_percent": 93.68,
+      "bootstrap_coverage_percent": 92.62,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "16": {
+      "repetitions": 3008,
+      "clustered_held": 2782,
+      "bootstrap_held": 2740,
+      "clustered_coverage_percent": 92.49,
+      "bootstrap_coverage_percent": 91.09,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "17": {
+      "repetitions": 3008,
+      "clustered_held": 2803,
+      "bootstrap_held": 2764,
+      "clustered_coverage_percent": 93.18,
+      "bootstrap_coverage_percent": 91.89,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    },
+    "18": {
+      "repetitions": 3008,
+      "clustered_held": 2815,
+      "bootstrap_held": 2759,
+      "clustered_coverage_percent": 93.58,
+      "bootstrap_coverage_percent": 91.72,
+      "clustered_undefined": 0,
+      "bootstrap_undefined": 0
+    }
+  },
+  "all_seeds": {
+    "repetitions": 30080,
+    "clustered_held": 28011,
+    "bootstrap_held": 27635,
+    "clustered_coverage_percent": 93.12,
+    "bootstrap_coverage_percent": 91.87,
+    "clustered_undefined": 0,
+    "bootstrap_undefined": 0
+  }
+}

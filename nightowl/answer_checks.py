@@ -5,6 +5,8 @@ agree on every number, and if the figures M1 and M2 saved come out again.
 """
 
 import io
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -34,8 +36,11 @@ class Comparison:
     agrees: bool
 
 
-def run_queries(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
-    """The result of each query, q01.sql to q12.sql."""
+@contextmanager
+def open_database(
+    raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex
+) -> Iterator[duckdb.DuckDBPyConnection]:
+    """DuckDB with the input tables of tables.sql. Closed at the end, even after an error."""
     # An empty temp_directory stops DuckDB writing order rows to disk.
     with duckdb.connect(config={"temp_directory": ""}) as con:
         con.execute("SET TimeZone = 'UTC'")
@@ -47,6 +52,12 @@ def run_queries(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict
         }.items():
             con.execute(f"SET VARIABLE {name} = ?", [value])
         con.execute((SQL_DIR / "tables.sql").read_text(encoding="utf-8"))
+        yield con
+
+
+def run_queries(raw_dir: Path, data_dir: Path, nights: pd.DatetimeIndex) -> dict[str, pd.DataFrame]:
+    """The result of each query, q01.sql to q12.sql."""
+    with open_database(raw_dir, data_dir, nights) as con:
         return {
             name: con.execute((SQL_DIR / f"{name}.sql").read_text(encoding="utf-8")).df()
             for name in QUESTIONS

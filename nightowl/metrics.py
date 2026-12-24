@@ -128,3 +128,32 @@ def orders_per_user(night_customers: pd.Series, groups: pd.DataFrame) -> pd.Data
             "lift_pct": 100 * per(free - control, control),
         }
     )
+
+
+# What is divided by what in the experiment. The names on the right are columns of the user
+# table, added up over a group; "users" is everyone assigned to it, with or without orders.
+EXPERIMENT_RATIOS = {
+    "night_orders_per_user": ("night_orders", "users"),
+    "night_order_incidence": ("any_night_order", "users"),
+    "night_contribution_per_user": ("night_contribution", "users"),
+    "night_gmv_per_order": ("night_gmv", "night_orders"),
+    "night_orders_per_night_customer": ("night_orders", "any_night_order"),
+    "all_contribution_per_user": ("all_contribution", "users"),
+    "night_contribution_after_22pct_refunds_per_user": (
+        "night_contribution_after_22pct_refunds",
+        "users",
+    ),
+    "night_contribution_after_100pct_refunds_per_user": (
+        "night_contribution_after_100pct_refunds",
+        "users",
+    ),
+    "night_orders_placed_per_user": ("night_orders_placed", "users"),
+}
+
+
+def lift_pct(free: pd.Series, control: pd.Series) -> pd.Series:
+    """Free delivery against control, in %. Missing unless the control value is above zero.
+
+    With -55 in control and 25 in free, the formula would give -146% for what is a gain.
+    """
+    return 100 * per(free - control, control.where(control > 0, 0))

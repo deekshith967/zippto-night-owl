@@ -1,0 +1,1431 @@
+{
+  "status": "passed",
+  "input_sha256": "05fb79b90fc40edcf74d15dc9ea391761b3c973d235619fc33f66e723281fc12",
+  "nights": {
+    "first": "2026-09-28",
+    "last": "2026-11-22"
+  },
+  "draws": 5000,
+  "seed": 20260928,
+  "tables": {
+    "groups": [
+      {
+        "experiment_group": "free_delivery",
+        "users": 21098,
+        "night_orders": 15754,
+        "night_customers": 4542,
+        "night_contribution": 586968.5802,
+        "all_contribution": 7687491.459,
+        "lowest_night_fee": 0.0,
+        "highest_night_fee": 0.0
+      },
+      {
+        "experiment_group": "control",
+        "users": 20902,
+        "night_orders": 13589,
+        "night_customers": 4426,
+        "night_contribution": 842317.9902,
+        "all_contribution": 7772108.8706,
+        "lowest_night_fee": 25.0,
+        "highest_night_fee": 25.0
+      }
+    ],
+    "balance": [
+      {
+        "variable": "users",
+        "test": "chi-square, equal split",
+        "free": 21098.0,
+        "control": 20902.0,
+        "difference": null,
+        "standardised_difference": null,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.33887923920748797
+      },
+      {
+        "variable": "city",
+        "test": "chi-square",
+        "free": null,
+        "control": null,
+        "difference": null,
+        "standardised_difference": null,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.4924894781041237
+      },
+      {
+        "variable": "city: Bengaluru",
+        "test": null,
+        "free": 0.34387145701014316,
+        "control": 0.340589417280643,
+        "difference": 0.0032820397295001413,
+        "standardised_difference": 0.0069173521954252705,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": null
+      },
+      {
+        "variable": "city: Gurugram",
+        "test": null,
+        "free": 0.1767466110531804,
+        "control": 0.18170509999043155,
+        "difference": -0.004958488937251149,
+        "standardised_difference": -0.012928136122981724,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": null
+      },
+      {
+        "variable": "city: Hyderabad",
+        "test": null,
+        "free": 0.17665181533794672,
+        "control": 0.17849966510381782,
+        "difference": -0.0018478497658711013,
+        "standardised_difference": -0.004835237538637969,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": null
+      },
+      {
+        "variable": "city: Mumbai",
+        "test": null,
+        "free": 0.3027301165987297,
+        "control": 0.2992058176251077,
+        "difference": 0.003524298973622053,
+        "standardised_difference": 0.007683461713254734,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": null
+      },
+      {
+        "variable": "tenure_days",
+        "test": "Welch",
+        "free": 253.61716750402883,
+        "control": 256.56879724428285,
+        "difference": -2.9516297402540204,
+        "standardised_difference": -0.02554993072266113,
+        "standard_error": 1.1274235171317957,
+        "low": -5.161402926572066,
+        "high": -0.7418565539359752,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.008847049709197698
+      },
+      {
+        "variable": "any_pre_order",
+        "test": "Welch",
+        "free": 0.8681865579675798,
+        "control": 0.8576691225720027,
+        "difference": 0.010517435395577146,
+        "standardised_difference": 0.03058358672423253,
+        "standard_error": 0.003356326662518747,
+        "low": 0.00393896609986106,
+        "high": 0.017095904691293233,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.0017278624949527764
+      },
+      {
+        "variable": "pre_orders",
+        "test": "Welch",
+        "free": 3.40757417764717,
+        "control": 3.4141230504257964,
+        "difference": -0.006548872778626258,
+        "standardised_difference": -0.002149467801319628,
+        "standard_error": 0.02973448443670184,
+        "low": -0.0648290719398331,
+        "high": 0.051731326382580586,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.8256813902954211
+      },
+      {
+        "variable": "pre_gmv",
+        "test": "Welch",
+        "free": 1961.7794449710875,
+        "control": 1972.910631996938,
+        "difference": -11.131187025850522,
+        "standardised_difference": -0.006073728251828266,
+        "standard_error": 17.88608311034873,
+        "low": -46.1882768758404,
+        "high": 23.925902824139357,
+        "statistic": null,
+        "df_terms": null,
+        "df_residual": null,
+        "p_value": 0.5337231001392787
+      },
+      {
+        "variable": "joint test, HC2 robust",
+        "test": "F, HC2 robust",
+        "free": null,
+        "control": null,
+        "difference": null,
+        "standardised_difference": null,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": 3.7456293328519217,
+        "df_terms": 6.0,
+        "df_residual": 41993.0,
+        "p_value": 0.0009953664479480794
+      },
+      {
+        "variable": "joint test, classic F",
+        "test": "F, classic F",
+        "free": null,
+        "control": null,
+        "difference": null,
+        "standardised_difference": null,
+        "standard_error": null,
+        "low": null,
+        "high": null,
+        "statistic": 3.744630149460677,
+        "df_terms": 6.0,
+        "df_residual": 41993.0,
+        "p_value": 0.0009978674576899857
+      }
+    ],
+    "effects": [
+      {
+        "metric": "night_orders_per_user",
+        "role": "primary",
+        "causal": true,
+        "free_numerator": 15754.0,
+        "free_denominator": 21098,
+        "free_value": 0.74670584889563,
+        "control_numerator": 13589.0,
+        "control_denominator": 20902,
+        "control_value": 0.6501291742416994,
+        "difference": 0.0965766746539306,
+        "standard_error": 0.01511037753112376,
+        "degrees_of_freedom": 41543.08308187059,
+        "low": 0.06696001601422703,
+        "high": 0.12619333329363416,
+        "interval_method": "Welch",
+        "lift_pct": 14.85499781894516,
+        "lift_low": 10.16783342479045,
+        "lift_high": 19.74437487854187,
+        "lift_method": "bootstrap of users",
+        "test": "Welch",
+        "p_value": 1.6609750493178342e-10,
+        "adjusted_difference": 0.09694574881970287,
+        "adjusted_standard_error": 0.015126882038846393,
+        "adjusted_low": 0.06729675023183077,
+        "adjusted_high": 0.12659474740757498,
+        "adjusted_p": 1.481829602602813e-10,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "raised"
+      },
+      {
+        "metric": "night_order_incidence",
+        "role": "secondary",
+        "causal": true,
+        "free_numerator": 4542.0,
+        "free_denominator": 21098,
+        "free_value": 0.21528106929566784,
+        "control_numerator": 4426.0,
+        "control_denominator": 20902,
+        "control_value": 0.2117500717634676,
+        "difference": 0.0035309975322002363,
+        "standard_error": 0.003999172388073638,
+        "degrees_of_freedom": 41997.539940266826,
+        "low": -0.004307462219870004,
+        "high": 0.011369457284270476,
+        "interval_method": "Welch",
+        "lift_pct": 1.6675307369645127,
+        "lift_low": -2.009217437169546,
+        "lift_high": 5.4114154996422155,
+        "lift_method": "bootstrap of users",
+        "test": "two-proportion z",
+        "p_value": 0.3772794577213896,
+        "adjusted_difference": 0.003514741223670889,
+        "adjusted_standard_error": 0.004001829433952601,
+        "adjusted_low": -0.004328926422541167,
+        "adjusted_high": 0.011358408869882946,
+        "adjusted_p": 0.3797948503414171,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": 0.7545589154427792,
+        "conclusion": "not shown"
+      },
+      {
+        "metric": "night_contribution_per_user",
+        "role": "secondary",
+        "causal": true,
+        "free_numerator": 586968.5802,
+        "free_denominator": 21098,
+        "free_value": 27.821053189875816,
+        "control_numerator": 842317.9902,
+        "control_denominator": 20902,
+        "control_value": 40.298439871782605,
+        "difference": -12.47738668190679,
+        "standard_error": 0.8561429902184671,
+        "degrees_of_freedom": 38995.736824117135,
+        "low": -14.155448192643663,
+        "high": -10.799325171169903,
+        "interval_method": "Welch",
+        "lift_pct": -30.962455920393054,
+        "lift_low": -34.142616239533965,
+        "lift_high": -27.546506328994013,
+        "lift_method": "bootstrap of users",
+        "test": "Welch",
+        "p_value": 5.50278393640362e-48,
+        "adjusted_difference": -12.492849778701608,
+        "adjusted_standard_error": 0.856819588160281,
+        "adjusted_low": -14.172233718775136,
+        "adjusted_high": -10.81346583862808,
+        "adjusted_p": 4.9002747264796193e-48,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": 1.650835180921086e-47,
+        "conclusion": "lowered"
+      },
+      {
+        "metric": "night_gmv_per_order",
+        "role": "secondary",
+        "causal": false,
+        "free_numerator": 7491593.21,
+        "free_denominator": 15754,
+        "free_value": 475.5359407134696,
+        "control_numerator": 6448561.05,
+        "control_denominator": 13589,
+        "control_value": 474.54272205460296,
+        "difference": 0.9932186588666241,
+        "standard_error": 2.6530764240748312,
+        "degrees_of_freedom": 8967.0,
+        "low": -4.207417560261649,
+        "high": 6.19385487799481,
+        "interval_method": "regression clustered by user",
+        "lift_pct": 0.20930015627809795,
+        "lift_low": -0.88092861871713,
+        "lift_high": 1.3282993242282783,
+        "lift_method": "bootstrap of users",
+        "test": "regression clustered by user",
+        "p_value": 0.7081417141689738,
+        "adjusted_difference": 1.136635738441644,
+        "adjusted_standard_error": 2.653365453005205,
+        "adjusted_low": -4.064567043455014,
+        "adjusted_high": 6.337838520338302,
+        "adjusted_p": 0.66838832620481,
+        "adjusted_method": "regression clustered by user",
+        "bootstrap_low": -4.207036724001481,
+        "bootstrap_high": 6.268887776050489,
+        "methods_disagree": false,
+        "holm_p": 0.7545589154427792,
+        "conclusion": "not shown"
+      },
+      {
+        "metric": "night_orders_per_night_customer",
+        "role": "descriptive",
+        "causal": false,
+        "free_numerator": 15754.0,
+        "free_denominator": 4542,
+        "free_value": 3.468516072214883,
+        "control_numerator": 13589.0,
+        "control_denominator": 4426,
+        "control_value": 3.070266606416629,
+        "difference": 0.39824946579825404,
+        "standard_error": null,
+        "degrees_of_freedom": null,
+        "low": 0.3277889754984291,
+        "high": 0.46735033959636774,
+        "interval_method": "bootstrap of users",
+        "lift_pct": 12.971168854390111,
+        "lift_low": 10.560387447682576,
+        "lift_high": 15.407201333454513,
+        "lift_method": "bootstrap of users",
+        "test": null,
+        "p_value": null,
+        "adjusted_difference": null,
+        "adjusted_standard_error": null,
+        "adjusted_low": null,
+        "adjusted_high": null,
+        "adjusted_p": null,
+        "adjusted_method": null,
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "higher"
+      },
+      {
+        "metric": "all_contribution_per_user",
+        "role": "supporting",
+        "causal": true,
+        "free_numerator": 7687491.459,
+        "free_denominator": 21098,
+        "free_value": 364.3706256043227,
+        "control_numerator": 7772108.8706,
+        "control_denominator": 20902,
+        "control_value": 371.8356554683762,
+        "difference": -7.46502986405352,
+        "standard_error": 3.2178621202410165,
+        "degrees_of_freedom": 41997.73253954053,
+        "low": -13.77210549527846,
+        "high": -1.1579542328285806,
+        "interval_method": "Welch",
+        "lift_pct": -2.0076153952074143,
+        "lift_low": -3.678294291616867,
+        "lift_high": -0.32545788607720927,
+        "lift_method": "bootstrap of users",
+        "test": null,
+        "p_value": null,
+        "adjusted_difference": -7.121698877582245,
+        "adjusted_standard_error": 2.640674065072637,
+        "adjusted_low": -12.297474124940486,
+        "adjusted_high": -1.945923630224005,
+        "adjusted_p": null,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "estimate only"
+      },
+      {
+        "metric": "night_contribution_after_22pct_refunds_per_user",
+        "role": "supporting",
+        "causal": true,
+        "free_numerator": 542388.658,
+        "free_denominator": 21098,
+        "free_value": 25.708060384870606,
+        "control_numerator": 803518.2908,
+        "control_denominator": 20902,
+        "control_value": 38.44217255764998,
+        "difference": -12.734112172779376,
+        "standard_error": 0.8228361758098844,
+        "degrees_of_freedom": 38906.761787966396,
+        "low": -14.34689161506335,
+        "high": -11.121332730495402,
+        "interval_method": "Welch",
+        "lift_pct": -33.12537072061316,
+        "lift_low": -36.327020245223764,
+        "lift_high": -29.7862580380913,
+        "lift_method": "bootstrap of users",
+        "test": null,
+        "p_value": null,
+        "adjusted_difference": -12.748787594437863,
+        "adjusted_standard_error": 0.8233338800267946,
+        "adjusted_low": -14.362538860797532,
+        "adjusted_high": -11.135036328078193,
+        "adjusted_p": null,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "estimate only"
+      },
+      {
+        "metric": "night_contribution_after_100pct_refunds_per_user",
+        "role": "supporting",
+        "causal": true,
+        "free_numerator": 384332.5702,
+        "free_denominator": 21098,
+        "free_value": 18.21654043985212,
+        "control_numerator": 665955.7202,
+        "control_denominator": 20902,
+        "control_value": 31.860861171179792,
+        "difference": -13.64432073132767,
+        "standard_error": 0.887480088831597,
+        "degrees_of_freedom": 40490.245066763506,
+        "low": -15.383801740275583,
+        "high": -11.904839722379766,
+        "interval_method": "Welch",
+        "lift_pct": -42.82470790108411,
+        "lift_low": -46.98537610773455,
+        "lift_high": -38.558651369144734,
+        "lift_method": "bootstrap of users",
+        "test": null,
+        "p_value": null,
+        "adjusted_difference": -13.656203486593663,
+        "adjusted_standard_error": 0.888892680650196,
+        "adjusted_low": -15.398451344789917,
+        "adjusted_high": -11.913955628397408,
+        "adjusted_p": null,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "estimate only"
+      },
+      {
+        "metric": "night_orders_placed_per_user",
+        "role": "supporting",
+        "causal": true,
+        "free_numerator": 16451.0,
+        "free_denominator": 21098,
+        "free_value": 0.7797421556545644,
+        "control_numerator": 14145.0,
+        "control_denominator": 20902,
+        "control_value": 0.6767294995694192,
+        "difference": 0.1030126560851452,
+        "standard_error": 0.015661282191424652,
+        "degrees_of_freedom": 41508.778920790006,
+        "low": 0.0723162119535055,
+        "high": 0.1337091002167849,
+        "interval_method": "Welch",
+        "lift_pct": 15.2221317602807,
+        "lift_low": 10.51280349232361,
+        "lift_high": 20.08337484651333,
+        "lift_method": "bootstrap of users",
+        "test": null,
+        "p_value": null,
+        "adjusted_difference": 0.10335523741632476,
+        "adjusted_standard_error": 0.01567677510491878,
+        "adjusted_low": 0.07262843715738837,
+        "adjusted_high": 0.13408203767526114,
+        "adjusted_p": null,
+        "adjusted_method": "regression with HC2 errors",
+        "bootstrap_low": null,
+        "bootstrap_high": null,
+        "methods_disagree": null,
+        "holm_p": null,
+        "conclusion": "estimate only"
+      }
+    ],
+    "weekly": [
+      {
+        "week": 9,
+        "free_orders": 2287,
+        "control_orders": 1659,
+        "free_per_user": 0.10839890036970329,
+        "control_per_user": 0.07937039517749497,
+        "difference": 0.029028505192208315,
+        "standard_error": 0.0034653252265225577,
+        "degrees_of_freedom": 40768.50325657546,
+        "low": 0.022236390904423992,
+        "high": 0.035820619479992634,
+        "lift_pct": 36.573466879297065,
+        "lift_low": 26.936517092802756,
+        "lift_high": 46.81127768596975
+      },
+      {
+        "week": 10,
+        "free_orders": 2117,
+        "control_orders": 1649,
+        "free_per_user": 0.10034126457484122,
+        "control_per_user": 0.07889197206008994,
+        "difference": 0.021449292514751278,
+        "standard_error": 0.0033368524625988273,
+        "degrees_of_freedom": 41028.16544449186,
+        "low": 0.014908988922082637,
+        "high": 0.02798959610741992,
+        "lift_pct": 27.188181451990978,
+        "lift_low": 18.118371709760194,
+        "lift_high": 36.98185760257675
+      },
+      {
+        "week": 11,
+        "free_orders": 2012,
+        "control_orders": 1779,
+        "free_per_user": 0.09536448952507347,
+        "control_per_user": 0.08511147258635537,
+        "difference": 0.010253016938718093,
+        "standard_error": 0.0033679108930990223,
+        "degrees_of_freedom": 41771.28063297993,
+        "low": 0.0036518416095295504,
+        "high": 0.016854192267906635,
+        "lift_pct": 12.04657448302898,
+        "lift_low": 4.190110609970105,
+        "lift_high": 20.613383323322225
+      },
+      {
+        "week": 12,
+        "free_orders": 1908,
+        "control_orders": 1652,
+        "free_per_user": 0.09043511233292255,
+        "control_per_user": 0.07903549899531145,
+        "difference": 0.011399613337611095,
+        "standard_error": 0.00320692299904132,
+        "degrees_of_freedom": 41728.425612230654,
+        "low": 0.005113977438739535,
+        "high": 0.017685249236482653,
+        "lift_pct": 14.423409078858784,
+        "lift_low": 6.189340025053947,
+        "lift_high": 22.87855905755095
+      },
+      {
+        "week": 13,
+        "free_orders": 1863,
+        "control_orders": 1675,
+        "free_per_user": 0.08830220874016495,
+        "control_per_user": 0.08013587216534303,
+        "difference": 0.008166336574821922,
+        "standard_error": 0.003220808451397761,
+        "degrees_of_freedom": 41863.108331978554,
+        "low": 0.0018534854891269171,
+        "high": 0.014479187660516927,
+        "lift_pct": 10.1906129604136,
+        "lift_low": 2.469239200974989,
+        "lift_high": 18.437300907917454
+      },
+      {
+        "week": 14,
+        "free_orders": 1934,
+        "control_orders": 1703,
+        "free_per_user": 0.09166745663096028,
+        "control_per_user": 0.08147545689407712,
+        "difference": 0.010191999736883159,
+        "standard_error": 0.003255521032264785,
+        "degrees_of_freedom": 41803.21490568159,
+        "low": 0.0038111110114219587,
+        "high": 0.016572888462344358,
+        "lift_pct": 12.50928822667832,
+        "lift_low": 4.296873739971247,
+        "lift_high": 20.746582510834124
+      },
+      {
+        "week": 15,
+        "free_orders": 1856,
+        "control_orders": 1711,
+        "free_per_user": 0.08797042373684709,
+        "control_per_user": 0.08185819538800115,
+        "difference": 0.006112228348845936,
+        "standard_error": 0.0032743981248611557,
+        "degrees_of_freedom": 41960.36946386768,
+        "low": -0.0003056591735320479,
+        "high": 0.012530115871223919,
+        "lift_pct": 7.4668496170413645,
+        "lift_low": -0.44905926763159615,
+        "lift_high": 16.07852420197371
+      },
+      {
+        "week": 16,
+        "free_orders": 1777,
+        "control_orders": 1761,
+        "free_per_user": 0.08422599298511707,
+        "control_per_user": 0.08425031097502632,
+        "difference": -2.4317989909247717e-05,
+        "standard_error": 0.0032103867609139976,
+        "degrees_of_freedom": 41987.149852296745,
+        "low": -0.0063167418095277025,
+        "high": 0.006268105829709207,
+        "lift_pct": -0.028863976438563074,
+        "lift_low": -7.454820124844438,
+        "lift_high": 7.819967182424866
+      }
+    ],
+    "novelty": [
+      {
+        "free_early_per_user": 0.39453976680254055,
+        "control_early_per_user": 0.32240933881925177,
+        "free_late_per_user": 0.3521660820930894,
+        "control_late_per_user": 0.3277198354224476,
+        "difference": 0.047684181312647,
+        "standard_error": 0.008174227619197559,
+        "degrees_of_freedom": 41699.458760991205,
+        "low": 0.03166252453466133,
+        "high": 0.06370583809063267,
+        "p_value": 5.46836017148237e-09,
+        "conclusion": "shrank",
+        "sentence": "The effect shrank by 0.0477 orders per user between the two halves (0.0317 to 0.0637).",
+        "early_lift_pct": 22.37231348429592,
+        "late_lift_pct": 7.459495589923437,
+        "lift_change": 14.912817894372482,
+        "lift_change_low": 9.505327175092225,
+        "lift_change_high": 20.390000589213333
+      }
+    ],
+    "economics": [
+      {
+        "free_contribution_per_order": 37.25838391519614,
+        "control_contribution_per_order": 61.98528149238354,
+        "from_extra_orders": 5.986332364022232,
+        "from_each_order": -18.463719045929015,
+        "total_effect": -12.477386681906783,
+        "break_even_lift_pct": 66.3659959956082,
+        "observed_lift_pct": 14.85499781894516,
+        "money_result": "agrees"
+      }
+    ],
+    "projection": [
+      {
+        "experiment_group": "free_delivery",
+        "network_users": 42000,
+        "night_contribution_per_user": 27.821053189875816,
+        "network_contribution": 1168484.2339747841,
+        "night_store_cost": 2060800.0,
+        "network_result": -892315.7660252159,
+        "low": -934814.9465379731,
+        "high": -849816.5855124583,
+        "assumptions": "Projection, not a measured effect. It assumes no interference between the groups, enough store and rider capacity for the orders, and unchanged fixed costs."
+      },
+      {
+        "experiment_group": "control",
+        "network_users": 42000,
+        "night_contribution_per_user": 40.2984398717826,
+        "network_contribution": 1692534.474614869,
+        "night_store_cost": 2060800.0,
+        "network_result": -368265.5253851309,
+        "low": -424491.10146300425,
+        "high": -312039.94930725754,
+        "assumptions": "Projection, not a measured effect. It assumes no interference between the groups, enough store and rider capacity for the orders, and unchanged fixed costs."
+      }
+    ]
+  },
+  "checks": [
+    {
+      "check": "E1 input files are the ones M1, M2 and M3 used",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E2 every customer was assigned as planned",
+      "passed": true,
+      "expected": "yes",
+      "actual": "yes"
+    },
+    {
+      "check": "E3 number of users",
+      "passed": true,
+      "expected": "42000",
+      "actual": "42000"
+    },
+    {
+      "check": "E3 users listed more than once",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "E3 blank values in the user table",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "E3 users night_orders",
+      "passed": true,
+      "expected": "29343.0",
+      "actual": "29343.0000"
+    },
+    {
+      "check": "E3 users night_gmv",
+      "passed": true,
+      "expected": "13940154.260000002",
+      "actual": "13940154.2600"
+    },
+    {
+      "check": "E3 users night_contribution",
+      "passed": true,
+      "expected": "1429286.5704",
+      "actual": "1429286.5704"
+    },
+    {
+      "check": "E3 users night_refunds",
+      "passed": true,
+      "expected": "378998.28",
+      "actual": "378998.2800"
+    },
+    {
+      "check": "E3 users day_orders",
+      "passed": true,
+      "expected": "144383.0",
+      "actual": "144383.0000"
+    },
+    {
+      "check": "E3 users day_contribution",
+      "passed": true,
+      "expected": "14030313.7592",
+      "actual": "14030313.7592"
+    },
+    {
+      "check": "E3 users cancelled_night_orders",
+      "passed": true,
+      "expected": "1253",
+      "actual": "1253.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_9",
+      "passed": true,
+      "expected": "3946",
+      "actual": "3946.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_10",
+      "passed": true,
+      "expected": "3766",
+      "actual": "3766.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_11",
+      "passed": true,
+      "expected": "3791",
+      "actual": "3791.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_12",
+      "passed": true,
+      "expected": "3560",
+      "actual": "3560.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_13",
+      "passed": true,
+      "expected": "3538",
+      "actual": "3538.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_14",
+      "passed": true,
+      "expected": "3637",
+      "actual": "3637.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_15",
+      "passed": true,
+      "expected": "3567",
+      "actual": "3567.0000"
+    },
+    {
+      "check": "E3 users night_orders_week_16",
+      "passed": true,
+      "expected": "3538",
+      "actual": "3538.0000"
+    },
+    {
+      "check": "E3 figures that differ from question 12",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "E4 users that differ between Python and SQL",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "E4 values that differ between Python and SQL",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "check": "E5 groups: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 balance: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 effects: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 weekly: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 novelty: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 economics: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E5 projection: Python and SQL agree",
+      "passed": true,
+      "expected": "same",
+      "actual": "same"
+    },
+    {
+      "check": "E7 balance users p_value",
+      "passed": true,
+      "expected": "0.339",
+      "actual": "0.3389"
+    },
+    {
+      "check": "E7 balance city p_value",
+      "passed": true,
+      "expected": "0.492",
+      "actual": "0.4925"
+    },
+    {
+      "check": "E7 balance tenure_days p_value",
+      "passed": true,
+      "expected": "0.009",
+      "actual": "0.0088"
+    },
+    {
+      "check": "E7 balance any_pre_order p_value",
+      "passed": true,
+      "expected": "0.002",
+      "actual": "0.0017"
+    },
+    {
+      "check": "E7 balance pre_orders p_value",
+      "passed": true,
+      "expected": "0.826",
+      "actual": "0.8257"
+    },
+    {
+      "check": "E7 balance pre_gmv p_value",
+      "passed": true,
+      "expected": "0.534",
+      "actual": "0.5337"
+    },
+    {
+      "check": "E7 balance tenure_days standardised_difference",
+      "passed": true,
+      "expected": "-0.026",
+      "actual": "-0.0255"
+    },
+    {
+      "check": "E7 balance any_pre_order standardised_difference",
+      "passed": true,
+      "expected": "0.031",
+      "actual": "0.0306"
+    },
+    {
+      "check": "E7 balance pre_orders standardised_difference",
+      "passed": true,
+      "expected": "-0.002",
+      "actual": "-0.0021"
+    },
+    {
+      "check": "E7 balance pre_gmv standardised_difference",
+      "passed": true,
+      "expected": "-0.006",
+      "actual": "-0.0061"
+    },
+    {
+      "check": "E7 balance tenure_days free",
+      "passed": true,
+      "expected": "253.62",
+      "actual": "253.6172"
+    },
+    {
+      "check": "E7 balance tenure_days control",
+      "passed": true,
+      "expected": "256.57",
+      "actual": "256.5688"
+    },
+    {
+      "check": "E7 balance pre_gmv free",
+      "passed": true,
+      "expected": "1961.78",
+      "actual": "1961.7794"
+    },
+    {
+      "check": "E7 balance pre_gmv control",
+      "passed": true,
+      "expected": "1972.91",
+      "actual": "1972.9106"
+    },
+    {
+      "check": "E7 balance pre_orders free",
+      "passed": true,
+      "expected": "3.408",
+      "actual": "3.4076"
+    },
+    {
+      "check": "E7 balance pre_orders control",
+      "passed": true,
+      "expected": "3.414",
+      "actual": "3.4141"
+    },
+    {
+      "check": "E7 balance any_pre_order free",
+      "passed": true,
+      "expected": "0.8682",
+      "actual": "0.8682"
+    },
+    {
+      "check": "E7 balance any_pre_order control",
+      "passed": true,
+      "expected": "0.8577",
+      "actual": "0.8577"
+    },
+    {
+      "check": "E7 balance joint test, HC2 robust statistic",
+      "passed": true,
+      "expected": "3.7456",
+      "actual": "3.7456"
+    },
+    {
+      "check": "E7 balance joint test, HC2 robust df_terms",
+      "passed": true,
+      "expected": "6",
+      "actual": "6.0000"
+    },
+    {
+      "check": "E7 balance joint test, HC2 robust df_residual",
+      "passed": true,
+      "expected": "41993",
+      "actual": "41993.0000"
+    },
+    {
+      "check": "E7 balance joint test, HC2 robust p_value",
+      "passed": true,
+      "expected": "0.0009953664",
+      "actual": "0.0010"
+    },
+    {
+      "check": "E7 balance joint test, classic F statistic",
+      "passed": true,
+      "expected": "3.7446",
+      "actual": "3.7446"
+    },
+    {
+      "check": "E7 balance joint test, classic F df_terms",
+      "passed": true,
+      "expected": "6",
+      "actual": "6.0000"
+    },
+    {
+      "check": "E7 balance joint test, classic F df_residual",
+      "passed": true,
+      "expected": "41993",
+      "actual": "41993.0000"
+    },
+    {
+      "check": "E7 balance joint test, classic F p_value",
+      "passed": true,
+      "expected": "0.0009978675",
+      "actual": "0.0010"
+    },
+    {
+      "check": "E7 effects night_orders_per_user difference",
+      "passed": true,
+      "expected": "0.0966",
+      "actual": "0.0966"
+    },
+    {
+      "check": "E7 effects night_orders_per_user low",
+      "passed": true,
+      "expected": "0.067",
+      "actual": "0.0670"
+    },
+    {
+      "check": "E7 effects night_orders_per_user high",
+      "passed": true,
+      "expected": "0.1262",
+      "actual": "0.1262"
+    },
+    {
+      "check": "E7 effects night_orders_per_user adjusted_low",
+      "passed": true,
+      "expected": "0.0673",
+      "actual": "0.0673"
+    },
+    {
+      "check": "E7 effects night_orders_per_user adjusted_high",
+      "passed": true,
+      "expected": "0.1266",
+      "actual": "0.1266"
+    },
+    {
+      "check": "E7 effects night_orders_per_user lift_low",
+      "passed": true,
+      "expected": "10.17",
+      "actual": "10.1678"
+    },
+    {
+      "check": "E7 effects night_orders_per_user lift_high",
+      "passed": true,
+      "expected": "19.74",
+      "actual": "19.7444"
+    },
+    {
+      "check": "E7 effects night_order_incidence difference",
+      "passed": true,
+      "expected": "0.0035",
+      "actual": "0.0035"
+    },
+    {
+      "check": "E7 effects night_order_incidence low",
+      "passed": true,
+      "expected": "-0.0043",
+      "actual": "-0.0043"
+    },
+    {
+      "check": "E7 effects night_order_incidence high",
+      "passed": true,
+      "expected": "0.0114",
+      "actual": "0.0114"
+    },
+    {
+      "check": "E7 effects night_order_incidence adjusted_low",
+      "passed": true,
+      "expected": "-0.0043",
+      "actual": "-0.0043"
+    },
+    {
+      "check": "E7 effects night_order_incidence adjusted_high",
+      "passed": true,
+      "expected": "0.0114",
+      "actual": "0.0114"
+    },
+    {
+      "check": "E7 effects night_order_incidence lift_low",
+      "passed": true,
+      "expected": "-2.01",
+      "actual": "-2.0092"
+    },
+    {
+      "check": "E7 effects night_order_incidence lift_high",
+      "passed": true,
+      "expected": "5.41",
+      "actual": "5.4114"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user difference",
+      "passed": true,
+      "expected": "-12.4774",
+      "actual": "-12.4774"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user low",
+      "passed": true,
+      "expected": "-14.1554",
+      "actual": "-14.1554"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user high",
+      "passed": true,
+      "expected": "-10.7993",
+      "actual": "-10.7993"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user adjusted_low",
+      "passed": true,
+      "expected": "-14.1722",
+      "actual": "-14.1722"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user adjusted_high",
+      "passed": true,
+      "expected": "-10.8135",
+      "actual": "-10.8135"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user lift_low",
+      "passed": true,
+      "expected": "-34.14",
+      "actual": "-34.1426"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user lift_high",
+      "passed": true,
+      "expected": "-27.55",
+      "actual": "-27.5465"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order difference",
+      "passed": true,
+      "expected": "0.9932",
+      "actual": "0.9932"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order low",
+      "passed": true,
+      "expected": "-4.2074",
+      "actual": "-4.2074"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order high",
+      "passed": true,
+      "expected": "6.1939",
+      "actual": "6.1939"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order adjusted_low",
+      "passed": true,
+      "expected": "-4.0646",
+      "actual": "-4.0646"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order adjusted_high",
+      "passed": true,
+      "expected": "6.3378",
+      "actual": "6.3378"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order lift_low",
+      "passed": true,
+      "expected": "-0.88",
+      "actual": "-0.8809"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order lift_high",
+      "passed": true,
+      "expected": "1.33",
+      "actual": "1.3283"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user difference",
+      "passed": true,
+      "expected": "-7.465",
+      "actual": "-7.4650"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user low",
+      "passed": true,
+      "expected": "-13.7721",
+      "actual": "-13.7721"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user high",
+      "passed": true,
+      "expected": "-1.158",
+      "actual": "-1.1580"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user adjusted_low",
+      "passed": true,
+      "expected": "-12.2975",
+      "actual": "-12.2975"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user adjusted_high",
+      "passed": true,
+      "expected": "-1.9459",
+      "actual": "-1.9459"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user lift_low",
+      "passed": true,
+      "expected": "-3.68",
+      "actual": "-3.6783"
+    },
+    {
+      "check": "E7 effects all_contribution_per_user lift_high",
+      "passed": true,
+      "expected": "-0.33",
+      "actual": "-0.3255"
+    },
+    {
+      "check": "E7 effects night_order_incidence holm_p",
+      "passed": true,
+      "expected": "0.755",
+      "actual": "0.7546"
+    },
+    {
+      "check": "E7 effects night_contribution_per_user holm_p",
+      "passed": true,
+      "expected": "0.0",
+      "actual": "0.0000"
+    },
+    {
+      "check": "E7 effects night_gmv_per_order holm_p",
+      "passed": true,
+      "expected": "0.755",
+      "actual": "0.7546"
+    },
+    {
+      "check": "E7 weekly 9 difference",
+      "passed": true,
+      "expected": "0.029",
+      "actual": "0.0290"
+    },
+    {
+      "check": "E7 weekly 12 difference",
+      "passed": true,
+      "expected": "0.0114",
+      "actual": "0.0114"
+    },
+    {
+      "check": "E7 weekly 13 difference",
+      "passed": true,
+      "expected": "0.0082",
+      "actual": "0.0082"
+    },
+    {
+      "check": "E7 weekly 16 difference",
+      "passed": true,
+      "expected": "0.0",
+      "actual": "-0.0000"
+    },
+    {
+      "check": "E7 novelty difference",
+      "passed": true,
+      "expected": "0.0477",
+      "actual": "0.0477"
+    },
+    {
+      "check": "E7 novelty low",
+      "passed": true,
+      "expected": "0.0317",
+      "actual": "0.0317"
+    },
+    {
+      "check": "E7 novelty high",
+      "passed": true,
+      "expected": "0.0637",
+      "actual": "0.0637"
+    },
+    {
+      "check": "E7 novelty early_lift_pct",
+      "passed": true,
+      "expected": "22.37",
+      "actual": "22.3723"
+    },
+    {
+      "check": "E7 novelty late_lift_pct",
+      "passed": true,
+      "expected": "7.46",
+      "actual": "7.4595"
+    },
+    {
+      "check": "E7 economics break_even_lift_pct",
+      "passed": true,
+      "expected": "66.37",
+      "actual": "66.3660"
+    },
+    {
+      "check": "E7 economics from_extra_orders",
+      "passed": true,
+      "expected": "5.99",
+      "actual": "5.9863"
+    },
+    {
+      "check": "E7 projection free_delivery network_result",
+      "passed": true,
+      "expected": "-892316",
+      "actual": "-892315.7660"
+    },
+    {
+      "check": "E7 projection control network_result",
+      "passed": true,
+      "expected": "-368266",
+      "actual": "-368265.5254"
+    },
+    {
+      "check": "E7 groups free_delivery users",
+      "passed": true,
+      "expected": "21098",
+      "actual": "21098.0000"
+    },
+    {
+      "check": "E7 groups free_delivery night_orders",
+      "passed": true,
+      "expected": "15754",
+      "actual": "15754.0000"
+    },
+    {
+      "check": "E7 groups free_delivery lowest_night_fee",
+      "passed": true,
+      "expected": "0",
+      "actual": "0.0000"
+    },
+    {
+      "check": "E7 groups free_delivery highest_night_fee",
+      "passed": true,
+      "expected": "0",
+      "actual": "0.0000"
+    },
+    {
+      "check": "E7 groups control users",
+      "passed": true,
+      "expected": "20902",
+      "actual": "20902.0000"
+    },
+    {
+      "check": "E7 groups control night_orders",
+      "passed": true,
+      "expected": "13589",
+      "actual": "13589.0000"
+    },
+    {
+      "check": "E7 groups control lowest_night_fee",
+      "passed": true,
+      "expected": "25",
+      "actual": "25.0000"
+    },
+    {
+      "check": "E7 groups control highest_night_fee",
+      "passed": true,
+      "expected": "25",
+      "actual": "25.0000"
+    },
+    {
+      "check": "E7 effects night_orders_per_user free_value",
+      "passed": true,
+      "expected": "0.7467",
+      "actual": "0.7467"
+    },
+    {
+      "check": "E7 effects night_orders_per_user control_value",
+      "passed": true,
+      "expected": "0.6501",
+      "actual": "0.6501"
+    },
+    {
+      "check": "E7 effects night_orders_per_user lift_pct",
+      "passed": true,
+      "expected": "14.85",
+      "actual": "14.8550"
+    },
+    {
+      "check": "E7 projection free_delivery night_store_cost",
+      "passed": true,
+      "expected": "2060800",
+      "actual": "2060800.0000"
+    },
+    {
+      "check": "E7 projection control night_store_cost",
+      "passed": true,
+      "expected": "2060800",
+      "actual": "2060800.0000"
+    },
+    {
+      "check": "E6 IDs in experiment.json",
+      "passed": true,
+      "expected": "0",
+      "actual": "0"
+    }
+  ]
+}

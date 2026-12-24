@@ -3,16 +3,25 @@
 import dataclasses
 
 import duckdb
+import numpy as np
 import pandas as pd
 import pytest
 
 from nightowl.answer_checks import compare, run_queries
-from nightowl.answers import QUESTIONS, answer_table, calculate_answers, load_inputs, read_questions
+from nightowl.answers import (
+    QUESTIONS,
+    answer_table,
+    calculate_answers,
+    experiment_lift,
+    load_inputs,
+    read_questions,
+)
 from nightowl.clean import clean_orders, read_orders, verify_raw_files
 from nightowl.config import (
     DATA_DIR,
     LAUNCH_NIGHTS,
     NIGHT_END_HOUR,
+    NIGHT_LAUNCH,
     PROJECT_ROOT,
     RAW_DIR,
     RAW_HASHES,
@@ -21,12 +30,16 @@ from nightowl.config import (
 )
 from nightowl.economics_checks import check_targets, run_economics_checks
 from nightowl.eda import explore
+from nightowl.experiment import EARLY, LATE, build_users, calculate_experiment, read_customers
+from nightowl.experiment_checks import check_totals, compare_tables, compare_users, sql_results
+from nightowl.inference import welch
 from nightowl.model import read_groups
 from nightowl.quality import observe, run_checks
-from nightowl.targets import ANSWER_TARGETS, RANGE_TARGETS, TABLE_TARGETS
+from nightowl.targets import ANSWER_TARGETS, EXPERIMENT_TARGETS, RANGE_TARGETS, TABLE_TARGETS
 from nightowl.uncertainty import uncertainty_tables
-from nightowl.unit_economics import calculate
+from nightowl.unit_economics import calculate, night_orders
 from tests.test_clean import BUSINESS_COLUMNS
+from tests.test_experiment import log_ratio_interval
 
 pytestmark = [
     pytest.mark.real_data,
@@ -209,3 +222,117 @@ def test_wording_that_depends_on_the_real_data(answer_rows, economics):
     assert fees == {"control": [25], "free_delivery": [0]}  # the note to question 12
     costs = economics.costs
     assert (costs.goods_margin, costs.packaging, costs.night_store) == (0.22, 7, 2300)
+
+
+# --- The experiment -------------------------------------------------------------------
+#
+# A failing test prints what it compares, so these compare totals and counts, never users.
+
+
+@pytest.fixture(scope="module")
+def experiment_inputs(economics):
+    return load_inputs(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
+
+
+@pytest.fixture(scope="module")
+def experiment_users(experiment_inputs):
+    return build_users(experiment_inputs, read_customers(RAW_DIR))
+
+
+@pytest.fixture(scope="module")
+def experiment_tables(experiment_inputs, experiment_users):
+    cost = experiment_inputs.economics.tables["night_total"]["store_cost"].iloc[0]
+    night = night_orders(experiment_inputs.economics.orders)
+    return calculate_experiment(experiment_users, night, cost)
+
+
+def test_every_experiment_check_and_reference_value(
+    experiment_inputs, experiment_users, experiment_tables
+):
+    from_sql = sql_results(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
+    saved = experiment_inputs.economics.tables
+    checks = [
+        *check_totals(
+            experiment_users, experiment_tables, saved, experiment_lift(experiment_inputs)
+        ),
+        *compare_users(experiment_users, from_sql["users"]),
+        *compare_tables(experiment_tables, from_sql),
+        *check_targets(experiment_tables, EXPERIMENT_TARGETS, label="E7"),
+    ]
+    assert [c for c in checks if not c.passed] == []
+
+
+NO_JOINT_TEST = {"statistic", "df_terms", "df_residual"}
+NO_BOOTSTRAP_BESIDE = {"bootstrap_low", "bootstrap_high", "methods_disagree"}
+NOT_TESTED = {"test", "p_value", "adjusted_p", "holm_p"}
+ERRORS = {"standard_error", "low", "high"}
+
+
+def allowed_empty(table: str, row: pd.Series) -> set[str]:
+    """The cells that have no meaning for this row. Every other cell must hold a value."""
+    if table == "balance":
+        name = row["variable"]
+        differences = {"difference", "standardised_difference", *ERRORS}
+        if name.startswith("joint test"):
+            return {"free", "control", *differences}
+        if name.startswith("city: "):
+            return {"test", "p_value", *ERRORS, *NO_JOINT_TEST}
+        return {
+            "users": differences | NO_JOINT_TEST,
+            "city": {"free", "control"} | differences | NO_JOINT_TEST,
+        }.get(name, NO_JOINT_TEST)
+    if table != "effects" or row["metric"] == "night_gmv_per_order":
+        return set()
+    if row["metric"] == "night_orders_per_night_customer":
+        adjusted = {name for name in row.index if name.startswith("adjusted")}
+        return (
+            NO_BOOTSTRAP_BESIDE | NOT_TESTED | adjusted | {"standard_error", "degrees_of_freedom"}
+        )
+    return (
+        NO_BOOTSTRAP_BESIDE
+        | {
+            "primary": {"holm_p"},
+            "secondary": set(),
+            "supporting": NOT_TESTED,
+        }[row["role"]]
+    )
+
+
+def test_every_experiment_figure_is_present(experiment_tables):
+    for name, table in experiment_tables.items():
+        for number, row in table.iterrows():
+            assert set(row.index[row.isna()]) == allowed_empty(name, row), (name, number)
+
+
+def test_everyone_signed_up_before_the_data_starts():
+    """So that every user has the same eight weeks of history."""
+    latest = read_customers(RAW_DIR)["signup_date"].max()
+    assert latest <= NIGHT_LAUNCH - pd.Timedelta(weeks=8)
+
+
+def test_bootstrap_lift_agrees_with_a_formula_on_the_real_data(experiment_users, experiment_tables):
+    row = experiment_tables["effects"].set_index("metric").loc["night_orders_per_user"]
+    low, high = log_ratio_interval(experiment_users, "night_orders")
+    assert row["lift_low"] == pytest.approx(low, abs=0.1 * (high - low))
+    assert row["lift_high"] == pytest.approx(high, abs=0.1 * (high - low))
+
+
+def test_shuffled_groups_give_five_percent_false_alarms(experiment_users):
+    """The real outcomes with 2,000 made-up assignments, which cannot have had an effect."""
+    users = experiment_users
+    outcomes = pd.DataFrame(
+        {
+            "orders": users["night_orders"],
+            "incidence": users["any_night_order"],
+            "contribution": users["night_contribution"],
+            "fade": users[EARLY].sum(axis=1) - users[LATE].sum(axis=1),
+        }
+    ).to_numpy(float)
+    size = int((users["experiment_group"] == "free_delivery").sum())
+    rng = np.random.default_rng(20261224)
+    alarms = np.zeros(outcomes.shape[1])
+    for _ in range(2_000):
+        mixed = rng.permutation(outcomes)
+        alarms += [welch(*np.split(column, [size])).p_value < 0.05 for column in mixed.T]
+    shares = alarms / 2_000
+    assert ((shares >= 0.035) & (shares <= 0.065)).all(), shares.tolist()
