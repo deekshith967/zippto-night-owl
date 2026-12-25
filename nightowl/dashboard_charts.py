@@ -73,9 +73,14 @@ def bars(
 
 
 def weekly(
-    weeks: list[int], values: list[float | None], texts: list[str], colour: str, title: str
+    weeks: list[int],
+    values: list[float | None],
+    texts: list[str],
+    colour: str,
+    title: str,
+    ranges: list[tuple[float, float]] | None = None,
 ) -> go.Figure:
-    """One value for each week. A missing week leaves a gap in the line.
+    """One value for each week, with its range if there is one. A missing week leaves a gap.
 
     The scale always includes zero, so that a small change does not look large.
     """
@@ -96,7 +101,22 @@ def weekly(
             hovertemplate="Week %{x}: %{customdata}<extra></extra>",
         )
     )
-    if any(values[n] < 0 for n in known):
+    lowest = [values[n] for n in known]
+    if ranges:
+        lowest = [low for low, _ in ranges]
+        fig.update_traces(
+            # Beside the line of the range. The last label is on the left: a phone has no room.
+            textposition=["top right"] * (len(weeks) - 1) + ["bottom left"],
+            error_y={
+                "type": "data",
+                "symmetric": False,
+                "array": [high - value for value, (_, high) in zip(values, ranges, strict=True)],
+                "arrayminus": [value - low for value, (low, _) in zip(values, ranges, strict=True)],
+                "thickness": 1.5,
+                "width": 4,
+            },
+        )
+    if any(value < 0 for value in lowest):
         fig.add_hline(y=0, line={**ZERO, "dash": "dash"})
     fig.update_layout(height=320, **LAYOUT, showlegend=False)
     fig.update_xaxes(title_text="Week", dtick=1, range=[weeks[0] - 0.5, weeks[-1] + 0.5])

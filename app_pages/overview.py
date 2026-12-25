@@ -4,6 +4,7 @@ import streamlit as st
 
 from app_pages.saved import saved
 from nightowl import dashboard_charts as charts
+from nightowl import dashboard_experiment as fee
 from nightowl import dashboard_views as views
 from nightowl.dashboard import Choice
 from nightowl.review import BENGALURU, LIMITS, count, percent, rupees, whole_rupees
@@ -103,14 +104,41 @@ st.markdown(
     "call it a habit."
 )
 
-st.header("Free night delivery brought more orders and less money")
-st.table(views.fee_effects(results.effects), hide_index=True)
-st.markdown(
-    "- Users were split at random between free night delivery and a ₹25 fee. Both ranges leave "
-    "out zero, so chance alone is an unlikely explanation.\n"
-    "- **This compares two fees.** It does not show what would have happened without night "
-    "delivery."
+experiment = results.experiment
+st.header(fee.MORE_ORDERS_LESS_MONEY)
+st.table(fee.measures(experiment), hide_index=True)
+st.markdown(views.as_list(fee.measure_points()))
+
+st.subheader(fee.fade_title(experiment))
+lifts = fee.lifts(experiment)
+lift_texts = [fee.lift_text(lift) for _, lift in lifts]
+st.plotly_chart(
+    charts.weekly(
+        [week for week, _ in lifts],
+        [lift for _, lift in lifts],
+        lift_texts,
+        charts.NIGHT,
+        "% more orders",
+        fee.lift_ranges(experiment),
+    ),
+    config=charts.CONFIG,
+    alt=fee.lifts_spoken(experiment),
 )
+st.caption(fee.lift_caption(experiment))
+st.markdown(views.as_list(fee.fade_points(experiment)))
+
+st.subheader("Night conversion: in one week, and so far")
+for column, measure in zip(st.columns(2), (fee.IN_THE_WEEK, fee.SO_FAR), strict=True):
+    column.markdown(fee.conversion_text(experiment, measure))
+    column.table(fee.conversion_by_week(experiment, measure), hide_index=True)
+st.caption(fee.CHOSEN_LATER)
+
+st.subheader("The two groups were not quite alike before the launch")
+st.markdown(views.as_list(fee.balance_points(experiment)))
 
 st.header("What these figures cannot tell")
-st.markdown("\n".join(f"- {limit}" for limit in LIMITS))
+st.markdown(views.as_list(LIMITS))
+st.caption(
+    "The last point is about hours, cities and customers. In the experiment, users were split at "
+    "random, so it can say more about causes."
+)

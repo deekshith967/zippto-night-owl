@@ -19,7 +19,9 @@ from nightowl.targets import FEE_TARGETS, FEE_TARGETS_BEFORE, Target
 from tests.conftest import (
     EXAMPLE_ORDERS_CSV,
     _read,
+    added_files,
     clean_folder,
+    sign,
     write_answer_files,
     write_costs,
     write_customers,
@@ -121,9 +123,7 @@ def report(finished):
 
 def test_writes_one_file_and_changes_nothing_else(finished):
     project, before, checks = finished
-    after = every_file(project)
-    assert {name: after[name] for name in before} == before
-    assert set(after) - set(before) == {str(project / "outputs" / FILE)}
+    assert added_files(project, before, every_file(project)) == {f"outputs/{FILE}"}
     assert all(check.passed for check in checks)
     assert {check.check.split()[0] for check in checks} == {"F1", "F2", "F3", "F4", "F5", "F6"}
 
@@ -184,6 +184,7 @@ def change_report(project, file, change):
     report = json.loads(path.read_text(encoding="utf-8"))
     change(report)
     path.write_text(json.dumps(report), encoding="utf-8")
+    sign(project / "outputs")  # so that the checks of the content are reached
 
 
 def test_missed_reference_value_stops(project):

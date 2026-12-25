@@ -24,6 +24,7 @@ import pytest
 
 from nightowl import pipeline
 from nightowl.clean import clean_orders, read_orders, read_stores
+from nightowl.manifest import content_hash
 from nightowl.unit_economics import Economics, calculate, night_orders
 
 STORES_CSV = """store_id,city,night_enabled
@@ -183,6 +184,37 @@ def clean_folder(raw_dir: Path, data_dir: Path) -> tuple[Path, Path]:
     raw_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
     pipeline.run_cleaning(raw_dir, data_dir, raw_hashes, expected=None)
     return raw_dir, data_dir
+
+
+def sign(folder: Path, **origin: str) -> None:
+    """Note the files as they are now in the manifest, as if the pipeline had written them.
+
+    So a test can reach the checks behind the first one, which refuses every changed file.
+    """
+    path = folder / "manifest.json"
+    entries = json.loads(path.read_text(encoding="utf-8"))["files"]
+    for name, entry in entries.items():
+        if (folder / name).exists():
+            entry["sha256"] = content_hash((folder / name).read_bytes())
+        entry["made_from"].update(origin)
+    path.write_text(json.dumps({"files": entries}), encoding="utf-8")
+
+
+def added_files(project: Path, before: dict[str, bytes], after: dict[str, bytes]) -> set[str]:
+    """The files that a command added. Also checks that it changed no other file.
+
+    Only the manifest may change: it gets an entry for every new result, and keeps the others.
+    """
+    manifest = str(project / "outputs" / "manifest.json")
+    old = {name: content for name, content in before.items() if name != manifest}
+    assert {name: after[name] for name in old} == old
+    new = {Path(name).relative_to(project).as_posix() for name in set(after) - {*old, manifest}}
+    entries = json.loads(after[manifest])["files"]
+    kept = json.loads(before[manifest])["files"] if manifest in before else {}
+    results = {name.removeprefix("outputs/") for name in new if name.startswith("outputs/")}
+    assert set(entries) == {*kept, *results}
+    assert {name: entries[name] for name in kept} == kept
+    return new
 
 
 TWO_WEEKS = pd.date_range("2026-09-28", periods=14)

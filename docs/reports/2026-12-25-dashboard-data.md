@@ -2,7 +2,7 @@
 
 **Date:** 25 December 2026. **Dataset:** v1.1, raw files unchanged. **Status:** Stage 3, Phases 1 and 2. Three pages use this data. Everything is local, and nothing has been published.
 
-This describes the one new file the dashboard reads, [dashboard.json](../../outputs/dashboard.json): what is in it, how each metric is calculated, what was checked, and what a reader could still learn about small groups.
+This describes the new file behind the filters, [dashboard.json](../../outputs/dashboard.json): what is in it, how each metric is calculated, what was checked, and what a reader could still learn about small groups.
 
 To reproduce: `python -m nightowl.pipeline dashboard`, after `clean`, `economics`, `answers` and `experiment`.
 
@@ -113,16 +113,13 @@ Four AI reviewers worked separately and could not change any file. **They found 
 
 All medium findings are fixed. While testing the fixes, we found and closed one more gap in the hiding rule: a city hidden to protect another one could have been worked out from its two groups. This did not happen in the data either.
 
-Two low points of Phase 1 are open:
-
-- An unexpected type of error is shown in full, without the filter that removes customer rows. No real way to trigger it was found. It belongs with the `clean` fix planned for Phase 5.
-- If `dashboard.json` is set to read-only, the run after the next one stops until a backup file is deleted. All commands share this.
+Two low points of Phase 1 were left open: an unexpected error was shown in full, and a read-only `dashboard.json` blocked later runs. Both were fixed on 25 December, see [below](#fixes-after-the-audit).
 
 ## The three pages
 
 | Page | What it shows | Filters |
 |---|---|---|
-| Overview | The result of the first eight weeks, and why | None |
+| Overview | The result of the first eight weeks and why, and the delivery fee experiment with its limits | None |
 | Explore | Every metric for any choice of filters, by week and side by side | City, hours, weeks, experiment group |
 | Official answers | The 12 answers with definitions, numbers, SQL and a CSV file | None |
 
@@ -139,3 +136,29 @@ To open them: `.venv\Scripts\streamlit run streamlit_app.py`, then http://localh
 - No automatic test uses a real browser. The first slider for weeks broke only there, and was found by hand.
 - An empty file can still be sent to the server by a program on this computer. Any file with content is refused.
 - The software packages were not checked for known vulnerabilities.
+
+## Fixes after the audit
+
+An audit of this dashboard found several problems. The five in this table were approved for fixing before more pages are built, and are fixed. No official answer and no M1 to M4 result changed.
+
+Still open: the pages give no recommendation and no projection for one fee. "Why nights lose money" does not mention rider cost or the waived fee. The repeat rate of question 8 also counts two orders in one night. There is no README yet.
+
+| Problem | Cause | Now |
+|---|---|---|
+| The Overview gave the gain in orders for eight weeks and hid that it faded | The page only used the totals | Both pages say that the gain fell from 36.6% in week 9 to about 0% in week 16, with ranges |
+| No page said that the two groups already differed before the launch (p = 0.001) | It stood only in the M4 readout | Both pages say so, and that it does not prove a faulty split |
+| Results from different cost sheets could appear side by side. On made-up data, one page said ₹5.75 and another ₹49.50 | Each file was checked alone | `outputs/manifest.json` records what every result was made from. Commands and app stop at a mix, an edited file or numbers that contradict each other |
+| A read-only result file blocked every run after the next | The old version could not be deleted | The run stops before anything moves, and works again when the file can be changed |
+| `clean` could print a customer's order row if `orders.csv` was damaged | It passed on the database's own message | All six commands show only the project's own messages, or the type of error |
+
+**Evidence:** all 2,082 tests pass and cover every line of code. All 77 planted errors in the new code are noticed. A new run of all six commands from the supplied files gives 16 results identical to the approved ones. Three AI reviewers checked the work without having written it. Two of them also checked the corrections.
+
+**What the app checks before it shows a number:** the origin and content of each file, every row and column that must be there, possible values, the 12 answers against their own numbers, numbers that stand in more than one file, and whether the fixed sentences still fit.
+
+**What it cannot do:**
+
+- The manifest finds accidents, not forgery. Somebody who edits a result and also writes its new hash into the manifest can still change a few figures, such as a repeat rate.
+- If only the cleaning code changes and `clean` is not run again, the later results are recorded as made by the new code. `dq_summary.json` does not say which code made it, and that file is an approved M1 output.
+- If a run is killed and newer result files are then copied in by hand, the next command puts the older set back.
+- With other data, all six commands can pass and the app can still refuse, because a sentence on a page no longer fits.
+- The ranges of the four measures and of the 16 weekly differences are not widened for looking at several at once. The page says so for the four measures.

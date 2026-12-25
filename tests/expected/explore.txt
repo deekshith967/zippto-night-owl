@@ -6,7 +6,7 @@ The filters change this page only. The official answers are fixed on their own p
 
 <Hours> night Nobody ordered from 04:00 to 05:59.
 
-<Experiment group> everyone The two groups differ only in the night delivery fee, from week 9 on.
+<Experiment group> everyone From week 9 on, one group had free night delivery and the other paid ₹25. See “About the experiment” below.
 
 <Weeks> (9, 16) Week 1 starts on 3 August 2026. Night delivery started in week 9, on 28 September.
 
@@ -75,6 +75,14 @@ Bengaluru|10,070|₹48,06,626|₹477.32|₹49.39|-₹1.77|80.26%|86%
 Mumbai|8,973|₹42,43,681|₹472.94|₹48.01|-₹9.41|80.73%|86%
 Gurugram|5,239|₹24,69,619|₹471.39|₹47.68|-₹50.65|79.92%|85.8%
 Hyderabad|5,061|₹24,20,229|₹478.21|₹49.65|-₹52.14|80.08%|84.7%
+
+(About the experiment)
+
+- From week 9 on, one group had free night delivery and the other paid ₹25. Users were split at random.
+- **Over weeks 9 to 16,** the free group placed 14.85% more night orders per user than the ₹25 group, but brought ₹12.48 less night contribution per user, before store cost.
+- **The extra orders faded:** +36.6% in week 9, about 0% in week 16. The 95% range of week 16 is -⁠7.5% to +7.8%, so it does not prove that the effect is gone.
+- No clear difference was found in the share of users who ordered at night at least once (21.5% with free delivery, 21.2% with the ₹25 fee) or in the order value.
+- **The groups were not quite alike before the launch** (p = 0.001). That is a warning and not a proof that the split went wrong. The Overview explains it.
 
 (What the metrics and the words mean)
 

@@ -72,6 +72,18 @@ def test_the_weekly_scale_includes_zero():
     assert loss.layout.shapes[0].y0 == 0  # a line at zero, where a loss begins
 
 
+def test_ranges_are_drawn_around_the_values_and_count_for_the_line_at_zero():
+    ranges = [(26.0, 47.0), (-7.0, 8.0)]
+    fig = charts.weekly([9, 16], [36.0, 1.0], ["+36%", "+1%"], NIGHT, "%", ranges)
+    bars = fig.data[0].error_y
+    assert (list(bars.array), list(bars.arrayminus)) == ([11.0, 7.0], [10.0, 8.0])
+    assert bars.symmetric is False
+    assert list(fig.data[0].textposition) == ["top right", "bottom left"]
+    assert fig.layout.shapes[0].y0 == 0
+    without = charts.weekly([9, 16], [36.0, 1.0], ["+36%", "+1%"], NIGHT, "%")
+    assert without.data[0].error_y.array is None and not without.layout.shapes
+
+
 def test_weeks_without_any_value_can_be_drawn():
     fig = charts.weekly([9], [None], ["Hidden"], NIGHT, "Rate")
     assert list(fig.data[0].text) == [""]

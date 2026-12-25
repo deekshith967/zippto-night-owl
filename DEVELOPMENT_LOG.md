@@ -2,6 +2,17 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 25 December 2026: fixes after the audit of the dashboard
+
+- Fixed five problems before building more pages. The table is in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md#fixes-after-the-audit), and the decisions are in [DECISIONS.md](DECISIONS.md).
+- The Overview and Explore pages now say that the gain from free delivery faded, and that the two groups already differed before the launch. They show conversion, order value and contribution with ranges.
+- `outputs/manifest.json` records what each result was made from. The commands and the app stop at results that do not belong together, were edited, or contradict each other.
+- A read-only result file stops a run before anything moves, and the next run undoes one that was killed. Neither leaves a mixed set or blocks later runs. No command shows a customer's row in an error message.
+- All 2,082 tests pass (1,807 before), and every line of code runs in them. All 77 errors we planted in the new code are noticed, four of them only after more tests.
+- All six commands were run again from the supplied files: all 16 results are identical to the approved ones.
+- Three AI reviewers who had not written the code checked it, and two of them also checked the corrections. Their most serious findings were a false sentence about how a test was planned, and commands that accepted an edited result. Both are fixed. The remaining limits are in the report.
+- Nothing is committed or published.
+
 ## 25 December 2026: three dashboard pages (Stage 3, Phase 2)
 
 - Built the Overview, Explore and Official answers pages. To open them: `.venv\Scripts\streamlit run streamlit_app.py`, then http://localhost:8501. They read grouped results from `outputs/` and never the orders.

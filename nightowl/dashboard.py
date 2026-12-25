@@ -7,9 +7,8 @@ ordered in two weeks is one customer, not two.
 The 12 official answers do not come from here. They are fixed, and live in answers.json.
 """
 
-import json
 from dataclasses import dataclass, replace
-from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -169,11 +168,10 @@ class Result:
 Tables = dict[str, pd.DataFrame]
 
 
-def read_tables(path: Path) -> Tables:
+def read_tables(report: dict[str, Any]) -> Tables:
     """The tables of dashboard.json, if they come from a run in which every check passed."""
-    report = json.loads(path.read_text(encoding="utf-8"))
     if report.get("status") != "passed":
-        raise ValueError(f"{path.name} is not from a run that passed")
+        raise ValueError("dashboard.json is not from a run that passed")
     return {name: pd.DataFrame(**table) for name, table in report["tables"].items()}
 
 

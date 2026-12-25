@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import os
 import shutil
 import subprocess
 
@@ -13,7 +14,7 @@ from nightowl.answers import read_questions
 from nightowl.config import PROJECT_ROOT, SQL_DIR
 from nightowl.economics_checks import check_no_ids
 from nightowl.targets import ANSWER_TARGETS, Target
-from tests.conftest import TWO_WEEKS
+from tests.conftest import TWO_WEEKS, added_files, sign
 
 FILES = ("answers.csv", "answers.json", "reconciliation.md", "answers_with_queries.md")
 
@@ -54,9 +55,8 @@ def finished(with_m2, tmp_path_factory):
 
 def test_writes_four_files_and_changes_nothing_else(finished):
     project, before, checks = finished
-    after = every_file(project)
-    assert {name: after[name] for name in before} == before
-    assert set(after) - set(before) == {str(project / "outputs" / name) for name in FILES}
+    new = added_files(project, before, every_file(project))
+    assert new == {f"outputs/{name}" for name in FILES}
     assert all(check.passed for check in checks)
     assert {check.check.split()[0] for check in checks} == {"A1", "A2", "A3", "A5", "A6"}
 
@@ -161,6 +161,7 @@ def change_report(project, file, change):
     report = json.loads(path.read_text(encoding="utf-8"))
     change(report)
     path.write_text(json.dumps(report), encoding="utf-8")
+    sign(project / "outputs")  # so that the checks of the content are reached
 
 
 @pytest.mark.parametrize(
@@ -199,13 +200,13 @@ def test_changed_range_stops(project):
 
 @pytest.mark.parametrize("file", ["unit_economics.json", "eda.json"])
 def test_changed_m2_figure_stops(project, file):
-    path = project / "outputs" / file
-    report = json.loads(path.read_text(encoding="utf-8"))
-    if file == "eda.json":
-        report["tables"]["night_customers"][0]["customers"] += 1
-    else:
-        report["tables"]["night_total"][0]["margin_per_order"] += 0.001
-    path.write_text(json.dumps(report), encoding="utf-8")
+    def slightly_more(report):
+        if file == "eda.json":
+            report["tables"]["night_customers"][0]["customers"] += 1
+        else:
+            report["tables"]["night_total"][0]["margin_per_order"] += 0.001
+
+    change_report(project, file, slightly_more)
     assert_stops(project, "A3 q0[68]", pipeline.ChecksFailedError)
 
 
@@ -253,7 +254,7 @@ def test_input_changed_during_the_run_stops(project, monkeypatch):
 def test_failed_replacement_puts_every_old_file_back(project, monkeypatch):
     for name in FILES:
         (project / "outputs" / name).write_text("old", encoding="utf-8")
-    real, calls = pipeline.os.replace, []
+    real, calls = os.replace, []
 
     def replace(source, target):
         calls.append(source)
@@ -261,7 +262,7 @@ def test_failed_replacement_puts_every_old_file_back(project, monkeypatch):
             raise PermissionError("stopped")
         real(source, target)
 
-    monkeypatch.setattr(pipeline.os, "replace", replace)
+    monkeypatch.setattr(os, "replace", replace)
     assert_stops(project, "stopped", PermissionError)
 
 

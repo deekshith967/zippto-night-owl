@@ -1,0 +1,224 @@
+{
+  "files": {
+    "answers.csv": {
+      "sha256": "b73fe0b913579b16e205ec3efb18d9389f1624c173e6289e4ef75f2acd6cf343",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "answers.json": {
+      "sha256": "4d2e62765e8140a14b9e79aaeb1b33f22ddda7aaf3ae3fe44532b26392e91e73",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "answers_with_queries.md": {
+      "sha256": "fe97a89ceb9dac58ae796e2935b087a5da5c8dca0baa084fc8f5be790e76183e",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "dashboard.json": {
+      "sha256": "972955a1823b865a69af80545b290f8a011cde8f7672c2bb2ebed28fdcb084a7",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "eda.json": {
+      "sha256": "c2f8d3ac44709b8b79e1d08f601adedf2a877e37e0ed05c7c432f2551fbf900e",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "experiment.json": {
+      "sha256": "86fda4c03ebfcbc9b4fffe3530c0a0031f7d881176a8edc56810fc29c1c07460",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "fee_decision.json": {
+      "sha256": "fb896ba3cc66ed8b826bdb425de9ef78bc984123f4e716dc699d6592addffb88",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "m2_review.html": {
+      "sha256": "29125f9c957cd2ee52ebd776a9db8b5df89d27f135cfa509ef943a1d9e0f4ec2",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "reconciliation.md": {
+      "sha256": "4a630d5e9025045e0708a6297d5b46ecb07f12c11988d4f6b269967fcf41d9b5",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    },
+    "unit_economics.json": {
+      "sha256": "72c3786648998396d1d48448967cdb2eaa8104ac172cf2a221dd6063b5c36894",
+      "made_from": {
+        "raw_files": {
+          "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+          "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+          "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+          "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+          "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+          "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+          "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+          "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+          "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+        },
+        "nights": {
+          "first": "2026-09-28",
+          "last": "2026-11-22"
+        },
+        "code": "4346d29934508a0518457b41ec5a113e2e2c2f1f003e01fc2ad2a799693e8072",
+        "queries": "9ecd6d37b865021825e9748e91ac0605cbbae93aea400490a25be5e0e2ba5d44"
+      }
+    }
+  }
+}

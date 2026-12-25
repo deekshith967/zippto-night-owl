@@ -85,18 +85,27 @@ AI reviewers share many of the same blind spots as the AI that wrote the code. S
 | 69 | All lines were covered by tests, and I had caught 16 of my own 16 planted errors. In three rounds the reviewer then got 21 of 27 past the tests, such as swapped headings for night and day | Test reviewer | The full text of two pages and all supporting numbers are now compared with a fixed text |
 | 70 | I almost reported 74 of 74 planted errors as caught. One of my new tests was wrong and failed on everything | A copy without any error, which I had added as a control | Test corrected, and the whole round repeated |
 | 71 | The Overview began with "Not yet", which promises an improvement that the weeks do not show. It also gave weekly repeat rates of about 17% to 21% above the 85.72%, without saying why they differ | Test reviewer, reading the page as a visitor | It says "No" now, and the difference is explained |
+| 72 | The Overview gave the gain in night orders for the eight weeks together. It did not say that the gain fell from 36.6% in week 9 to about 0% in week 16, although our own readout did | My audit as an evaluator, before the next pages | The Overview now shows the fade with a chart, the conversion, the order value and the contribution. Explore sums them up in words |
+| 73 | No page said that the two groups already differed before the launch (p = 0.001 in the balance test) | The same audit | Both pages say so, and what it does and does not mean |
+| 74 | The app never compared its result files with each other. With a new cost sheet and only some commands run again, one page could show ₹5.75 per order and another ₹49.50 | Reliability reviewer, on made-up data | A record of what each result was made from, and checks between the files. The commands and the app stop |
+| 75 | A result file set to read-only let one run pass and then stopped every later one | Reliability reviewer | Such a file now stops the run before anything moves. Old backups and killed runs are cleaned up by the next run |
+| 76 | `clean` could print a customer's order row if `orders.csv` was damaged. I had known this since M4 and left it for later | Reliability reviewer, with a damaged file | All six commands now use one rule for error messages |
+| 77 | My new text said that the test of the fade "was planned before the results were seen". Our plan says that the weekly figures had already been seen | Evaluation reviewer, who read the plan | Corrected on the page, with a test |
+| 78 | My first version of the record in item 74 let a command use an earlier result that somebody had edited. Only the app noticed | Code reviewer, by editing four files | The commands compare the content too |
+| 79 | The new texts gave weekly differences without ranges, so week 16 looked as if free delivery had fallen behind. They also left out that both groups share stores and riders | Evaluation reviewer | Ranges in the tables and the chart, and the assumption is stated |
+| 80 | My check of the sentences compared only the size of two differences. It would have passed if the free group had started behind | Code reviewer | It checks the direction too |
 
-Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change any figure in the 12 answers. Items 27 to 42 did not change any M4 result, and items 43 to 49 did not change any of the 12 answers. Items 57 to 71 changed no published number, and none has been committed or published. Items 51 to 56 were found before the owner's review of the city results. Fixing them changed no result in the output file. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
+Items 16 to 21 did not change any M2 number, and items 22 to 26 did not change any figure in the 12 answers. Items 27 to 42 did not change any M4 result, and items 43 to 49 did not change any of the 12 answers. Items 57 to 71 were found before the dashboard was committed, and items 72 to 80 after it. None of them changed an official answer or a saved M1 to M4 result, and nothing has been published. Items 51 to 56 were found before the owner's review of the city results. Fixing them changed no result in the output file. Items 4 to 12 were weaknesses in checking, not wrong results. The cleaned order file is byte-for-byte the same before and after the fixes for items 6 to 13.
 
 ## Where reviewer advice was not followed
 
 - Dropping the row-order check (V7) from normal runs. It takes a few seconds and was part of the approved plan.
 - Combining two functions so the raw file is read once instead of twice. The saving is a few seconds, and separate functions are easier to explain.
-- Catching every unexpected error in the command. An unexpected error should be loud and show where it happened.
 - Adding a second set of input checks inside the range calculation. Earlier checks already stop the run on bad input.
 - Handling a city with no night orders or no night store. The run stops, which is safe, and the dataset is fixed.
-- Catching the error when the lock file cannot be opened. It stops the run and says why, as other unexpected errors do.
 - Keeping the script that recalculated the experiment. It handles user-level rows, so the readout describes its method instead.
+
+Twice we first said no and later agreed: the commands now catch every unexpected error, and also a lock file that cannot be opened. The full text of such an error could have shown a customer's row (item 76). The console still gives the type of error and the line of code.
 
 ## What is still uncertain
 

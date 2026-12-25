@@ -21,12 +21,17 @@ from nightowl.dashboard import (
     NIGHT,
     NIGHT_HOURS,
 )
-from nightowl.dashboard_data import CHOICE_KEYS, ENOUGH_FOR_DECIMAL, KEYS
+from nightowl.dashboard_data import (
+    CHOICE_KEYS,
+    COLUMNS,
+    ENOUGH_FOR_DECIMAL,
+    KEYS,
+    STORE_COST_KEYS,
+)
 from nightowl.quality import CheckResult
 
 # Far below one order, one paisa and any digit we show.
 TOLERANCE = 1e-5
-STORE_COST_KEYS = ["city", "store_id", "week"]
 # Stands for a hidden rate, so that a hidden one and a missing one are not the same.
 HIDDEN = -1.0
 SQL_KEYS = {**KEYS, "store_costs": STORE_COST_KEYS, "repeat_counts": CHOICE_KEYS}
@@ -214,18 +219,10 @@ def _official_rate(rates: pd.DataFrame, approved: dict[str, Any]) -> CheckResult
 
 def check_shape(tables: dict[str, pd.DataFrame]) -> list[CheckResult]:
     """D4: the columns are the approved ones. A column nobody approved would stop here."""
-    totals = ["orders", "gmv", "direct_contribution", "on_time_orders"]
-    approved = {
-        **{name: [*keys, *totals] for name, keys in KEYS.items()},
-        "store_costs": [*STORE_COST_KEYS, "store_cost"],
-        "repeat_rates": [*CHOICE_KEYS, "repeat_rate_pct"],
-        "cleaning": ["rule", "issue", "fix", "raw_rows_affected", "rows_removed", "rows_left"],
-    }
-    approved["night_hours"] = [*approved["night_hours"], "store_cost"]
     wrong = sorted(
         name
-        for name in {*approved, *tables}
-        if name not in tables or list(tables[name]) != approved.get(name)
+        for name in {*COLUMNS, *tables}
+        if name not in tables or list(tables[name]) != COLUMNS.get(name)
     )
     periods = set(tables["stores"]["period"]) if "stores" in tables else set()
     return [

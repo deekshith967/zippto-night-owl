@@ -13,7 +13,8 @@ from typing import Any
 
 import pandas as pd
 
-from nightowl.config import HOUR_BANDS, SQL_DIR
+from nightowl import saved_checks
+from nightowl.config import HOUR_BANDS
 from nightowl.dashboard import (
     ALL_BEFORE_STORE_COST,
     ALL_CITIES,
@@ -40,21 +41,17 @@ from nightowl.dashboard import (
     explore_store,
     read_tables,
 )
+from nightowl.dashboard_experiment import Experiment, every_text, read_experiment
+from nightowl.manifest import MANIFEST_FILE, query_path, text
 from nightowl.model import EXPERIMENT_GROUPS
 from nightowl.review import count, percent, rupees, whole_rupees
 
 DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE = "dashboard.json", "answers.json", "experiment.json"
-REPORTS = (DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE)
+DECISION_FILE = "fee_decision.json"
+REPORTS = (DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE, DECISION_FILE)
 CSV_FILE = "answers.csv"
-NEEDED_TABLES = {
-    "day_hours",
-    "night_hours",
-    "night_groups",
-    "night_blocks",
-    "stores",
-    "store_costs",
-    "repeat_rates",
-}
+# Everything that `load` reads. The manifest says which run each of the others comes from.
+FILES = (*REPORTS, CSV_FILE, MANIFEST_FILE)
 
 CITY_NAMES = {ALL_CITIES: "All cities", **{city: city for city in CITIES}}
 GROUP_NAMES = {EVERYONE: "Everyone", "free_delivery": "Free night delivery", "control": "₹25 fee"}
@@ -94,21 +91,23 @@ COMPARISONS = (BY_CITY, BY_HOURS, BY_GROUP, BY_STORE)
 
 @dataclass(frozen=True)
 class Saved:
-    """Everything the app reads. The answers and the effects never meet the filters."""
+    """Everything the app reads. The answers and the experiment never meet the filters."""
 
     tables: Tables
     answers: dict[int, dict[str, Any]]
-    effects: dict[str, dict[str, Any]]
+    experiment: Experiment
     answers_csv: bytes
     queries: dict[int, str]
 
 
 def load(output_dir: Path) -> Saved:
-    """The saved results, if each comes from a run that passed, on the same orders."""
-    tables = read_tables(output_dir / DASHBOARD_FILE)
-    reports = {
-        name: json.loads((output_dir / name).read_text(encoding="utf-8")) for name in REPORTS
-    }
+    """The saved results, if they are complete, belong together and agree with each other.
+
+    Anything else raises an error, and then no page shows a number.
+    """
+    files = {name: (output_dir / name).read_bytes() for name in FILES}  # each one only once
+    reports = {name: json.loads(files[name]) for name in REPORTS}
+    tables = read_tables(reports[DASHBOARD_FILE])
     for name, report in reports.items():
         if report.get("status") != "passed":
             raise ValueError(f"{name} is not from a run that passed")
@@ -121,20 +120,31 @@ def load(output_dir: Path) -> Saved:
         raise ValueError(f"{ANSWERS_FILE} holds an answer without its numbers")
     # The download is written from the answers, so nothing else in the CSV file can reach it.
     csv = _answers_csv(answers)
-    if (output_dir / CSV_FILE).read_bytes().replace(b"\r\n", b"\n") != csv:
+    if files[CSV_FILE].replace(b"\r\n", b"\n") != csv:
         raise ValueError(f"{CSV_FILE} and {ANSWERS_FILE} hold different answers")
-    if NEEDED_TABLES - set(tables):
-        raise ValueError(f"{DASHBOARD_FILE} does not hold every table")
-    effects = {row["metric"]: row for row in reports[EXPERIMENT_FILE]["tables"]["effects"]}
-    queries = {
-        number: (SQL_DIR / f"q{number:02d}.sql").read_text(encoding="utf-8") for number in answers
-    }
-    # A missing figure stops here, with a message, and not halfway down the page.
-    fee_effects(effects)
-    night_result(answers)
-    night_and_day(answers)
-    city_margins(answers)
-    return Saved(tables, answers, effects, csv, queries)
+    queries = {number: text(query_path(number)) for number in answers}
+    effects, decision = (reports[name]["tables"] for name in (EXPERIMENT_FILE, DECISION_FILE))
+    experiment = read_experiment(effects, decision)
+    saved_checks.check_origin(files, queries)
+    saved_checks.check_tables(tables)
+    saved_checks.check_answers(answers)
+    saved_checks.check_agreement(tables, answers, effects, decision)
+    saved_checks.check_words(tables, answers, experiment)
+    saved = Saved(tables, answers, experiment, csv, queries)
+    _build_every_fixed_text(saved)
+    return saved
+
+
+def _build_every_fixed_text(saved: Saved) -> None:
+    """A missing figure stops here, with a message, and not halfway down a page."""
+    night_result(saved.answers)
+    night_and_day(saved.answers)
+    city_margins(saved.answers)
+    answers_table(saved.answers)
+    for entry in saved.answers.values():
+        supporting_numbers(entry)
+    as_table(by_week(saved.tables, Choice()), "Week")
+    every_text(saved.experiment)
 
 
 def _answers_csv(answers: dict[int, dict[str, Any]]) -> bytes:
@@ -405,32 +415,9 @@ def city_margins(answers: dict[int, dict[str, Any]]) -> list[tuple[str, float]]:
     return sorted(rows, key=lambda row: -row[1])
 
 
-def fee_effects(effects: dict[str, dict[str, Any]]) -> pd.DataFrame:
-    """The two results of the experiment that matter most here, with their ranges."""
-    rows = []
-    for metric, name, write in (
-        ("night_orders_per_user", "Night orders per user", lambda v: f"{v:.3f}"),
-        ("night_contribution_per_user", "Night contribution per user, before store cost", rupees),
-    ):
-        row = effects[metric]
-        rows.append(
-            (
-                name,
-                write(row["free_value"]),
-                write(row["control_value"]),
-                write(row["difference"]),
-                # The invisible joiner keeps a minus and its amount on one line.
-                f"{write(row['low'])} to {write(row['high'])}".replace("-", "-\u2060"),
-            )
-        )
-    columns = [
-        "Per user in the experiment",
-        "Free delivery",
-        "₹25 fee",
-        "Difference",
-        "95% range of the difference",
-    ]
-    return pd.DataFrame(rows, columns=columns)
+def as_list(points: list[str]) -> str:
+    """Sentences as a list in Markdown."""
+    return "\n".join(f"- {point}" for point in points)
 
 
 # --- The official answers --------------------------------------------------------------------

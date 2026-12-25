@@ -28,6 +28,7 @@ from nightowl.dashboard import (
     LAUNCH_WEEK,
     NIGHT,
     NIGHT_HOURS,
+    TOTALS,
     Choice,
     is_published,
 )
@@ -50,6 +51,15 @@ KEYS = {
     "stores": ["city", "store_id", "period", "week", "experiment_group"],
 }
 CHOICE_KEYS = ["hours", "city", "experiment_group", "first_week", "last_week"]
+STORE_COST_KEYS = ["city", "store_id", "week"]
+# The approved columns of every table. Nothing else may be published.
+COLUMNS = {
+    **{name: [*keys, *TOTALS] for name, keys in KEYS.items()},
+    "night_hours": [*KEYS["night_hours"], *TOTALS, "store_cost"],
+    "store_costs": [*STORE_COST_KEYS, "store_cost"],
+    "repeat_rates": [*CHOICE_KEYS, "repeat_rate_pct"],
+    "cleaning": ["rule", "issue", "fix", "raw_rows_affected", "rows_removed", "rows_left"],
+}
 
 HOURS_IN = {ALL_HOURS: (*NIGHT_HOURS, *DAY_HOURS), NIGHT: NIGHT_HOURS, DAY: DAY_HOURS}
 

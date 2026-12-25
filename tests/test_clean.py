@@ -91,9 +91,25 @@ def test_read_orders_keeps_text_and_numbers_rows(raw_dir):
 def test_read_orders_rejects_unexpected_columns(raw_dir):
     path = raw_dir / "orders.csv"
     path.write_text(path.read_text().replace("rider_id", "driver_id", 1))
-    with pytest.raises(CleaningError) as error:
+    with pytest.raises(CleaningError, match="unexpected columns in orders.csv: missing rider_id$"):
         read_orders(raw_dir)
-    assert error.value.rule == "R2"
+
+
+def test_columns_in_another_order_or_one_too_many_are_rejected(raw, stores, tmp_path):
+    for number, changed in enumerate((raw[raw.columns[::-1]], raw.assign(extra="1"))):
+        with pytest.raises(CleaningError, match="other columns or another order$"):
+            read_orders(write_raw(tmp_path / str(number), changed, stores))
+
+
+def test_a_file_without_a_header_is_rejected_without_quoting_its_first_order(raw_dir):
+    path = raw_dir / "orders.csv"
+    first_order = path.read_text().splitlines()[1]
+    path.write_text(path.read_text().split("\n", 1)[1])
+    with pytest.raises(CleaningError, match="R2") as error:
+        read_orders(raw_dir)
+    assert not [
+        value for value in first_order.split(",") if len(value) > 3 and value in str(error.value)
+    ]
 
 
 def test_order_file_without_rows_stops(raw, stores, tmp_path):

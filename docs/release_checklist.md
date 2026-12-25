@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 24 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`) and the files of the city results.
+Last checked: 25 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`, `f5f4766`, `6969150`) and the fixes that followed it.
 
 ## 1. Personal details
 
@@ -35,7 +35,7 @@ These files show results for the 12 official questions. They are preliminary, an
 | `tests/test_review.py` | Number-formatting tests that use real totals | 5 and 6 | The M2 commit |
 | `DEVELOPMENT_LOG.md` | M2 entry | 6 and 7 | The M2 commit |
 | `DEVELOPMENT_LOG.md` | M4 entry | 12 | The M4 commit |
-| `docs/ai_log.md` | Item 35: one experiment figure | 12 | The M4 commit |
+| `docs/ai_log.md` | Items 35, 72 and 73: experiment figures | 12 | The M4 commit, and the commit after the dashboard |
 | `docs/ai_log.md` | Bengaluru margins, refund rates and the question 6 answer in the list of mistakes | 6 and 9 | `516f7df` |
 | `outputs/answers.csv`, `outputs/answers.json`, `outputs/reconciliation.md` | The final answers | All 12 | The M3 commit |
 | `outputs/answers_with_queries.md` | The final answers, each with its query | All 12 | The Stage 1 commit |
@@ -56,10 +56,13 @@ These files show results for the 12 official questions. They are preliminary, an
 | `nightowl/fee_decision.py`, `nightowl/fee_decision_checks.py`, `sql/checks/fee_decision.sql` and `tests/test_fee_decision.py` | The method, without results. The tests use made-up data | 12 | The city results commit |
 | `DEVELOPMENT_LOG.md` and `docs/ai_log.md` | City results in words | 6 and 12 | The city results commit |
 | `outputs/dashboard.json` | All tables | 1, 3 to 8, 10 and 11. The groups also bear on 12 | The dashboard commit |
-| `docs/reports/2026-12-25-dashboard-data.md`, `nightowl/targets.py` and `tests/test_dashboard_real.py` | Numbers of rows and hidden rates. The targets repeat three repeat rates | 8 | The dashboard commit |
+| `docs/reports/2026-12-25-dashboard-data.md`, `nightowl/targets.py` and `tests/test_dashboard_real.py` | Numbers of rows and hidden rates. The targets repeat three repeat rates. The report also gives the fade and the balance test | 8 and 12 | The dashboard commit, and the one after it |
 | `nightowl/dashboard.py`, `dashboard_data.py`, `dashboard_checks.py`, `disclosure.py`, `sql/checks/dashboard.sql`, `tests/test_dashboard.py` and `tests/test_dashboard_data.py` | The method, without results. The tests use made-up data | None | The dashboard commit |
 | `app_pages/`, `streamlit_app.py`, `.streamlit/config.toml`, `nightowl/dashboard_views.py` and `nightowl/dashboard_charts.py` | The pages. One heading names the two cities that lose the most. The other results come from `outputs/` | 7 | The dashboard commit |
 | `tests/expected/`, `tests/test_app_pages.py` and `tests/test_dashboard_views.py` | The full text of two pages and the numbers behind every answer | All 12 | The dashboard commit |
+| `outputs/manifest.json` | File names and SHA-256 values. No results | None | The commit after the dashboard |
+| `nightowl/dashboard_experiment.py`, `nightowl/saved_checks.py`, `tests/test_dashboard_experiment.py` and `tests/test_saved_checks.py` | The experiment texts of the pages, and the checks between the result files. They hold a few results in words | 8 and 12 | The commit after the dashboard |
+| `nightowl/manifest.py`, `nightowl/publish.py`, `tests/test_manifest.py` and `tests/test_publish.py` | How results are recorded and replaced. No results | None | The commit after the dashboard |
 | `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | The M4 commit |
 | `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | The M4 commit |
 
@@ -88,7 +91,7 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 
 ## 6. Software
 
-- [ ] **Required before publication: stop `clean` from logging database error text.** The other five commands hide the text of a library error that may quote a customer's row. `clean` still logs it word for word, so a failed run could print a row on the screen or in a saved log. Nothing in the repository contains such text. Not fixed in M4, because `clean` belongs to M1. The fix is to use `_without_rows` in `_clean_command` too, with a test.
+- [x] Stop `clean` from logging database error text. Done on 25 December 2026, in the work after the dashboard commit. All six commands show an error message only if this project wrote it and it holds no ID. Tests give each command eight kinds of error that quote a row, and `clean` a damaged order file.
 - [ ] Pin indirect dependencies.
 - [ ] Before the dashboard is hosted: `address` and `allowedHosts` in `.streamlit/config.toml` allow this computer only. Change them for the host, and keep the limit on uploads, the hidden error details and no usage statistics.
 - [ ] Check all dependencies for known vulnerabilities.

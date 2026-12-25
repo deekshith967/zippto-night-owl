@@ -1,7 +1,5 @@
 """The Explore page's numbers, on small tables with answers worked out by hand."""
 
-import json
-
 import pandas as pd
 import pytest
 
@@ -248,18 +246,15 @@ def test_choices_of_hours_do_not_overlap_and_leave_out_the_empty_band():
     ) == HOURS
 
 
-def test_file_from_a_failed_run_is_refused(tmp_path):
-    path = tmp_path / "dashboard.json"
-    path.write_text(json.dumps({"status": "failed", "tables": {}}), encoding="utf-8")
+def test_file_from_a_failed_run_is_refused():
     with pytest.raises(ValueError, match="not from a run that passed"):
-        read_tables(path)
+        read_tables({"status": "failed", "tables": {}})
 
 
-def test_tables_are_read_with_missing_values(tmp_path):
+def test_tables_are_read_with_missing_values():
     rates = {"columns": ["hours", "repeat_rate_pct"], "data": [["night", None], ["day", 1.5]]}
-    path = tmp_path / "dashboard.json"
-    path.write_text(json.dumps({"status": "passed", "tables": {"r": rates}}), encoding="utf-8")
-    assert read_tables(path)["r"]["repeat_rate_pct"].isna().tolist() == [True, False]
+    tables = read_tables({"status": "passed", "tables": {"r": rates}})
+    assert tables["r"]["repeat_rate_pct"].isna().tolist() == [True, False]
 
 
 # --- One store -----------------------------------------------------------------------------

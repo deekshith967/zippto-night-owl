@@ -14,7 +14,7 @@ from nightowl.config import PROJECT_ROOT
 from nightowl.economics_checks import ID_PATTERN, check_no_ids
 from nightowl.experiment import ASSUMPTIONS, NO_FADE
 from nightowl.targets import EFFECT_TARGETS, EXPERIMENT_TARGETS, Target
-from tests.conftest import TWO_WEEKS
+from tests.conftest import TWO_WEEKS, added_files, sign
 
 FILE = "experiment.json"
 COLUMNS = {
@@ -44,6 +44,16 @@ ROWS = {
 }
 
 
+COMMANDS = {
+    "clean": "run_cleaning",
+    "economics": "run_economics",
+    "answers": "run_answers",
+    "experiment": "run_experiment",
+    "decision": "run_fee_decision",
+    "dashboard": "run_dashboard",
+}
+
+
 def run(project, targets=()):
     folders = (project / "raw", project / "data", project / "outputs")
     return pipeline.run_experiment(*folders, TWO_WEEKS, targets)
@@ -68,9 +78,7 @@ def report(finished):
 
 def test_writes_one_file_and_changes_nothing_else(finished):
     project, before, checks = finished
-    after = every_file(project)
-    assert {name: after[name] for name in before} == before
-    assert set(after) - set(before) == {str(project / "outputs" / FILE)}
+    assert added_files(project, before, every_file(project)) == {f"outputs/{FILE}"}
     assert all(check.passed for check in checks)
     assert {check.check.split()[0] for check in checks} == {"E1", "E2", "E3", "E4", "E5", "E6"}
 
@@ -130,6 +138,7 @@ def change_report(project, file, change):
     report = json.loads(path.read_text(encoding="utf-8"))
     change(report)
     path.write_text(json.dumps(report), encoding="utf-8")
+    sign(project / "outputs")  # so that the checks of the content are reached
 
 
 def test_missed_reference_value_stops(trial):
@@ -270,16 +279,28 @@ def test_the_file_states_the_draws_and_seed_that_were_used(trial, monkeypatch):
         duckdb.InvalidInputException("CSV Error\nOriginal Line: C000001,Mumbai,2025-01-01"),
         pd.errors.MergeError("Merge keys are not unique\nDuplicates in right:\n C000001"),
         ValueError("could not convert string to float: 'C000001'"),
+        ValueError("time data 25-01-01 Mumbai does not match"),  # no ID, but still from a row
+        KeyError("C000001,Mumbai"),  # a kind of error that nobody expected
+        OSError("Error reading 'C000001,Mumbai'"),
+        OSError(5, "Error", b"C000001,Mumbai"),  # the filter itself failed on this one
+        pipeline.ModelError("a message of ours that quotes C000001,Mumbai"),
     ],
 )
-def test_library_errors_never_reach_the_log_with_a_row(monkeypatch, caplog, error):
-    """Libraries quote the row they failed on. Only the kind of error is logged."""
+@pytest.mark.parametrize("command", COMMANDS)
+def test_library_errors_never_reach_the_log_with_a_row(
+    tmp_path, monkeypatch, caplog, capfd, command, error
+):
+    """Libraries quote the row they failed on. Only the kind of error and its place are logged."""
 
     def fail(*_):
         raise error
 
-    assert pipeline._calculate("experiment", fail, []) == 1
-    assert type(error).__name__ in caplog.text
+    monkeypatch.setattr(pipeline, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(pipeline, "OUTPUT_DIR", tmp_path / "outputs")
+    monkeypatch.setattr(pipeline, COMMANDS[command], fail)
+    assert pipeline.main([command]) == 1
+    assert f"{command} stopped: {type(error).__name__} in test_experiment_" in caplog.text
+    assert "Traceback" not in "".join(capfd.readouterr())
     assert not ID_PATTERN.search(caplog.text)
     assert "Mumbai" not in caplog.text
 

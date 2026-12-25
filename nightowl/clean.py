@@ -130,7 +130,10 @@ def read_orders(raw_dir: Path) -> pd.DataFrame:
     """R2: read every value as text and number the rows from 1."""
     orders = _read_text(raw_dir / "orders.csv")
     if list(orders.columns) != ORDER_COLUMNS:
-        raise CleaningError("R2", f"unexpected columns: {list(orders.columns)}")
+        # Without a header, the first line is an order. So say what is missing, not what is there.
+        missing = [column for column in ORDER_COLUMNS if column not in orders.columns]
+        problem = f"missing {', '.join(missing)}" if missing else "other columns or another order"
+        raise CleaningError("R2", f"unexpected columns in orders.csv: {problem}")
     if orders.empty:
         raise CleaningError("R2", "orders.csv has no rows")
     return orders.assign(raw_row=np.arange(1, len(orders) + 1))

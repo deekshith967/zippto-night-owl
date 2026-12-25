@@ -44,7 +44,7 @@ def wait():
         assert time.monotonic() < deadline, "never told to go on"
         time.sleep(0.02)
 
-publish, replace = pipeline._publish, os.replace
+publish, replace = pipeline.publish, os.replace
 def slow_publish(*arguments):
     wait()
     publish(*arguments)
@@ -55,9 +55,9 @@ def slow_replace(source, target):
 if stop_at == "start":
     wait()
 if stop_at == "before publishing":
-    pipeline._publish = slow_publish
+    pipeline.publish = slow_publish
 if stop_at == "half way through publishing":
-    pipeline.os.replace = slow_replace
+    os.replace = slow_replace
 sys.exit(pipeline.main([command]))
 """
 

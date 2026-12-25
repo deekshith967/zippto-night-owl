@@ -5,10 +5,12 @@ import streamlit as st
 
 from app_pages.saved import saved
 from nightowl import dashboard_charts as charts
+from nightowl import dashboard_experiment as fee
 from nightowl import dashboard_views as views
 from nightowl.dashboard import (
     ALL_HOURS,
     DAY,
+    EVERYONE,
     FIRST_WEEK,
     GROUPS,
     HOURS,
@@ -31,7 +33,8 @@ DEFAULTS = {
 }
 FIRST_METRIC = "direct_contribution_per_order"  # known for every choice of filters
 
-tables = saved().tables
+results = saved()
+tables = results.tables
 
 
 def reset() -> None:
@@ -66,7 +69,8 @@ def ask() -> Choice:
             index=GROUPS.index(START.group),
             format_func=views.GROUP_NAMES.get,
             key="group",
-            help="The two groups differ only in the night delivery fee, from week 9 on.",
+            help="From week 9 on, one group had free night delivery and the other paid ₹25. "
+            "See “About the experiment” below.",
             **keep,
         )
         weeks = st.select_slider(
@@ -136,6 +140,8 @@ def show_comparison(choice: Choice, metric: str) -> None:
     st.caption(
         f"{METRICS[metric].name}. The other filters stay as they are: {views.describe(choice, by)}."
     )
+    if by == views.BY_GROUP and choice.group == EVERYONE:  # else it is said above
+        st.caption(fee.NOT_THE_EFFECT)
     rows = views.compare(tables, choice, by)
     texts = [views.value_text(metric, result) for _, result in rows]
     values = [getattr(result, metric) for _, result in rows]
@@ -186,12 +192,16 @@ st.caption(
 chosen = ask()
 found = explore(tables, chosen)
 st.subheader(views.describe(chosen))
+if chosen.group != EVERYONE:
+    st.caption(fee.NOT_THE_EFFECT)
 if found.status == SHOWN:
     show_tiles(found)
     show_closer(chosen)
 else:
     st.info(found.status, icon=":material/info:")
 
+with st.expander("About the experiment", expanded=chosen.group != EVERYONE):
+    st.markdown(views.as_list(fee.explore_points(results.experiment)))
 with st.expander("What the metrics and the words mean"):
     st.table(views.definitions(), hide_index=True)
     st.markdown(

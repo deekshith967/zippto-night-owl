@@ -52,7 +52,7 @@ HOUR_NUMBERS = {
 
 @pytest.fixture(scope="module")
 def tables():
-    return read_tables(FILE)
+    return read_tables(json.loads(FILE.read_bytes()))
 
 
 @pytest.fixture(scope="module")

@@ -31,6 +31,7 @@ from nightowl.dashboard import (
     explore_store,
 )
 from nightowl.economics_checks import check_no_ids
+from tests.conftest import sign
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / views.DASHBOARD_FILE).exists(), reason="outputs/dashboard.json is missing"
@@ -427,28 +428,6 @@ def test_cities_stand_from_best_to_worst(saved):
     ]
 
 
-def test_fee_effects_are_the_approved_ones(saved):
-    table = views.fee_effects(saved.effects)
-    assert list(table) == [
-        "Per user in the experiment",
-        "Free delivery",
-        "₹25 fee",
-        "Difference",
-        "95% range of the difference",
-    ]
-    assert table.iloc[1, 4] == "-\u2060₹14.16 to -\u2060₹10.80"  # a minus never stands alone
-    assert table.replace("\u2060", "", regex=True).to_numpy().tolist() == [
-        ["Night orders per user", "0.747", "0.650", "0.097", "0.067 to 0.126"],
-        [
-            "Night contribution per user, before store cost",
-            "₹27.82",
-            "₹40.30",
-            "-₹12.48",
-            "-₹14.16 to -₹10.80",
-        ],
-    ]
-
-
 # --- Official answers --------------------------------------------------------------------------
 
 
@@ -522,7 +501,7 @@ def test_nothing_that_is_loaded_holds_an_id(saved):
 
 @pytest.fixture
 def folder(tmp_path):
-    for name in (*views.REPORTS, views.CSV_FILE):
+    for name in views.FILES:
         shutil.copyfile(OUTPUT_DIR / name, tmp_path / name)
     return tmp_path
 
@@ -627,7 +606,8 @@ def test_a_missing_figure_of_the_overview_stops(folder, saved, question, column)
     answers = json.loads(json.dumps(list(saved.answers.values())))
     del answers[question - 1]["results"][0][column]
     rewrite(folder / views.ANSWERS_FILE, answers=answers)
-    with pytest.raises(KeyError, match=column):
+    sign(folder)
+    with pytest.raises(ValueError, match=f"question {question}: no number"):
         views.load(folder)
 
 
@@ -636,11 +616,13 @@ def test_a_missing_table_or_effect_stops(folder):
     effects = json.loads((folder / views.EXPERIMENT_FILE).read_text(encoding="utf-8"))["tables"]
     del tables["stores"]
     rewrite(folder / views.DASHBOARD_FILE, tables=tables)
-    with pytest.raises(ValueError, match="does not hold every table"):
+    sign(folder)
+    with pytest.raises(ValueError, match="does not hold the table stores"):
         views.load(folder)
     shutil.copyfile(OUTPUT_DIR / views.DASHBOARD_FILE, folder / views.DASHBOARD_FILE)
     rewrite(folder / views.EXPERIMENT_FILE, tables={**effects, "effects": effects["effects"][:0]})
-    with pytest.raises(KeyError, match="night_orders_per_user"):
+    sign(folder)
+    with pytest.raises(KeyError, match="night_"):
         views.load(folder)
 
 
@@ -649,4 +631,5 @@ def test_the_result_file_cannot_choose_which_file_is_shown_as_a_query(folder, sa
     rewrite(folder / views.ANSWERS_FILE, answers=answers)
     path = folder / views.CSV_FILE
     write_csv(path, read_csv(path).assign(query_file="requirements.txt"))
+    sign(folder)
     assert views.load(folder).queries == saved.queries

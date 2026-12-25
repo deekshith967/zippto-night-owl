@@ -9,22 +9,22 @@ compare the two fees city by city, and group the results for the dashboard.
     python -m nightowl.pipeline dashboard
 
 Run them in this order: each command reads what the one before it wrote.
-Outputs are replaced only if every check passes. If the replacement itself
-fails, the previous files are put back. Only one command can run at a time.
+Outputs are replaced only if every check passes. If the replacement itself fails or is
+stopped, the previous files are put back (nightowl/publish.py). Only one command can run at a
+time. outputs/manifest.json notes what each result was made from (nightowl/manifest.py).
 """
 
 import dataclasses
 import hashlib
 import json
 import logging
-import os
 import shutil
 import sys
+import traceback
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import pandas as pd
 
 from nightowl.answer_checks import (
@@ -81,7 +81,9 @@ from nightowl.fee_decision_checks import (
     sql_tables,
 )
 from nightowl.lock import AlreadyRunningError, one_at_a_time
+from nightowl.manifest import MANIFEST_FILE, check_origin, origin, with_entries
 from nightowl.model import ModelError, verify_m1_outputs
+from nightowl.publish import PublishError, delete, publish, recover
 from nightowl.quality import CheckResult, observe, run_checks
 from nightowl.review import review_page, text_without_library
 from nightowl.targets import (
@@ -133,6 +135,22 @@ FEE_DECISION_FILE = "fee_decision.json"
 # Written by the dashboard command. Grouped totals only, and the only new file the app needs.
 DASHBOARD_FILE = "dashboard.json"
 
+# Every file that a command can replace, by the folder it is in.
+DATA_FILES = (*OUTPUT_FILES, MODEL_FILE, STORE_NIGHTS_FILE)
+RESULT_FILES = (
+    ECONOMICS_FILE,
+    EDA_FILE,
+    REVIEW_FILE,
+    ANSWERS_FILE,
+    ANSWERS_JSON_FILE,
+    RECONCILIATION_FILE,
+    ANSWERS_WITH_QUERIES_FILE,
+    EXPERIMENT_FILE,
+    FEE_DECISION_FILE,
+    DASHBOARD_FILE,
+    MANIFEST_FILE,
+)
+
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
 ISSUES = (
@@ -164,6 +182,7 @@ def run_cleaning(
     except CleaningError as error:
         if error.rule == "R6" and error.rows is not None:
             conflicts.parent.mkdir(parents=True, exist_ok=True)
+            delete(conflicts)
             error.rows.to_parquet(conflicts, index=False)
         raise
 
@@ -177,10 +196,10 @@ def run_cleaning(
     try:
         summary = _stage(staging, result, summary)
         verify_raw_files(raw_dir, raw_hashes)
-        _publish(staging, {name: data_dir / name for name in OUTPUT_FILES})
+        publish(staging, {name: data_dir / name for name in OUTPUT_FILES})
     finally:
         shutil.rmtree(staging, ignore_errors=True)
-    _delete(conflicts)
+    delete(conflicts)
     return summary
 
 
@@ -305,14 +324,8 @@ def run_economics(
         texts[ECONOMICS_FILE] = _json(
             {**report, "checks": [dataclasses.asdict(check) for check in checks]}
         )
-        for name, text in texts.items():
-            (staging / name).write_text(text, encoding="utf-8", newline="\n")
-        verify_m1_outputs(raw_dir, data_dir)
-        _publish(
-            staging,
-            {name: data_dir / name for name in row_level}
-            | {name: output_dir / name for name in texts},
-        )
+        results = _stage_results(staging, texts, raw_dir, data_dir, output_dir, nights)
+        publish(staging, {name: data_dir / name for name in row_level} | results)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return checks
@@ -374,24 +387,54 @@ def run_answers(
     # The list of checks joins the JSON last, so the finished text is searched for IDs again.
     complete = _json({**report, "checks": [dataclasses.asdict(check) for check in checks]})
     _stop_if_any_failed(check_no_ids({ANSWERS_JSON_FILE: complete}, label="A5"))
-    _write_texts({**texts, ANSWERS_JSON_FILE: complete}, raw_dir, data_dir, output_dir)
+    _write_texts({**texts, ANSWERS_JSON_FILE: complete}, raw_dir, data_dir, output_dir, nights)
     return checks
 
 
-def _write_texts(texts: dict[str, str], raw_dir: Path, data_dir: Path, output_dir: Path) -> None:
+def _write_texts(
+    texts: dict[str, str],
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+) -> None:
     """Replace the named output files, if the raw files and clean orders are still the same."""
     staging = data_dir / ".staging"
     shutil.rmtree(staging, ignore_errors=True)
     try:
         staging.mkdir(parents=True)
-        for name, text in texts.items():
-            # Excel only reads the rupee sign in a CSV that starts with a byte order mark.
-            encoding = "utf-8-sig" if name == ANSWERS_FILE else "utf-8"
-            (staging / name).write_text(text, encoding=encoding, newline="\n")
-        verify_m1_outputs(raw_dir, data_dir)
-        _publish(staging, {name: output_dir / name for name in texts})
+        publish(staging, _stage_results(staging, texts, raw_dir, data_dir, output_dir, nights))
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+
+
+def _stage_results(
+    staging: Path,
+    texts: dict[str, str],
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+) -> dict[str, Path]:
+    """Write the results and their entries in the manifest to the staging folder.
+
+    Returns where each belongs. Also checks for the last time that the input has not changed.
+    """
+    # Excel only reads the rupee sign in a CSV that starts with a byte order mark.
+    files = {
+        name: text.encode("utf-8-sig" if name == ANSWERS_FILE else "utf-8")
+        for name, text in texts.items()
+    }
+    summary = verify_m1_outputs(raw_dir, data_dir)
+    entries = with_entries(output_dir, files, _origin(summary, nights))
+    files[MANIFEST_FILE] = entries.encode("utf-8")
+    for name, content in files.items():
+        (staging / name).write_bytes(content)
+    return {name: output_dir / name for name in files}
+
+
+def _origin(summary: dict[str, Any], nights: pd.DatetimeIndex) -> dict[str, Any]:
+    return origin(summary["raw_sha256"], _first_and_last(nights))
 
 
 def _read_economics(
@@ -414,6 +457,8 @@ def _read_economics(
         raise ModelError(f"the M2 output has no {error}; {RUN_ECONOMICS}") from error
     if not all(rows.values()):
         raise ModelError(f"the M2 output has an empty table; {RUN_ECONOMICS}")
+    made_from = _origin(summary, nights)
+    check_origin(output_dir, (ECONOMICS_FILE, EDA_FILE), made_from, RUN_ECONOMICS)
     return summary, {name: pd.DataFrame(table) for name, table in rows.items()}, goods_margin
 
 
@@ -474,7 +519,7 @@ def run_experiment(
     # The list of checks joins last, so the finished text is searched for IDs again.
     complete = _json({**report, "checks": [dataclasses.asdict(check) for check in checks]})
     _stop_if_any_failed(check_no_ids({EXPERIMENT_FILE: complete}, label="E6"))
-    _write_texts({EXPERIMENT_FILE: complete}, raw_dir, data_dir, output_dir)
+    _write_texts({EXPERIMENT_FILE: complete}, raw_dir, data_dir, output_dir, nights)
     return checks
 
 
@@ -495,6 +540,7 @@ def _read_earlier_results(
     results = {row.get("question_number"): row.get("results") for row in answers.get("answers", [])}
     if not results.get(12):
         raise ModelError(f"{ANSWERS_JSON_FILE} has no answer to question 12; {RUN_ANSWERS}")
+    check_origin(output_dir, (ANSWERS_JSON_FILE,), _origin(summary, nights), RUN_ANSWERS)
     return summary, saved, pd.DataFrame(results[12])
 
 
@@ -511,7 +557,7 @@ def run_fee_decision(
     """Each city at one fee, and the experiment over time. Returns the checks."""
     # Also stops if M3 is missing or used other orders: all results must rest on the same data.
     summary, economics, _ = _read_earlier_results(raw_dir, data_dir, output_dir, nights)
-    experiment = _read_experiment(output_dir, summary["output_sha256"][ORDERS_FILE], nights)
+    experiment = _read_experiment(output_dir, summary, nights)
     inputs = load_inputs(raw_dir, data_dir, nights)
     users = fee_users(inputs, read_customers(raw_dir))
     tables = calculate_fee_decision(users, inputs.economics)
@@ -541,22 +587,24 @@ def run_fee_decision(
     _stop_if_any_failed(id_checks)
     listed = [*report["checks"], *(dataclasses.asdict(check) for check in id_checks)]
     text = _json({**report, "checks": listed})
-    _write_texts({FEE_DECISION_FILE: text}, raw_dir, data_dir, output_dir)
+    _write_texts({FEE_DECISION_FILE: text}, raw_dir, data_dir, output_dir, nights)
     return [*checks, *id_checks]
 
 
 def _read_experiment(
-    output_dir: Path, orders_sha256: str, nights: pd.DatetimeIndex
+    output_dir: Path, summary: dict[str, Any], nights: pd.DatetimeIndex
 ) -> dict[str, pd.DataFrame]:
     """The M4 tables, if they were made from the same orders and nights."""
     saved = _read_report(output_dir / EXPERIMENT_FILE, RUN_EXPERIMENT)
     same_nights = saved.get("nights") == _first_and_last(nights)
-    if saved.get("input_sha256") != orders_sha256 or not same_nights:
+    same_orders = saved.get("input_sha256") == summary["output_sha256"][ORDERS_FILE]
+    if not same_orders or not same_nights:
         raise ModelError(f"{EXPERIMENT_FILE} was made from other orders; {RUN_EXPERIMENT}")
     tables = saved.get("tables", {})
     for name in ("groups", "effects", "weekly", "novelty", "projection"):
         if not tables.get(name):
             raise ModelError(f"the M4 output has no {name}; {RUN_EXPERIMENT}")
+    check_origin(output_dir, (EXPERIMENT_FILE,), _origin(summary, nights), RUN_EXPERIMENT)
     return {name: pd.DataFrame(rows) for name, rows in tables.items()}
 
 
@@ -572,7 +620,7 @@ def run_dashboard(
 ) -> list[CheckResult]:
     """Group the approved orders for the filters, check them and write them."""
     summary, _, _ = _read_earlier_results(raw_dir, data_dir, output_dir, nights)
-    experiment = _read_experiment(output_dir, summary["output_sha256"][ORDERS_FILE], nights)
+    experiment = _read_experiment(output_dir, summary, nights)
     economics = _read_report(output_dir / ECONOMICS_FILE)["tables"]
     answers = _read_report(output_dir / ANSWERS_JSON_FILE, RUN_ANSWERS)["answers"]
     inputs = load_inputs(raw_dir, data_dir, nights)
@@ -612,7 +660,7 @@ def run_dashboard(
     _stop_if_any_failed(id_checks)
     listed = [*report["checks"], *(dataclasses.asdict(check) for check in id_checks)]
     text = _short_json({**report, "checks": listed})
-    _write_texts({DASHBOARD_FILE: text}, raw_dir, data_dir, output_dir)
+    _write_texts({DASHBOARD_FILE: text}, raw_dir, data_dir, output_dir, nights)
     return [*checks, *id_checks]
 
 
@@ -643,57 +691,7 @@ def _json(content: dict[str, Any]) -> str:
     return json.dumps(content, indent=2, allow_nan=False) + "\n"
 
 
-# --- Replacing files ----------------------------------------------------------------
-
-
-def _publish(staging: Path, targets: dict[str, Path]) -> None:
-    """Replace all outputs, or put the old ones back if any step fails.
-
-    This covers errors and Ctrl+C. After a power cut, run the pipeline again.
-    """
-    backups: list[tuple[Path, Path]] = []
-    written: list[Path] = []
-    try:
-        for name, target in targets.items():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            backup = _backup_of(target)
-            # Note each move before making it, so an interrupt cannot fall between.
-            if target.exists():
-                backup.unlink(missing_ok=True)
-                backups.append((backup, target))
-                os.replace(target, backup)
-            written.append(target)
-            os.replace(staging / name, target)
-    except BaseException:  # includes Ctrl+C
-        _restore(written, backups)
-        raise
-    for target in targets.values():
-        _delete(_backup_of(target))
-
-
-def _restore(written: list[Path], backups: list[tuple[Path, Path]]) -> None:
-    """Undo a partly finished replacement. A move that never happened needs no undoing."""
-    for target in written:
-        _delete(target)
-    for backup, target in backups:
-        if not backup.exists():
-            continue
-        try:
-            os.replace(backup, target)
-        except OSError:
-            log.error("could not restore %s: the old version is in %s", target.name, backup.name)
-
-
-def _backup_of(target: Path) -> Path:
-    return target.with_name(target.name + ".bak")
-
-
-def _delete(path: Path) -> None:
-    """Delete a file if it exists. A locked file is a warning, not a failure."""
-    try:
-        path.unlink(missing_ok=True)
-    except OSError:
-        log.warning("could not delete %s", path.name)
+# --- The command line ----------------------------------------------------------------
 
 
 def main(arguments: list[str]) -> int:
@@ -712,18 +710,26 @@ def main(arguments: list[str]) -> int:
     try:
         # Held from the first file read to the last one replaced.
         with one_at_a_time(DATA_DIR / LOCK_FILE):
+            recover(DATA_DIR, _places(DATA_DIR, OUTPUT_DIR))
             return commands[arguments[0]]()
-    except AlreadyRunningError as error:
-        log.error("%s", error)
+    except KeyboardInterrupt:
+        log.error("%s stopped by Ctrl+C", arguments[0])
+        return 130  # what a shell expects after Ctrl+C
+    except Exception as error:  # noqa: BLE001
+        # Every error, because Python would print an unknown one in full, with a row in it.
+        log.error("%s stopped: %s", arguments[0], _without_rows(error))
         return 1
+
+
+def _places(data_dir: Path, output_dir: Path) -> dict[str, Path]:
+    return {
+        **{name: data_dir / name for name in DATA_FILES},
+        **{name: output_dir / name for name in RESULT_FILES},
+    }
 
 
 def _clean_command() -> int:
-    try:
-        summary = run_cleaning(RAW_DIR, DATA_DIR, RAW_HASHES, REAL_DATA_EXPECTED)
-    except (CleaningError, ChecksFailedError, OSError, duckdb.Error) as error:
-        log.error("cleaning stopped: %s", error)
-        return 1
+    summary = run_cleaning(RAW_DIR, DATA_DIR, RAW_HASHES, REAL_DATA_EXPECTED)
     log.info("all %d checks passed", len(summary["checks"]))
     for name, count in summary["rule_counts"].items():
         log.info("%s: %s", name, f"{count:,}")
@@ -731,49 +737,47 @@ def _clean_command() -> int:
 
 
 def _economics_command() -> int:
-    return _calculate("economics", run_economics, [*TABLE_TARGETS, *RANGE_TARGETS])
+    return _calculate(run_economics, [*TABLE_TARGETS, *RANGE_TARGETS])
 
 
 def _answers_command() -> int:
-    return _calculate("answers", run_answers, ANSWER_TARGETS)
+    return _calculate(run_answers, ANSWER_TARGETS)
 
 
 def _experiment_command() -> int:
-    return _calculate("experiment", run_experiment, EXPERIMENT_TARGETS)
+    return _calculate(run_experiment, EXPERIMENT_TARGETS)
 
 
 def _decision_command() -> int:
-    return _calculate("decision", run_fee_decision, FEE_TARGETS)
+    return _calculate(run_fee_decision, FEE_TARGETS)
 
 
 def _dashboard_command() -> int:
-    return _calculate("dashboard", run_dashboard, DASHBOARD_TARGETS)
+    return _calculate(run_dashboard, DASHBOARD_TARGETS)
 
 
-def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:
-    """Run one calculation on the real data and report how it ended."""
-    try:
-        checks = run(RAW_DIR, DATA_DIR, OUTPUT_DIR, LAUNCH_NIGHTS, targets)
-    except (
-        CleaningError,
-        ModelError,
-        ChecksFailedError,
-        ValueError,
-        OSError,
-        duckdb.Error,
-    ) as error:
-        log.error("%s stopped: %s", name, _without_rows(error))
-        return 1
+def _calculate(run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:
+    """Run one calculation on the real data."""
+    checks = run(RAW_DIR, DATA_DIR, OUTPUT_DIR, LAUNCH_NIGHTS, targets)
     log.info("all %d checks passed", len(checks))
     return 0
 
 
+# Only their messages are written by us. They hold counts, columns and row numbers.
+OUR_ERRORS = (CleaningError, ModelError, ChecksFailedError, PublishError, AlreadyRunningError)
+
+
 def _without_rows(error: Exception) -> str:
-    """The message of an error, unless a library may have quoted a customer's row in it."""
-    quotes_rows = isinstance(error, duckdb.Error | pd.errors.MergeError)
-    if quotes_rows or not check_no_ids({"message": str(error)})[0].passed:
-        return f"{type(error).__name__}. Its message is left out: it may quote customer data"
-    return str(error)
+    """The message, if it is one of ours. A library may quote the customer's row it failed on."""
+    if isinstance(error, OUR_ERRORS) and check_no_ids({"message": str(error)})[0].passed:
+        return str(error)
+    if isinstance(error, OSError) and error.strerror and isinstance(error.filename, str):
+        return f"{error.strerror}: {Path(error.filename).name}"
+    place = traceback.extract_tb(error.__traceback__)[-1]
+    return (
+        f"{type(error).__name__} in {Path(place.filename).name}, line {place.lineno}. "
+        "Its message is left out: it may quote customer data"
+    )
 
 
 if __name__ == "__main__":

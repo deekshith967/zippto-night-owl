@@ -60,7 +60,7 @@ Settled while building M4, before the first run on the real data:
 
 Changes that M4 made to code shared with M1 to M3. No earlier output changed:
 
-- **Error messages.** If a library error could quote a customer's row, `economics`, `answers` and `experiment` now log only its type. `clean` is unchanged and still logs the full text: a **required fix before publication**, listed in the [release checklist](docs/release_checklist.md).
+- **Error messages.** If a library error could quote a customer's row, `economics`, `answers` and `experiment` now log only its type. `clean` still logged the full text until 25 December 2026. Now all six commands follow the same rule, described below.
 - **One command at a time.** All four commands now take a lock (`nightowl/lock.py`), because two at once could lose files. It protects the commands, not direct calls to the Python functions.
 - **Shared helpers.** In `pipeline.py`, `_write_answers` became `_write_texts`, and `_read_report` can name the command to run first. In `answer_checks.py`, opening the database became its own function. `metrics.py` and `targets.py` only gained entries.
 
@@ -120,6 +120,18 @@ Settled while building them:
 - **Day and all hours of one experiment group say "Unknown", not "Not split".** The day store cost is unknown whatever the group.
 - **The pages stop with a general message if the result files do not fit together.** The reason goes to the console only.
 - **Only this computer can open the dashboard.** Hosting needs a new decision about the address, and the owner's approval.
+
+## Fixes after the audit, 25 December 2026
+
+The owner approved three groups of fixes before more pages are built. No definition, assumption, official answer or M1 to M4 result changed.
+
+- **The Overview and Explore pages tell the whole experiment.** They show that the gain in orders fades, the pre-launch balance test, conversion, order value and contribution. Orders in a week and "ordered at least once so far" are kept apart. The pages do not say that the effect is zero in week 16, or that the random split failed.
+- **Shares of customers in those texts have one decimal, differences have two.** A finer share could give away a number of customers.
+- **`outputs/manifest.json` records what each result was made from:** the supplied files, the night dates, the calculating code and, for the answers, the 12 queries. It holds only file names and SHA-256 values.
+- **A mix of results stops.** A command stops if an earlier result was made from something else or was changed afterwards, and says which command to run again. The app shows no numbers if its files differ in origin, are incomplete or contradict each other.
+- **A change to calculating code or to a query makes the saved results out of date,** even if no number would change. Running the commands again is cheap, and a wrong guess is not. The commands check this. The app only checks that its files come from the same version, and a test compares the saved results with today's code.
+- **Results are replaced as one set.** A note on disk (`.publishing.json`) says which files are being replaced. If a run is killed, the next one puts the old set back. A read-only file stops the run before anything moves.
+- **An error message is shown only if this project wrote it and it holds no customer or order ID.** For any other error the console gives its type and the line of code, or the file name if a file could not be opened. This applies to all six commands.
 
 ## Open questions
 

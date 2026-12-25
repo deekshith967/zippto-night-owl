@@ -16,8 +16,9 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from app_pages import saved as saved_module
-from nightowl import dashboard, review
+from nightowl import dashboard, manifest, review
 from nightowl import dashboard_charts as charts
+from nightowl import dashboard_experiment as fee
 from nightowl import dashboard_views as views
 from nightowl.config import OUTPUT_DIR, PROJECT_ROOT, SQL_DIR
 from nightowl.dashboard import (
@@ -34,6 +35,7 @@ from nightowl.dashboard import (
     explore,
 )
 from nightowl.economics_checks import check_no_ids
+from tests.conftest import sign
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / views.DASHBOARD_FILE).exists(), reason="outputs/dashboard.json is missing"
@@ -165,6 +167,10 @@ def test_overview_keeps_the_approved_words():
         "It is unknown, not zero",
         "not proven to be worse than Gurugram",
         "**This compares two fees.** It does not show what would have happened without night",
+        "The extra orders faded: +36.6% in week 9, about 0% in week 16",
+        "**Week 16 does not prove that the effect is gone.**",
+        "p = 0.001",
+        "**This is a warning and not a proof that the split went wrong.**",
         "Eight weeks are too short to call it a habit",
         "**Refunds are not deducted,** as in the official answer. If Zippto bore all of them, a "
         "night order would lose ₹34.44.",
@@ -180,9 +186,26 @@ def test_page_opens_word_for_word_with_the_expected_text(page, file):
     assert everything(start(page)) == expected.read_text(encoding="utf-8")
 
 
+def test_a_chosen_group_is_never_shown_without_the_warning():
+    """Somebody who only sees one group must not take its totals for the effect of the fee."""
+    app = start(EXPLORE)
+    assert fee.NOT_THE_EFFECT not in captions(app)
+    assert not about_the_experiment(app).expanded
+    for values in ({"by": views.BY_GROUP}, {"group": "free_delivery"}, {"by": views.BY_CITY}):
+        choose(app, **values)
+        assert captions(app).count(fee.NOT_THE_EFFECT) == 1
+    assert about_the_experiment(app).expanded
+    choose(app, group=EVERYONE)
+    assert fee.NOT_THE_EFFECT not in captions(app)
+
+
+def about_the_experiment(app: AppTest):
+    return next(e.proto for e in app.expander if e.label == "About the experiment")
+
+
 def test_overview_charts_draw_the_approved_numbers(results):
     app = start()
-    steps, cities, weeks = figures(app)
+    steps, cities, weeks, lifts = figures(app)
     assert steps["x"] == [
         "Direct contribution<br>(before store costs)",
         "Night store cost",
@@ -202,10 +225,25 @@ def test_overview_charts_draw_the_approved_numbers(results):
     ]
     assert weeks["y"] == pytest.approx(expected)
     assert (weeks["text"][0], weeks["text"][-1]) == ("-₹18.96", "-₹22.73")
+    # Free delivery against the ₹25 fee, from the approved experiment.
+    assert lifts["x"] == list(range(9, 17))
+    assert lifts["y"] == pytest.approx(
+        [36.57, 27.19, 12.05, 14.42, 10.19, 12.51, 7.47, -0.03], abs=0.006
+    )
+    assert (lifts["text"][0], lifts["text"][-1]) == ("+36.6%", "0.0%")
+    assert lifts["error_y"]["array"][-1] == pytest.approx(7.85, abs=0.006)
+    assert lifts["error_y"]["arrayminus"][0] == pytest.approx(9.64, abs=0.006)
 
 
 def test_overview_charts_are_read_aloud_with_the_same_numbers():
-    steps, cities, weeks = (chart.proto.alt for chart in start().get("plotly_chart"))
+    steps, cities, weeks, lifts = (chart.proto.alt for chart in start().get("plotly_chart"))
+    assert lifts.replace("\u2060", "") == (
+        "Night orders per user, free delivery against the ₹25 fee, with 95% ranges: "
+        "week 9 +36.6% (+26.9% to +46.8%), week 10 +27.2% (+18.1% to +37.0%), "
+        "week 11 +12.0% (+4.2% to +20.6%), week 12 +14.4% (+6.2% to +22.9%), "
+        "week 13 +10.2% (+2.5% to +18.4%), week 14 +12.5% (+4.3% to +20.7%), "
+        "week 15 +7.5% (-0.4% to +16.1%), week 16 0.0% (-7.5% to +7.8%)"
+    )
     assert steps == "Per night order: ₹48.71 earned, ₹70.23 store cost, -₹21.52 left"
     assert cities == (
         "After night store cost, per order: Bengaluru -₹1.77, Mumbai -₹9.41, "
@@ -549,7 +587,7 @@ def test_a_repeat_rate_by_week_comes_with_a_warning():
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
     """A copy of the results that a test may damage, in the place where the pages look."""
-    for name in (*views.REPORTS, views.CSV_FILE):
+    for name in views.FILES:
         shutil.copyfile(OUTPUT_DIR / name, tmp_path / name)
     monkeypatch.setattr(saved_module, "OUTPUT_DIR", tmp_path)
     st.cache_resource.clear()
@@ -579,7 +617,8 @@ def test_damaged_results_give_a_message_without_details(folder, caplog, page, da
     # The page holds this message and nothing else, so no path and no reason can reach it.
     assert [node.value for node in app.main if hasattr(node, "value")] == [
         "The saved results are missing or do not fit together. Run `python -m nightowl.pipeline` "
-        "with `clean`, `economics`, `answers`, `experiment` and `dashboard`, in this order."
+        "with `clean`, `economics`, `answers`, `experiment`, `decision` and `dashboard`, in this "
+        "order."
     ]
     assert "the saved results cannot be read" in caplog.text  # the reason is on the console
 
@@ -588,16 +627,17 @@ def test_new_results_are_read_without_a_restart(folder):
     app = start(ANSWERS)
     path = folder / views.ANSWERS_FILE
     report = json.loads(path.read_text(encoding="utf-8"))
-    report["answers"][0]["answer"] = "changed"
+    report["answers"][0]["question"] = "changed"
     path.write_text(json.dumps(report), encoding="utf-8")
     table = pd.read_csv(folder / views.CSV_FILE, dtype=str, encoding="utf-8-sig")
-    table.loc[0, "answer"] = "changed"
+    table.loc[0, "question"] = "changed"
     csv = table.to_csv(index=False, lineterminator="\n")
     (folder / views.CSV_FILE).write_bytes(csv.encode("utf-8-sig"))
-    assert "#### changed" in [element.value for element in app.run().markdown]
+    sign(folder)
+    assert "changed" in [element.value for element in app.run().markdown]
 
 
-@pytest.mark.parametrize("name", [*views.REPORTS, views.CSV_FILE])
+@pytest.mark.parametrize("name", views.FILES)
 def test_a_change_of_any_result_file_is_noticed_without_a_restart(folder, name):
     app = start(ANSWERS)
     assert not app.error
@@ -605,13 +645,26 @@ def test_a_change_of_any_result_file_is_noticed_without_a_restart(folder, name):
     assert len(app.run().error) == 1
 
 
-def test_a_changed_query_is_read_without_a_restart(folder, tmp_path, monkeypatch):
+def test_a_changed_query_is_noticed_without_a_restart(folder, tmp_path, monkeypatch):
+    """A query that did not give the answer beside it is not shown, until the results are new."""
     queries = shutil.copytree(SQL_DIR, tmp_path / "sql")
-    monkeypatch.setattr(saved_module, "SQL_DIR", queries)
-    monkeypatch.setattr(views, "SQL_DIR", queries)
+    monkeypatch.setattr(manifest, "SQL_DIR", queries)
     app = start(ANSWERS)
     (queries / "q01.sql").write_text("SELECT 'new'", encoding="utf-8")
+    assert len(app.run().error) == 1 and not app.code
+    texts = {n: manifest.text(manifest.query_path(n)) for n in range(1, 13)}
+    sign(folder, queries=manifest.queries_hash(texts))
     assert app.run().code[0].value == "SELECT 'new'"
+
+
+def test_even_an_unforeseen_error_gives_the_message_and_no_page(folder, monkeypatch, caplog):
+    def fail(*_):
+        raise ZeroDivisionError("nobody thought of this")
+
+    monkeypatch.setattr(views, "load", fail)
+    app = start(OVERVIEW)
+    assert not app.exception and len(app.error) == 1 and not app.metric
+    assert "ZeroDivisionError" in caplog.text
 
 
 # --- Settings --------------------------------------------------------------------------------

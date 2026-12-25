@@ -3,6 +3,9 @@
 import hashlib
 import json
 import os
+import stat
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +13,8 @@ import pytest
 
 from nightowl import pipeline
 from nightowl.clean import CleaningError, clean_orders
+from nightowl.config import ORDER_COLUMNS, PROJECT_ROOT
+from nightowl.publish import NOTE_FILE
 from tests.conftest import write_raw
 
 OUTPUTS = [
@@ -116,7 +121,7 @@ def test_failed_first_run_leaves_no_outputs(raw_dir, data_dir, monkeypatch, fail
             raise PermissionError("file is open in another program")
         real_replace(source, target)
 
-    monkeypatch.setattr(pipeline.os, "replace", flaky)
+    monkeypatch.setattr(os, "replace", flaky)
     with pytest.raises(PermissionError):
         run(raw_dir, data_dir)
     assert not [name for name in OUTPUTS if (data_dir / name).exists()]
@@ -132,7 +137,7 @@ def test_interrupted_first_run_leaves_no_outputs(raw_dir, data_dir, monkeypatch,
         if len(calls) == stop_after:
             raise KeyboardInterrupt
 
-    monkeypatch.setattr(pipeline.os, "replace", interrupted)
+    monkeypatch.setattr(os, "replace", interrupted)
     with pytest.raises(KeyboardInterrupt):
         run(raw_dir, data_dir)
     assert not [name for name in OUTPUTS if (data_dir / name).exists()]
@@ -153,7 +158,7 @@ def test_failure_during_replacement_restores_everything(
             raise PermissionError("file is open in another program")
         real_replace(source, target)
 
-    monkeypatch.setattr(pipeline.os, "replace", flaky)
+    monkeypatch.setattr(os, "replace", flaky)
     with pytest.raises(PermissionError):
         run(raw_dir, data_dir)
     assert contents(data_dir) == first
@@ -178,7 +183,7 @@ def test_interrupt_during_replacement_restores_everything(
         if len(calls) == stop_at:
             raise KeyboardInterrupt
 
-    monkeypatch.setattr(pipeline.os, "replace", interrupted)
+    monkeypatch.setattr(os, "replace", interrupted)
     with pytest.raises(KeyboardInterrupt):
         run(raw_dir, data_dir)
     assert contents(data_dir) == first
@@ -199,7 +204,7 @@ def test_failed_restore_is_reported_and_the_rest_still_restored(
             raise PermissionError("file is open in another program")
         real_replace(source, target)
 
-    monkeypatch.setattr(pipeline.os, "replace", flaky)
+    monkeypatch.setattr(os, "replace", flaky)
     with pytest.raises(PermissionError):
         run(raw_dir, data_dir)
     assert "orders_clean.parquet.bak" in caplog.text
@@ -258,7 +263,7 @@ def test_old_backup_is_never_restored_over_a_good_file(raw_dir, data_dir, monkey
             raise PermissionError("file is open in another program")
         real_replace(source, target)
 
-    monkeypatch.setattr(pipeline.os, "replace", first_move_fails)
+    monkeypatch.setattr(os, "replace", first_move_fails)
     with pytest.raises(PermissionError):
         run(raw_dir, data_dir)
     assert contents(data_dir) == first
@@ -302,3 +307,156 @@ def test_command_line_compares_the_plan_numbers(raw_dir, data_dir, monkeypatch):
     monkeypatch.setattr(pipeline, "RAW_HASHES", hashes(raw_dir))
     assert pipeline.main(["clean"]) == 1
     assert not (data_dir / OUTPUTS[0]).exists()
+
+
+# --- What the console may say, and runs that stop half way -----------------------------------
+
+
+@pytest.fixture
+def command(raw_dir, data_dir, monkeypatch):
+    """The clean command on the small data, as somebody types it."""
+    monkeypatch.setattr(pipeline, "RAW_DIR", raw_dir)
+    monkeypatch.setattr(pipeline, "DATA_DIR", data_dir)
+    monkeypatch.setattr(pipeline, "OUTPUT_DIR", data_dir.parent / "outputs")
+    monkeypatch.setattr(pipeline, "REAL_DATA_EXPECTED", None)
+
+    def run_command():
+        monkeypatch.setattr(pipeline, "RAW_HASHES", hashes(raw_dir))
+        return pipeline.main(["clean"])
+
+    return run_command
+
+
+BROKEN = {
+    "a quote that never ends": lambda lines: [
+        *lines[:3],
+        lines[3].replace(",", ',"', 1),
+        *lines[4:],
+    ],
+    "a value too many": lambda lines: [*lines[:3], lines[3] + ",extra", *lines[4:]],
+    "a row cut off": lambda lines: [*lines[:3], lines[3][:25], *lines[4:]],
+    "no header": lambda lines: lines[1:],
+    "bytes that are not text": lambda lines: [*lines[:3], lines[3] + "\udcff", *lines[4:]],
+    "an amount in words": lambda lines: [*lines[:3], lines[3].replace(".00", ".x"), *lines[4:]],
+    # Here DuckDB has stopped guessing the format, and its message quotes the whole line.
+    "a quote far down": lambda lines: [*lines, *lines[1:] * 1_500, 'O0099999,"C000001', lines[1]],
+    "a time that is no time": lambda lines: [*lines[:3], lines[3].replace(":", "."), *lines[4:]],
+}
+
+
+@pytest.mark.parametrize("damage", BROKEN)
+def test_a_broken_order_file_never_puts_a_row_on_the_console(
+    raw_dir, command, caplog, capfd, damage
+):
+    """Before, DuckDB's message was passed on, with the customer's whole row in it."""
+    path = raw_dir / "orders.csv"
+    lines = BROKEN[damage](path.read_text(encoding="utf-8").splitlines())
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", errors="surrogateescape")
+    assert command() == 1
+    written = caplog.text + "".join(capfd.readouterr())
+    assert "clean stopped: " in written
+    assert "Traceback" not in written
+    values = {value.strip('"') for line in lines[:6] for value in line.split(",")}
+    values -= set(ORDER_COLUMNS)
+    assert not [value for value in values if len(value) > 6 and value in written]
+    assert "O0099999" not in written
+
+
+def test_a_command_stopped_by_the_user_says_so(command, monkeypatch, caplog):
+    def stop(*_):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(pipeline, "run_cleaning", stop)
+    assert command() == 130
+    assert "clean stopped by Ctrl+C" in caplog.text
+
+
+def test_a_locked_file_is_named_without_its_folder(command, data_dir, monkeypatch, caplog):
+    def locked(*_):
+        raise PermissionError(13, "Permission denied", str(data_dir / OUTPUTS[0]))
+
+    monkeypatch.setattr(pipeline, "run_cleaning", locked)
+    assert command() == 1
+    assert "clean stopped: Permission denied: orders_clean.parquet" in caplog.text
+    assert str(data_dir) not in caplog.text
+
+
+def test_a_read_only_lock_file_is_a_message_and_no_traceback(command, data_dir, caplog, capfd):
+    assert command() == 0
+    lock = data_dir / pipeline.LOCK_FILE
+    lock.chmod(stat.S_IREAD)
+    try:
+        assert command() == 1
+    finally:
+        lock.chmod(stat.S_IREAD | stat.S_IWRITE)
+    assert f"clean stopped: Permission denied: {lock.name}" in caplog.text
+    assert "Traceback" not in "".join(capfd.readouterr())
+
+
+def test_a_read_only_output_stops_one_run_and_not_the_ones_after_it(command, data_dir, caplog):
+    """Before, it became a read-only .bak that no later run could replace."""
+    assert command() == 0
+    first, output = contents(data_dir), data_dir / OUTPUTS[0]
+    output.chmod(stat.S_IREAD)
+    for _ in range(2):
+        assert command() == 1
+        assert "read-only: orders_clean.parquet" in caplog.text
+        assert contents(data_dir) == first
+    output.chmod(stat.S_IREAD | stat.S_IWRITE)
+    assert command() == 0
+    assert not list(data_dir.rglob("*.bak"))
+
+
+def test_read_only_conflicts_of_an_earlier_run_do_not_hide_the_reason(
+    raw_dir, data_dir, raw, stores, command, caplog
+):
+    bad = raw.copy()
+    bad.loc[1, "gmv"] = "100.01"
+    write_raw(raw_dir, bad, stores)
+    assert command() == 1
+    (data_dir / "audit" / "duplicate_conflicts.parquet").chmod(stat.S_IREAD)
+    caplog.clear()
+    assert command() == 1
+    assert "clean stopped: R6" in caplog.text
+
+
+# Ends the process at once, without any cleaning up, when the third file is about to move.
+KILLED = """
+import hashlib, os, sys
+from pathlib import Path
+from nightowl import pipeline
+pipeline.RAW_DIR, pipeline.DATA_DIR, pipeline.OUTPUT_DIR = map(Path, sys.argv[1:])
+raw = pipeline.RAW_DIR
+pipeline.RAW_HASHES = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw.iterdir()}
+pipeline.REAL_DATA_EXPECTED = None
+real, moves = os.replace, []
+def replace(source, target):
+    moves.append(target)
+    if len(moves) == 4:
+        os._exit(9)
+    real(source, target)
+os.replace = replace
+pipeline.main(["clean"])
+"""
+
+
+def test_a_killed_command_is_undone_by_the_next_one(
+    raw_dir, data_dir, raw, stores, command, caplog, monkeypatch
+):
+    assert command() == 0
+    first = contents(data_dir)
+    write_raw(raw_dir, raw.iloc[2:], stores)
+    folders = [str(folder) for folder in (raw_dir, data_dir, data_dir.parent / "outputs")]
+    child = [sys.executable, "-B", "-c", KILLED, *folders]
+    ended = subprocess.run(child, cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert ended.returncode == 9, ended.stderr
+    assert not (data_dir / OUTPUTS[1]).exists()  # half way: one new file, one missing
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "run_cleaning", lambda *_: pytest.fail("stop here"))
+        with pytest.raises(pytest.fail.Exception):
+            command()
+    assert "did not finish" in caplog.text
+    assert contents(data_dir) == first
+    assert not (data_dir / NOTE_FILE).exists()
+    assert command() == 0
+    assert contents(data_dir) != first

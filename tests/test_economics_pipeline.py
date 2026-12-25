@@ -12,7 +12,7 @@ from nightowl import pipeline
 from nightowl.economics_checks import check_no_ids
 from nightowl.review import text_without_library
 from nightowl.targets import Target
-from tests.conftest import TWO_WEEKS
+from tests.conftest import TWO_WEEKS, added_files
 
 DATA_FILES = ("processed/orders_model.parquet", "processed/store_nights.parquet")
 SHARED_FILES = ("unit_economics.json", "eda.json", "m2_review.html")
@@ -46,9 +46,8 @@ def finished(two_weeks_source, tmp_path_factory):
 
 def test_writes_five_files_and_changes_nothing_else(finished):
     project, before, checks = finished
-    after = every_file(project)
-    assert {k: after[k] for k in before} == before
-    assert set(after) - set(before) == {str(path) for path in paths(project)}
+    new = added_files(project, before, every_file(project))
+    assert new == {path.relative_to(project).as_posix() for path in paths(project)}
     assert all(check.passed for check in checks)
     assert {"U1", "U9", "U12", "U14"} <= {check.check.split()[0] for check in checks}
 
@@ -155,23 +154,23 @@ def test_input_changed_during_the_run_stops(two_weeks, monkeypatch):
     assert not (two_weeks / "data" / ".staging").exists()
 
 
-@pytest.mark.parametrize("stop_at", [1, 3, 5])
+@pytest.mark.parametrize("stop_at", [1, 3, 5, 6])
 @pytest.mark.parametrize("error", [PermissionError, KeyboardInterrupt])
 def test_failed_first_run_leaves_no_outputs(two_weeks, monkeypatch, stop_at, error):
     before = every_file(two_weeks)
-    monkeypatch.setattr(pipeline.os, "replace", stops_at(stop_at, error))
+    monkeypatch.setattr(os, "replace", stops_at(stop_at, error))
     with pytest.raises(error):
         run(two_weeks)
     assert every_file(two_weeks) == before
 
 
-@pytest.mark.parametrize("stop_at", [1, 2, 6, 9, 10])
+@pytest.mark.parametrize("stop_at", [1, 2, 6, 9, 10, 11])
 def test_failed_replacement_puts_every_old_file_back(two_weeks, monkeypatch, stop_at):
     for path in paths(two_weeks):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("old", encoding="utf-8")
     before = every_file(two_weeks)
-    monkeypatch.setattr(pipeline.os, "replace", stops_at(stop_at, PermissionError))
+    monkeypatch.setattr(os, "replace", stops_at(stop_at, PermissionError))
     with pytest.raises(PermissionError):
         run(two_weeks)
     assert every_file(two_weeks) == before

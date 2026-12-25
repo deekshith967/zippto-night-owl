@@ -31,7 +31,9 @@ from nightowl.targets import DASHBOARD_TARGETS
 from tests.conftest import (
     EXAMPLE_ORDERS_CSV,
     _read,
+    added_files,
     clean_folder,
+    sign,
     write_answer_files,
     write_costs,
     write_customers,
@@ -126,9 +128,7 @@ def counts(orders):
 
 def test_writes_one_file_and_changes_nothing_else(finished):
     project, before, checks = finished
-    after = every_file(project)
-    assert {name: after[name] for name in before} == before
-    assert set(after) - set(before) == {str(project / "outputs" / FILE)}
+    assert added_files(project, before, every_file(project)) == {f"outputs/{FILE}"}
     assert all(check.passed for check in checks)
     labels = {check.check.split()[0] for check in checks}
     assert labels == {"D1", "D2", "D3", "D4", "D5", "P1", "P2", "P3", "P4"}
@@ -149,7 +149,7 @@ def test_no_ids_customer_numbers_refunds_or_discounts(finished):
 
 
 def test_the_app_can_read_the_file(finished, orders):
-    tables = read_tables(finished[0] / "outputs" / FILE)
+    tables = read_tables(json.loads((finished[0] / "outputs" / FILE).read_bytes()))
     night = orders[orders["period"] == NIGHT]
     found = explore(tables, Choice())
     assert found.orders == len(night)
@@ -193,6 +193,7 @@ def test_a_changed_saved_result_stops(project, file, place, column, message):
     report = json.loads(path.read_text(encoding="utf-8"))
     report["tables"][place][1][column] += 1
     path.write_text(json.dumps(report), encoding="utf-8")
+    sign(project / "outputs")  # so that the checks of the content are reached
     assert_stops(project, message)
 
 
@@ -203,6 +204,7 @@ def test_a_changed_official_answer_stops(project, change):
     report = json.loads(path.read_text(encoding="utf-8"))
     report["answers"][7]["results"][0]["repeat_rate_pct"] += change
     path.write_text(json.dumps(report), encoding="utf-8")
+    sign(project / "outputs")  # so that the checks of the content are reached
     assert_stops(project, "D2 repeat rate .* question 8")
 
 
@@ -692,7 +694,7 @@ def test_a_small_step_that_can_be_worked_out_is_noticed(orders, counts, monkeypa
 
 
 def test_every_choice_has_an_answer_or_a_reason(finished):
-    tables = read_tables(finished[0] / "outputs" / FILE)
+    tables = read_tables(json.loads((finished[0] / "outputs" / FILE).read_bytes()))
     for hours, city, group in itertools.product(
         HOURS, (ALL_CITIES, "Mumbai"), (EVERYONE, "control")
     ):
