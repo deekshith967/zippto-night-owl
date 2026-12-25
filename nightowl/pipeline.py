@@ -1,11 +1,12 @@
 """Clean the orders, calculate the unit economics, answer the questions, analyse the experiment,
-and compare the two fees city by city.
+compare the two fees city by city, and group the results for the dashboard.
 
     python -m nightowl.pipeline clean
     python -m nightowl.pipeline economics
     python -m nightowl.pipeline answers
     python -m nightowl.pipeline experiment
     python -m nightowl.pipeline decision
+    python -m nightowl.pipeline dashboard
 
 Run them in this order: each command reads what the one before it wrote.
 Outputs are replaced only if every check passes. If the replacement itself
@@ -55,6 +56,12 @@ from nightowl.config import (
     REAL_DATA_EXPECTED,
     ExpectedCounts,
 )
+from nightowl.dashboard_checks import check_saved as check_dashboard_saved
+from nightowl.dashboard_checks import check_shape
+from nightowl.dashboard_checks import compare_with_sql as compare_dashboard_with_sql
+from nightowl.dashboard_checks import sql_tables as dashboard_sql_tables
+from nightowl.dashboard_data import build_tables, dashboard_orders, repeat_counts, repeat_rates
+from nightowl.disclosure import check_disclosure
 from nightowl.economics_checks import check_no_ids, check_targets, run_economics_checks
 from nightowl.eda import explore
 from nightowl.experiment import DRAWS, SEED, build_users, calculate_experiment, read_customers
@@ -79,6 +86,7 @@ from nightowl.quality import CheckResult, observe, run_checks
 from nightowl.review import review_page, text_without_library
 from nightowl.targets import (
     ANSWER_TARGETS,
+    DASHBOARD_TARGETS,
     EXPERIMENT_TARGETS,
     FEE_TARGETS,
     RANGE_TARGETS,
@@ -121,6 +129,9 @@ RUN_ANSWERS = "run: python -m nightowl.pipeline answers"
 EXPERIMENT_FILE = "experiment.json"
 RUN_EXPERIMENT = "run: python -m nightowl.pipeline experiment"
 FEE_DECISION_FILE = "fee_decision.json"
+
+# Written by the dashboard command. Grouped totals only, and the only new file the app needs.
+DASHBOARD_FILE = "dashboard.json"
 
 # One line per data problem: rule, problem, fix, the count of raw rows that
 # have it, and the count of rows the rule removed (None if it removes none).
@@ -549,6 +560,73 @@ def _read_experiment(
     return {name: pd.DataFrame(rows) for name, rows in tables.items()}
 
 
+# --- The dashboard ------------------------------------------------------------------
+
+
+def run_dashboard(
+    raw_dir: Path,
+    data_dir: Path,
+    output_dir: Path,
+    nights: pd.DatetimeIndex,
+    targets: Iterable[Target],
+) -> list[CheckResult]:
+    """Group the approved orders for the filters, check them and write them."""
+    summary, _, _ = _read_earlier_results(raw_dir, data_dir, output_dir, nights)
+    experiment = _read_experiment(output_dir, summary["output_sha256"][ORDERS_FILE], nights)
+    economics = _read_report(output_dir / ECONOMICS_FILE)["tables"]
+    answers = _read_report(output_dir / ANSWERS_JSON_FILE, RUN_ANSWERS)["answers"]
+    inputs = load_inputs(raw_dir, data_dir, nights)
+    orders = dashboard_orders(inputs.economics.orders, inputs.groups)
+    counts = repeat_counts(orders)
+    tables = {
+        **build_tables(orders, inputs.economics.store_nights),
+        "repeat_rates": repeat_rates(counts),
+        # Only counts of rows. The app cannot read them from data/, which Git ignores.
+        "cleaning": pd.DataFrame(summary["issues"]),
+    }
+    checks = [
+        # Reaching this line means that the functions above accepted the files.
+        CheckResult("D1 input files are the ones M1 to M4 used", True, "same", "same"),
+        *check_dashboard_saved(
+            tables,
+            economics,
+            experiment,
+            {row["question_number"]: row["results"] for row in answers},
+        ),
+        *compare_dashboard_with_sql(tables, counts, dashboard_sql_tables(raw_dir, nights)),
+        *check_shape(tables),
+        *check_disclosure(orders, counts, tables["repeat_rates"]),
+        *check_targets(tables, targets, label="D6"),
+    ]
+    _stop_if_any_failed(checks)
+
+    report = {
+        "status": "passed",
+        "input_sha256": summary["output_sha256"][ORDERS_FILE],
+        "nights": _first_and_last(nights),
+        "tables": {name: _columns_and_rows(table) for name, table in tables.items()},
+        "checks": [dataclasses.asdict(check) for check in checks],
+    }
+    # The text searched for IDs is complete, except for the result of this search.
+    id_checks = check_no_ids({DASHBOARD_FILE: _short_json(report)}, label="D5")
+    _stop_if_any_failed(id_checks)
+    listed = [*report["checks"], *(dataclasses.asdict(check) for check in id_checks)]
+    text = _short_json({**report, "checks": listed})
+    _write_texts({DASHBOARD_FILE: text}, raw_dir, data_dir, output_dir)
+    return [*checks, *id_checks]
+
+
+def _columns_and_rows(table: pd.DataFrame) -> dict[str, list[Any]]:
+    """The column names once, then the values of each row. A missing value becomes null."""
+    values = table.astype("object").where(table.notna(), None)
+    return {"columns": list(table), "data": values.to_numpy().tolist()}
+
+
+def _short_json(content: dict[str, Any]) -> str:
+    """Without spaces and line breaks: the app reads this file when it starts."""
+    return json.dumps(content, separators=(",", ":"), allow_nan=False) + "\n"
+
+
 # --- Reports ------------------------------------------------------------------------
 
 
@@ -626,9 +704,10 @@ def main(arguments: list[str]) -> int:
         "answers": _answers_command,
         "experiment": _experiment_command,
         "decision": _decision_command,
+        "dashboard": _dashboard_command,
     }
     if len(arguments) != 1 or arguments[0] not in commands:
-        log.error("usage: python -m nightowl.pipeline clean|economics|answers|experiment|decision")
+        log.error("usage: python -m nightowl.pipeline %s", "|".join(commands))
         return 2
     try:
         # Held from the first file read to the last one replaced.
@@ -665,6 +744,10 @@ def _experiment_command() -> int:
 
 def _decision_command() -> int:
     return _calculate("decision", run_fee_decision, FEE_TARGETS)
+
+
+def _dashboard_command() -> int:
+    return _calculate("dashboard", run_dashboard, DASHBOARD_TARGETS)
 
 
 def _calculate(name: str, run: Callable[..., list[CheckResult]], targets: Iterable[Target]) -> int:

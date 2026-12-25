@@ -1,0 +1,116 @@
+"""Overview: the fixed results in the order in which somebody would ask for them."""
+
+import streamlit as st
+
+from app_pages.saved import saved
+from nightowl import dashboard_charts as charts
+from nightowl import dashboard_views as views
+from nightowl.dashboard import Choice
+from nightowl.review import BENGALURU, LIMITS, count, percent, rupees, whole_rupees
+
+results = saved()
+night = views.night_result(results.answers)
+before, cost, after = (
+    night.per_order(x) for x in (night.contribution, night.store_cost, night.result)
+)
+
+st.title("Does night delivery pay for itself?")
+st.subheader(f"No. It lost {whole_rupees(-night.result)} in its first eight weeks.")
+st.markdown(
+    f"A night order earned **{rupees(before)}** after rider and packaging, but the night stores "
+    f"cost **{rupees(cost)}** per order. So each night order **lost {rupees(-after)}**."
+)
+st.caption(
+    "Weeks 9 to 16, 28 September to 22 November 2026. Night is 00:00 to 03:59. These figures "
+    "are fixed and match the official answers."
+)
+with st.container(horizontal=True):
+    st.page_link("app_pages/explore.py", label="Explore with filters", icon=":material/tune:")
+    st.page_link(
+        "app_pages/answers.py", label="See the 12 official answers", icon=":material/task_alt:"
+    )
+
+with st.container(horizontal=True):
+    st.metric("Night orders", count(night.orders), border=True)
+    st.metric("Night share of all orders since launch", percent(night.share_pct), border=True)
+    st.metric("Contribution per order, before store costs", rupees(before), border=True)
+    st.metric("Contribution per order, after night store cost", rupees(after), border=True)
+
+st.header("Why nights lose money")
+st.plotly_chart(
+    charts.steps(
+        ["Direct contribution<br>(before store costs)", "Night store cost"],
+        [before, -cost],
+        [rupees(before), rupees(-cost), rupees(after)],
+        "What is left<br>(after store cost)",
+    ),
+    config=charts.CONFIG,
+    alt=f"Per night order: {rupees(before)} earned, {rupees(cost)} store cost, "
+    f"{rupees(after)} left",
+)
+st.markdown(
+    "- **Direct contribution** is what an order earns before any store cost: 22% of the order "
+    "value after discounts, plus the delivery fee, minus rider and packaging.\n"
+    "- **Night store cost** is ₹2,300 for every night store on every night, however many orders "
+    "come in. More orders per store would spread it further.\n"
+    "- **Refunds are not deducted,** as in the official answer. If Zippto bore all of them, a "
+    f"night order would lose {rupees(-night.after_refunds)}."
+)
+
+st.header("Gurugram and Hyderabad lose the most per order")
+cities = views.city_margins(results.answers)
+st.plotly_chart(
+    charts.bars(
+        [city for city, _ in cities],
+        [margin for _, margin in cities],
+        [rupees(margin) for _, margin in cities],
+        [charts.NIGHT] * len(cities),
+    ),
+    config=charts.CONFIG,
+    alt="After night store cost, per order: "
+    + ", ".join(f"{city} {rupees(margin)}" for city, margin in cities),
+)
+st.caption("Contribution per night order after night store cost.")
+st.markdown(f"- {BENGALURU}\n- {results.answers[7]['note']}")
+
+st.header("The loss from week to week")
+weeks = views.by_week(results.tables, Choice())
+st.plotly_chart(
+    charts.weekly(
+        [week for week, _ in weeks],
+        [week.margin_per_order for _, week in weeks],
+        [rupees(week.margin_per_order) for _, week in weeks],
+        charts.NIGHT,
+        "₹ per night order",
+    ),
+    config=charts.CONFIG,
+    alt=views.spoken([(f"week {week}", result) for week, result in weeks], "margin_per_order"),
+)
+st.caption("All cities, contribution per night order after night store cost.")
+with st.expander("All metrics by week, as a table"):
+    st.table(views.as_table(weeks, "Week"), hide_index=True)
+    st.caption(views.week_note(weeks))
+
+st.header("Night beside day")
+st.table(views.night_and_day(results.answers), hide_index=True)
+repeat = results.answers[8]
+st.markdown(
+    "- **Compare the contributions before store costs only.** The data has no day store cost. It "
+    "is unknown, not zero, so nobody can say from this data what a day order finally earns.\n"
+    f"- {results.answers[5]['note']}\n"
+    f"- **Night customers come back:** {repeat['answer']} of customers with a night order "
+    "placed two or more night orders in these eight weeks. Eight weeks are too short to "
+    "call it a habit."
+)
+
+st.header("Free night delivery brought more orders and less money")
+st.table(views.fee_effects(results.effects), hide_index=True)
+st.markdown(
+    "- Users were split at random between free night delivery and a ₹25 fee. Both ranges leave "
+    "out zero, so chance alone is an unlikely explanation.\n"
+    "- **This compares two fees.** It does not show what would have happened without night "
+    "delivery."
+)
+
+st.header("What these figures cannot tell")
+st.markdown("\n".join(f"- {limit}" for limit in LIMITS))

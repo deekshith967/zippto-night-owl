@@ -138,6 +138,28 @@ def test_scenario_marks_the_number_of_stores_today(tables):
     assert set(written) == {"4 (today)", "3", "2"}
 
 
+def test_a_table_without_exactly_one_matching_row_stops(tables):
+    cities = tables["night_by_city"]
+    assert review._one(cities, city="Hyderabad")["city"] == "Hyderabad"
+    with pytest.raises(ValueError, match="expected one row for .*Atlantis.*found 0"):
+        review._one(cities, city="Atlantis")
+    with pytest.raises(ValueError, match="found 2"):
+        review._one(pd.concat([cities, cities]), city="Hyderabad")
+
+
+@pytest.mark.parametrize(
+    ("margins", "sentence"),
+    [
+        ([-5_000.0, -100.0], "above zero: 0 of 2. A small"),
+        ([-5_000.0, 1_200.0], "above zero: 1 of 2. Its total is ₹1,200. A small"),
+        ([3_400.0, 1_200.0], "above zero: 2 of 2. The smallest of their totals is ₹1,200. A small"),
+    ],
+)
+def test_stores_above_zero_are_counted_and_described(tables, margins, sentence):
+    stores = tables["night_stores"].head(2).assign(margin=margins)
+    assert sentence in review._stores({**tables, "night_stores": stores}).text[0]
+
+
 # --- Page -----------------------------------------------------------------------------
 
 

@@ -1,5 +1,5 @@
 """The numbers approved in the M2 plan (check U13), the design (A4) and the M4 plan (E7), and
-those of the fee decision (F7).
+those of the fee decision (F7) and the dashboard (D6).
 
 They were calculated before the code existed, except EFFECT_TARGETS and part of FEE_TARGETS,
 which were recorded after the first run. If a run disagrees, stop and find out why: do not
@@ -527,3 +527,23 @@ FEE_TARGETS_AFTER = [
     ),
 ]
 FEE_TARGETS = [*FEE_TARGETS_BEFORE, *FEE_TARGETS_AFTER]
+
+
+def _repeat(group: str, rate: float) -> Target:
+    """The night repeat rate since launch, as rounded for the dashboard."""
+    where = {
+        "hours": "night",
+        "city": "all cities",
+        "experiment_group": group,
+        "first_week": 9,
+        "last_week": 16,
+    }
+    return Target("repeat_rates", where, "repeat_rate_pct", rate, EXACT)
+
+
+# A study of the filters found these before the code existed.
+DASHBOARD_TARGETS = [
+    _repeat("everyone", 85.7),
+    _repeat("free_delivery", 88.1),
+    _repeat("control", 83.3),
+]

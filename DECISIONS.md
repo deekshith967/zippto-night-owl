@@ -92,9 +92,38 @@ Settled while building it. No approved figure or definition changed:
 
 Results are in [Free or ₹25, City by City](docs/reports/2026-12-24-fee-decision.md).
 
+## The dashboard's data, 25 December 2026
+
+Set by the owner with the approval of Stage 3 (Phases 1 to 5, local only):
+
+| # | Decision |
+|---|---|
+| D25 | **Official answers and filters are separate.** The 12 answers stay fixed on their own page. Filters only change the Explore page. |
+| D26 | **A minimum of 20 customers is only a first safeguard.** Overlapping filters and differences between them must be tested, and hidden groups must not be possible to work out. |
+| D27 | **Nothing is published during Stage 3.** No repository, no deployment and no upload. |
+
+Rules of Phase 1. The owner took Phase 1 as the basis for the pages on 25 December 2026. **Publishing is not approved** (O4 and O5 are still open). Reasons and evidence are in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md):
+
+- **At least 20 customers in a group and 5 behind each figure.** This is the proposed answer to O5 for publication.
+- **One night hour of one experiment group only for weeks 9 to 12, 13 to 16 or 9 to 16.** Stores are never split by hour.
+- **A repeat rate needs 100 customers, with 10 on each side.** It has one decimal from 1,000 customers and is a whole percent below that.
+- **No filter for 04:00 to 05:59,** because nobody ordered then.
+
+## The dashboard's pages, 25 December 2026
+
+Set by the owner with the order for Phase 2: three pages only (Overview, Explore, Official answers), local only, and contribution before store costs always kept apart from contribution after night store costs.
+
+Settled while building them:
+
+- **The pages never give a number of customers behind a repeat rate.** That includes question 8, where `answers.json` holds two such numbers.
+- **A missing value is a word with a reason, never a zero or an empty cell.** "Hidden", "Unknown", "Not split", "Not calculated", "No orders" and "Not launched" each have one meaning.
+- **Day and all hours of one experiment group say "Unknown", not "Not split".** The day store cost is unknown whatever the group.
+- **The pages stop with a general message if the result files do not fit together.** The reason goes to the console only.
+- **Only this computer can open the dashboard.** Hosting needs a new decision about the address, and the owner's approval.
+
 ## Open questions
 
 | # | Question | Needed before |
 |---|---|---|
-| O4 | Do the competition's terms allow publishing aggregates of this dataset? | Any publication |
-| O5 | How small may a published group be before it risks exposing individuals? | The dashboard data plan |
+| O4 | Do the competition's terms allow publishing aggregates of this dataset? **Unresolved. Only the organisers can answer it** | Any publication |
+| O5 | How small may a published group be before it risks exposing individuals? | Any publication. Proposal above |

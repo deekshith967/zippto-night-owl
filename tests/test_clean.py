@@ -212,6 +212,20 @@ def test_positive_refund_and_refund_without_suffix_stop(raw, stores):
     assert_stops("R5", change(raw, 20, order_id="O0000099"), stores)
 
 
+def test_refund_value_that_changes_while_it_is_attached_stops(raw, stores, monkeypatch):
+    merge = pd.DataFrame.merge
+
+    def one_paisa_more(self, *args, **options):
+        merged = merge(self, *args, **options)
+        if "refund_amount" not in merged:
+            return merged  # an earlier step
+        return merged.assign(refund_amount=merged["refund_amount"] + 0.01)
+
+    monkeypatch.setattr(pd.DataFrame, "merge", one_paisa_more)
+    error = assert_stops("R8", raw, stores)
+    assert "refund value changed while attaching" in str(error)
+
+
 def test_input_is_not_modified(raw, stores):
     before = raw.copy()
     clean_orders(raw, stores)

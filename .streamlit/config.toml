@@ -1,0 +1,32 @@
+# Settings of the dashboard: streamlit run streamlit_app.py
+
+[server]
+# Only this computer can open the dashboard. Decide again before it is deployed.
+address = "localhost"
+# Another website cannot reach it by pointing its own name at this computer.
+allowedHosts = ["localhost", "127.0.0.1"]
+# No other file is served. No page has an upload, but Streamlit would still accept one.
+enableStaticServing = false
+maxUploadSize = 0
+
+[browser]
+# Do not send usage statistics to Streamlit.
+gatherUsageStats = false
+
+[client]
+# An error shows a general message in the browser. The details are only on the console.
+showErrorDetails = "none"
+toolbarMode = "viewer"
+
+[theme]
+# So that ₹9,70,03,805 fits into a tile on a small screen.
+metricValueFontSize = "1.75rem"
+
+# Light or dark follows the browser.
+# The colours give small text a contrast of at least 4.5 to 1.
+[theme.light]
+primaryColor = "#1c6cc9"
+textColor = "#111111"
+
+[theme.dark]
+primaryColor = "#4b98ec"

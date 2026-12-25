@@ -229,6 +229,13 @@ def test_a_missing_answer_or_query_file_is_noticed(tables):
     assert failed(check_answer_file(wrong, wrong, wrong.to_csv(index=False)))
 
 
+def test_an_answer_file_with_another_number_of_rows_is_noticed(tables):
+    mine, _ = tables
+    for file, whole in ((mine.iloc[:11], mine), (mine, mine.iloc[:11])):
+        checks = check_answer_file(whole, whole, file.to_csv(index=False))
+        assert any("number of rows" in check.actual for check in checks if not check.passed)
+
+
 @pytest.mark.parametrize("start", ["=", "+", "-", "@"])
 def test_a_cell_that_starts_a_formula_is_noticed(tables, start):
     mine, _ = tables
@@ -270,3 +277,11 @@ def test_reconciliation_marks_a_difference(python, sql):
     table = python["q03"].assign(night_orders=7)
     checks, comparisons = compare({**python, "q03": table}, sql)
     assert reconciliation(comparisons, checks, CLEANED).count("| **no** |") == 1
+
+
+def test_reconciliation_says_so_when_a_question_cannot_be_compared(python, sql):
+    twice = pd.concat([python["q03"], python["q03"]], ignore_index=True)
+    checks, comparisons = compare({**python, "q03": twice}, sql)
+    section = reconciliation(comparisons, checks, CLEANED).split("## Question ")[3]
+    assert "Not comparable: " in section
+    assert "| yes |" not in section

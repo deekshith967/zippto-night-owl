@@ -1,9 +1,12 @@
 """Only one pipeline command at a time, shown with real processes on the made-up trial data."""
 
 import errno
+import importlib.util
+import runpy
 import subprocess
 import sys
 import time
+import types
 
 import pytest
 
@@ -222,6 +225,14 @@ def test_a_drive_that_cannot_lock_is_not_mistaken_for_a_busy_pipeline(tmp_path, 
         pytest.fail("ran without a lock")
 
 
+def test_the_module_can_be_run_as_a_program(monkeypatch):
+    """The last line of the module passes the command on, and the result back to the shell."""
+    monkeypatch.setattr(sys, "argv", ["pipeline", "everything"])  # refused before any work
+    with pytest.raises(SystemExit) as stopped:
+        runpy.run_path(pipeline.__file__, run_name="__main__")
+    assert stopped.value.code == 2
+
+
 def test_a_wrong_command_line_does_not_need_the_lock(commands):
     with one_at_a_time(commands / "data" / LOCK):
         assert pipeline.main(["everything"]) == 2
@@ -230,3 +241,45 @@ def test_a_wrong_command_line_does_not_need_the_lock(commands):
 def test_the_first_run_creates_the_data_folder(tmp_path):
     with one_at_a_time(tmp_path / "data" / LOCK):
         assert (tmp_path / "data" / LOCK).exists()
+
+
+# --- Linux and macOS ---------------------------------------------------------------------------
+# The lock there is another system call. These tests run it on any computer with a stand-in for
+# `fcntl`, and show that it is asked for the right thing.
+
+
+@pytest.fixture
+def linux(monkeypatch):
+    """A second copy of the module, loaded as if on Linux, and the calls that it makes."""
+    calls = []
+    fcntl = types.ModuleType("fcntl")
+    fcntl.LOCK_EX, fcntl.LOCK_NB, fcntl.LOCK_UN = 2, 4, 8
+    fcntl.flock = lambda file, operation: calls.append(operation)
+    monkeypatch.setitem(sys.modules, "fcntl", fcntl)
+    monkeypatch.setattr(sys, "platform", "linux")
+    spec = importlib.util.spec_from_file_location("lock_on_linux", lock.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module, fcntl, calls
+
+
+def test_linux_locks_without_waiting_and_unlocks_after_an_error(linux, tmp_path):
+    module, _, calls = linux
+    with pytest.raises(KeyError), module.one_at_a_time(tmp_path / LOCK):
+        assert calls == [2 | 4]  # alone, and without waiting
+        raise KeyError
+    assert calls == [2 | 4, 8]
+
+
+def test_linux_says_when_another_command_is_running(linux, tmp_path):
+    module, fcntl, _ = linux
+
+    def taken(file, operation):
+        raise BlockingIOError(errno.EAGAIN, "taken")
+
+    fcntl.flock = taken
+    with (
+        pytest.raises(module.AlreadyRunningError, match=BUSY),
+        module.one_at_a_time(tmp_path / LOCK),
+    ):
+        pytest.fail("two holders at once")

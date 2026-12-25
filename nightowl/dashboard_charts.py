@@ -1,0 +1,110 @@
+"""Charts of the dashboard pages. They only draw: every number and label is given to them.
+
+Night is blue and day is orange, as in the M2 charts. Each chart has one scale, and every bar
+starts at zero and carries its value. Text and grid colours are left to Streamlit, so that the
+charts can be read in light and in dark mode.
+"""
+
+import plotly.graph_objects as go
+
+from nightowl import dashboard
+from nightowl.charts import BAR, NIGHT
+
+DAY = "#e0631f"  # darker than the orange of M2, to stand out more on white
+LOSS = "#d6336c"
+MIXED = "#7a7f87"
+ZERO = {"color": MIXED, "width": 1.5}
+# Nothing to zoom: a finger that scrolls past a chart must not change it.
+LAYOUT = {"margin": {"l": 10, "r": 10, "t": 30, "b": 10}, "dragmode": False}
+CONFIG = {"displayModeBar": False}
+
+
+def colour(hours: str) -> str:
+    """Night is blue and day is orange. Both together are grey."""
+    if hours == dashboard.ALL_HOURS:
+        return MIXED
+    return DAY if hours == dashboard.DAY or hours in dashboard.DAY_HOURS else NIGHT
+
+
+def steps(names: list[str], values: list[float], texts: list[str], total: str) -> go.Figure:
+    """What is earned, what is taken off, and what is left. The last bar is the total."""
+    fig = go.Figure(
+        go.Waterfall(
+            x=[*names, total],
+            y=[*values, sum(values)],
+            measure=[*["relative"] * len(values), "total"],
+            text=texts,
+            textposition="outside",
+            cliponaxis=False,
+            increasing={"marker": {"color": NIGHT}},
+            decreasing={"marker": {"color": LOSS}},
+            totals={"marker": {"color": MIXED}},
+            connector={"line": {"color": MIXED, "width": 1}},
+            hovertemplate="%{x}: %{text}<extra></extra>",
+        )
+    )
+    fig.add_hline(y=0, line=ZERO)
+    fig.update_layout(height=320, **LAYOUT, waterfallgap=0.45, showlegend=False)
+    fig.update_yaxes(visible=False, range=_room([0, values[0], sum(values)]))
+    return fig.update_xaxes(showgrid=False)
+
+
+def bars(
+    names: list[str], values: list[float | None], texts: list[str], colours: list[str]
+) -> go.Figure:
+    """One bar for each name, longest names on the left. A missing value shows its word."""
+    fig = go.Figure(
+        go.Bar(
+            x=[0.0 if value is None else value for value in values],
+            y=names,
+            orientation="h",
+            marker={"color": colours, **BAR},
+            text=texts,
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="%{y}: %{text}<extra></extra>",
+        )
+    )
+    known = [value for value in values if value is not None]
+    fig.add_vline(x=0, line=ZERO)
+    fig.update_layout(height=90 + 38 * len(names), **LAYOUT, bargap=0.4)
+    fig.update_xaxes(visible=False, range=_room([0, *known]))
+    return fig.update_yaxes(autorange="reversed", type="category", automargin=True, showgrid=False)
+
+
+def weekly(
+    weeks: list[int], values: list[float | None], texts: list[str], colour: str, title: str
+) -> go.Figure:
+    """One value for each week. A missing week leaves a gap in the line.
+
+    The scale always includes zero, so that a small change does not look large.
+    """
+    known = [n for n, value in enumerate(values) if value is not None]
+    ends = {known[0], known[-1]} if known else set()
+    fig = go.Figure(
+        go.Scatter(
+            x=weeks,
+            y=values,
+            text=[text if n in ends else "" for n, text in enumerate(texts)],
+            customdata=texts,
+            textposition="top center",
+            cliponaxis=False,
+            mode="lines+markers+text",
+            connectgaps=False,
+            line={"color": colour, "width": 2},
+            marker={"size": 8},
+            hovertemplate="Week %{x}: %{customdata}<extra></extra>",
+        )
+    )
+    if any(values[n] < 0 for n in known):
+        fig.add_hline(y=0, line={**ZERO, "dash": "dash"})
+    fig.update_layout(height=320, **LAYOUT, showlegend=False)
+    fig.update_xaxes(title_text="Week", dtick=1, range=[weeks[0] - 0.5, weeks[-1] + 0.5])
+    return fig.update_yaxes(title_text=title, automargin=True, rangemode="tozero")
+
+
+def _room(ends: list[float]) -> list[float]:
+    """A range that leaves space for the labels at both ends of the bars."""
+    low, high = min(ends), max(ends)
+    space = 0.28 * ((high - low) or 1)
+    return [low - space if low < 0 else 0, high + space]

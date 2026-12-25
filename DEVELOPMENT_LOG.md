@@ -2,6 +2,23 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 25 December 2026: three dashboard pages (Stage 3, Phase 2)
+
+- Built the Overview, Explore and Official answers pages. To open them: `.venv\Scripts\streamlit run streamlit_app.py`, then http://localhost:8501. They read grouped results from `outputs/` and never the orders.
+- The filters change the Explore page only. The 12 answers are shown word for word as approved, each with its definition, its numbers and its SQL.
+- All 1,807 tests pass (1,589 before), and every line of code runs in them. The two lines that no test reached before now have one.
+- Full coverage was not enough. In three rounds a reviewer planted 27 errors, and 21 got past the tests of that moment, such as "Night" and "Day" swapped in a table heading. After more tests, all 99 errors we planted are noticed, and all of the reviewer's.
+- Five AI reviewers took part: data, code, privacy and security, usability, and tests. The data reviewer compared all 22,440 filter combinations and found no wrong number. The high findings were one piece of advice that could not be followed, and gaps in the tests. They are fixed and were checked again. What is left is in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md).
+- No earlier output changed. Nothing is committed or published.
+
+## 25 December 2026: the dashboard's data (Stage 3, Phase 1)
+
+- Added the `dashboard` command. It writes `outputs/dashboard.json`, the grouped totals behind the four filters. Definitions, privacy rules, evidence and limits are in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md). The pages came in Phase 2.
+- All 22,440 combinations of filters match a separate count from single orders. Python and SQL agree on every row, and the totals add up to the M2, M3 and M4 results.
+- A minimum of 20 customers did not protect small groups. The rules now also look at the customers behind each figure and at what can be worked out.
+- Four AI reviewers found no wrong number. Their medium findings were gaps in checks and tests, and one wrong sentence. All are fixed, and three of them checked the fixes.
+- All 47 checks and 1,589 tests pass (1,459 before), with 99% of the code covered. No earlier output changed. Nothing is committed or published.
+
 ## 24 December 2026: which fee works in which city
 
 - Added the `decision` command (D21 to D23). Results, limits and evidence are in [Free or ₹25, City by City](docs/reports/2026-12-24-fee-decision.md).

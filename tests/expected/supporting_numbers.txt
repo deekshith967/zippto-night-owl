@@ -1,0 +1,57 @@
+Question 1
+Delivered orders
+316,981
+
+Question 2
+City rank|City|GMV|Refunds|Net GMV
+1|Bengaluru|₹3,27,68,928.70|₹6,45,156.96|₹3,21,23,771.74
+2|Mumbai|₹2,97,50,190.00|₹5,86,162.51|₹2,91,64,027.49
+3|Gurugram|₹1,73,51,666.92|₹3,34,294.26|₹1,70,17,372.66
+4|Hyderabad|₹1,71,33,019.82|₹3,17,167.30|₹1,68,15,852.52
+
+Question 3
+Night orders|All orders|Night share %
+29,343|173,726|16.89%
+
+Question 4
+Period|Orders|GMV|Average order value
+night|29,343|₹1,39,40,154.26|₹475.08
+day|144,383|₹8,30,63,651.18|₹575.30
+
+Question 5
+Period|Orders|On time orders|On time %
+night|29,343|23,566|80.31%
+day|144,383|96,136|66.58%
+
+Question 6
+Period|Basis|Orders|Contribution before store cost|Night store cost|Margin per order|Margin per order, minus 22% of refunds|Margin per order, minus all refunds
+night|after night store cost|29,343|₹14,29,286.57|₹20,60,800.00|-₹21.52|-₹24.36|-₹34.44
+day|before store costs|144,383|₹1,40,30,313.76|Unknown|₹97.17|₹94.88|₹86.76
+
+Question 7
+Margin rank|City|Orders|Margin|Margin per order
+1|Hyderabad|5,061|-₹2,63,896.17|-₹52.14
+2|Gurugram|5,239|-₹2,65,379.95|-₹50.65
+3|Mumbai|8,973|-₹84,421.58|-₹9.41
+4|Bengaluru|10,070|-₹17,815.72|-₹1.77
+
+Question 8
+Repeat rate %
+85.72%
+
+Question 9
+Period|GMV|Refunds|Refund rate %|Rate by refund time %
+night|₹1,39,40,154.26|₹3,78,998.28|2.72%|3.63%
+day|₹8,30,63,651.18|₹15,03,782.75|1.81%|1.66%
+
+Question 10
+Raw rows|Different order IDs|Duplicate rows|If tests removed first|Exact copies only
+340,249|336,547|3,702|3,685|1,133
+
+Question 11
+UTC rows
+102,224
+
+Question 12
+Free users|Free night orders|Free orders per user|Control users|Control night orders|Control orders per user|Lift %
+21,098|15,754|0.7467|20,902|13,589|0.6501|14.85%

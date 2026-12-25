@@ -55,6 +55,11 @@ These files show results for the 12 official questions. They are preliminary, an
 | `nightowl/targets.py`, `tests/test_real_data.py` and `tests/test_fee_decision_pipeline.py` | City results, conversion and contribution over time | 6 and 12 | The city results commit |
 | `nightowl/fee_decision.py`, `nightowl/fee_decision_checks.py`, `sql/checks/fee_decision.sql` and `tests/test_fee_decision.py` | The method, without results. The tests use made-up data | 12 | The city results commit |
 | `DEVELOPMENT_LOG.md` and `docs/ai_log.md` | City results in words | 6 and 12 | The city results commit |
+| `outputs/dashboard.json` | All tables | 1, 3 to 8, 10 and 11. The groups also bear on 12 | The dashboard commit |
+| `docs/reports/2026-12-25-dashboard-data.md`, `nightowl/targets.py` and `tests/test_dashboard_real.py` | Numbers of rows and hidden rates. The targets repeat three repeat rates | 8 | The dashboard commit |
+| `nightowl/dashboard.py`, `dashboard_data.py`, `dashboard_checks.py`, `disclosure.py`, `sql/checks/dashboard.sql`, `tests/test_dashboard.py` and `tests/test_dashboard_data.py` | The method, without results. The tests use made-up data | None | The dashboard commit |
+| `app_pages/`, `streamlit_app.py`, `.streamlit/config.toml`, `nightowl/dashboard_views.py` and `nightowl/dashboard_charts.py` | The pages. One heading names the two cities that lose the most. The other results come from `outputs/` | 7 | The dashboard commit |
+| `tests/expected/`, `tests/test_app_pages.py` and `tests/test_dashboard_views.py` | The full text of two pages and the numbers behind every answer | All 12 | The dashboard commit |
 | `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | The M4 commit |
 | `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | The M4 commit |
 
@@ -72,9 +77,10 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 |---|---|
 | No raw, processed or audit file has ever been committed | Confirmed for all commits |
 | No real order or customer ID appears in a committed file | Documents, code and outputs checked, M4 included: none. The IDs in `tests/` are low numbers in the same form, so many equal a real ID by coincidence. The data beside them is made up. Before publishing, say so in `tests/` or change their form |
-| The competition's terms allow publishing results from this dataset (O4) | **Open.** The dataset's own README states no terms. `answers.csv` and `answers.json` also copy the official question wording |
-| Smallest group size that is safe to publish (O5) | **Open** |
-| Published dashboard data is aggregated only (D11) | To check when it exists |
+| The competition's terms allow publishing results from this dataset (O4) | **Open. Only the organisers can answer it, and grouped results are not assumed to be allowed.** The dataset's own README states no terms. `answers.csv` and `answers.json` also copy the official question wording |
+| Smallest group size that is safe to publish (O5) | **Open.** Rules are proposed and tested in the [report on the dashboard's data](reports/2026-12-25-dashboard-data.md). They are in use on this computer. Publishing them needs the owner's approval |
+| Published dashboard data is aggregated only (D11) | Confirmed for `outputs/dashboard.json`: totals and rounded rates, no IDs except those of stores. The three pages were checked too. They never give the number of customers behind a repeat rate |
+| Number of night customers and of repeat customers (question 8) | **Open.** The pages leave them out, but `answers.json` and `reconciliation.md` hold both. The first is also in `eda.json`, the design document, the M4 plan and the M2 and M4 reports. Decide before publishing |
 
 ## 5. Known limit on the M2 ranges
 
@@ -82,8 +88,9 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 
 ## 6. Software
 
-- [ ] **Required before publication: stop `clean` from logging database error text.** The other four commands hide the text of a library error that may quote a customer's row. `clean` still logs it word for word, so a failed run could print a row on the screen or in a saved log. Nothing in the repository contains such text. Not fixed in M4, because `clean` belongs to M1. The fix is to use `_without_rows` in `_clean_command` too, with a test.
+- [ ] **Required before publication: stop `clean` from logging database error text.** The other five commands hide the text of a library error that may quote a customer's row. `clean` still logs it word for word, so a failed run could print a row on the screen or in a saved log. Nothing in the repository contains such text. Not fixed in M4, because `clean` belongs to M1. The fix is to use `_without_rows` in `_clean_command` too, with a test.
 - [ ] Pin indirect dependencies.
+- [ ] Before the dashboard is hosted: `address` and `allowedHosts` in `.streamlit/config.toml` allow this computer only. Change them for the host, and keep the limit on uploads, the hidden error details and no usage statistics.
 - [ ] Check all dependencies for known vulnerabilities.
 
 ## 7. Final check before going public

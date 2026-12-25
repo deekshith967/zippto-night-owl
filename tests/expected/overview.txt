@@ -1,0 +1,81 @@
+Does night delivery pay for itself?
+
+No. It lost ₹6,31,513 in its first eight weeks.
+
+A night order earned **₹48.71** after rider and packaging, but the night stores cost **₹70.23** per order. So each night order **lost ₹21.52**.
+
+Weeks 9 to 16, 28 September to 22 November 2026. Night is 00:00 to 03:59. These figures are fixed and match the official answers.
+
+[Night orders] 29,343
+
+[Night share of all orders since launch] 16.89%
+
+[Contribution per order, before store costs] ₹48.71
+
+[Contribution per order, after night store cost] -₹21.52
+
+Why nights lose money
+
+- **Direct contribution** is what an order earns before any store cost: 22% of the order value after discounts, plus the delivery fee, minus rider and packaging.
+- **Night store cost** is ₹2,300 for every night store on every night, however many orders come in. More orders per store would spread it further.
+- **Refunds are not deducted,** as in the official answer. If Zippto bore all of them, a night order would lose ₹34.44.
+
+Gurugram and Hyderabad lose the most per order
+
+Contribution per night order after night store cost.
+
+- Bengaluru: Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks.
+- Hyderabad is ₹1.49 per order below Gurugram, the next lowest. The 95% range for Hyderabad minus Gurugram is -₹6.14 to ₹3.16. It includes zero, so Hyderabad has the lowest figure but is not proven to be worse than Gurugram.
+
+The loss from week to week
+
+All cities, contribution per night order after night store cost.
+
+(All metrics by week, as a table)
+
+Week|Delivered orders|GMV|Average order value|Direct contribution per order, before store costs|Contribution per order after night store cost|On-time %|Repeat rate
+9|3,946|₹18,50,450|₹468.94|₹46.32|-₹18.96|80.77%|20.5%
+10|3,766|₹18,10,533|₹480.76|₹49.31|-₹19.09|80.03%|17.3%
+11|3,791|₹17,96,407|₹473.86|₹48.53|-₹19.42|80.32%|19.8%
+12|3,560|₹16,86,686|₹473.79|₹48.54|-₹23.82|80.42%|16.9%
+13|3,538|₹16,82,837|₹475.65|₹49.09|-₹23.72|80.55%|16.9%
+14|3,637|₹17,37,780|₹477.81|₹49.42|-₹21.40|80.51%|17.7%
+15|3,567|₹16,86,726|₹472.87|₹48.62|-₹23.60|79.93%|18.7%
+16|3,538|₹16,88,736|₹477.31|₹50.08|-₹22.73|79.93%|17.3%
+
+Each week counts only the orders of that week, so these repeat rates are usually lower than the rate for all the weeks together. They cannot be averaged.
+
+Night beside day
+
+Measure|Night|Day
+Delivered orders|29,343|1,44,383
+GMV (value before discounts and refunds)|₹1,39,40,154|₹8,30,63,651
+Average order value|₹475.08|₹575.30
+Direct contribution per order, before store costs|₹48.71|₹97.17
+Contribution per order after night store cost|-₹21.52|Unknown
+Delivered within the promised minutes|80.31%|66.58%
+Refunded value, % of GMV|2.72%|1.81%
+
+- **Compare the contributions before store costs only.** The data has no day store cost. It is unknown, not zero, so nobody can say from this data what a day order finally earns.
+- Night orders are promised in 15 minutes and day orders in 10, so the two figures measure different promises.
+- **Night customers come back:** 85.72% of customers with a night order placed two or more night orders in these eight weeks. Eight weeks are too short to call it a habit.
+
+Free night delivery brought more orders and less money
+
+Per user in the experiment|Free delivery|₹25 fee|Difference|95% range of the difference
+Night orders per user|0.747|0.650|0.097|0.067 to 0.126
+Night contribution per user, before store cost|₹27.82|₹40.30|-₹12.48|-⁠₹14.16 to -⁠₹10.80
+
+- Users were split at random between free night delivery and a ₹25 fee. Both ranges leave out zero, so chance alone is an unlikely explanation.
+- **This compares two fees.** It does not show what would have happened without night delivery.
+
+What these figures cannot tell
+
+- Day store cost is not in the data, so full day profit is unknown.
+- The ₹2,300 is one figure for every store. Real costs probably differ.
+- What happened to refunded goods, and the cost of cancelled orders, are unknown.
+- About 54% of night orders had free delivery because of the experiment. The night margin is for this mix, not for either delivery fee alone.
+- Eight weeks cannot show seasonal effects.
+- Customers chose when to order and cities differ in many ways. These comparisons describe; they do not prove causes.
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.
