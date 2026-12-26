@@ -1,6 +1,6 @@
 # The Dashboard's Data
 
-**Date:** 25 December 2026. **Dataset:** v1.1, raw files unchanged. **Status:** Stage 3, Phases 1 and 2. Three pages use this data. Everything is local, and nothing has been published.
+**Date:** 25 December 2026. **Dataset:** v1.1, raw files unchanged. **Status:** Stage 3, Phases 1, 2 and B. Three of the nine pages use this data: Overview, Explore and Data quality. Everything is local, and nothing has been published.
 
 This describes the new file behind the filters, [dashboard.json](../../outputs/dashboard.json): what is in it, how each metric is calculated, what was checked, and what a reader could still learn about small groups.
 
@@ -115,33 +115,63 @@ All medium findings are fixed. While testing the fixes, we found and closed one 
 
 Two low points of Phase 1 were left open: an unexpected error was shown in full, and a read-only `dashboard.json` blocked later runs. Both were fixed on 25 December, see [below](#fixes-after-the-audit).
 
-## The three pages
+## The nine pages
 
 | Page | What it shows | Filters |
 |---|---|---|
-| Overview | The result of the first eight weeks and why, and the delivery fee experiment with its limits | None |
+| Overview | The result of the first eight weeks and why, the result by city, hour and fee, and the experiment in short | None |
+| Decision | The recommendation to the CFO, its conditions and its limits | None |
+| Unit economics | From order value to contribution, night and day, and by city and hour | None |
+| Cities and fee | What each city would have earned with free delivery and at ₹25, with ranges and both refund views | None |
+| Experiment | Free delivery against ₹25: results, fade by week, who ordered, and limits | None |
 | Explore | Every metric for any choice of filters, by week and side by side | City, hours, weeks, experiment group |
 | Official answers | The 12 answers with definitions, numbers, SQL and a CSV file | None |
+| Data quality | How the raw rows became the orders used, what was checked and found clean, and what the checks cannot show | None |
+| AI judgment | How AI was used, who checked what, what it got wrong, and what it did not establish | None |
 
 To open them: `.venv\Scripts\streamlit run streamlit_app.py`, then http://localhost:8501.
 
-**Checked:** a data reviewer worked out the Explore values for all 22,440 combinations again and found 0 differences. Tests open the pages without a browser, with every pair of filter values at least once. The look was checked in a real browser, on a desktop and a phone width, in light and dark mode.
+To run the tests: use Python 3.13, make an environment with `py -3.13 -m venv .venv`, and install the tools with `.venv\Scripts\python -m pip install -r requirements-dev.txt`. `.venv\Scripts\python -m pytest tests/test_app_pages.py` runs the tests of the pages, and `.venv\Scripts\python -m pytest` runs everything. Everything takes long, because it includes simulations and whole runs of the pipeline. The tests on the full data need the supplied files in `data/raw`, and are skipped without them. Use a Git clone: in a folder without Git, such as a downloaded ZIP file, four tests fail because they ask Git which result files it keeps.
+
+**Checked:** a data reviewer worked out the Explore values for all 22,440 combinations again and found 0 differences. Tests open the pages without a browser, with every pair of filter values at least once. The look was checked in a real browser, on a desktop and a phone width, in light and dark mode. All 3,201 tests pass.
 
 **Known limits of the pages:**
 
 - A repeat rate of exactly 86.0% is shown as 86%, like one that is rounded to a whole percent. The file does not say which of the two it is. The Explore page explains this.
 - The question numbers in the summary table are not links.
 - On a phone, the list of pages is behind the ">>" sign. That is how Streamlit works.
-- Use with a keyboard or a screen reader was not tried. The charts have a text with every value.
+- Use with a screen reader was not tried. With a keyboard, only the menu was tried. The charts have a text with every value.
 - No automatic test uses a real browser. The first slider for weeks broke only there, and was found by hand.
 - An empty file can still be sent to the server by a program on this computer. Any file with content is refused.
 - The software packages were not checked for known vulnerabilities.
+- On a phone, Streamlit marks up the list of pages in a way that some screen readers may read badly, and wide tables can be moved sideways by touch but not with a keyboard. Neither can be changed here.
+
+## To approve new results
+
+The app shows only the ten result files that were approved. Their SHA-256 values stand in `nightowl/approved.py`. A file that was changed, is missing or was added stops the app, even if somebody has also changed the manifest. Only line ends of Windows make no difference, because Git may write them. Four names are ignored, because no page reads them: the local review page `m2_review.html`, and `desktop.ini`, `Thumbs.db` and `.DS_Store`, which Windows and macOS add.
+
+**A refusal is not a reason to change the values.** First find out what changed. `.venv\Scripts\python -m nightowl.approved` compares the files and changes nothing. If nobody meant to change the results, get the approved files back from Git.
+
+If the results are meant to change, for example after a new decision or a correction in the code:
+
+1. The owner approves the reason first, as a decision in `DECISIONS.md`. Copy the ten old files to a place outside the project.
+2. The commands compare their results with numbers written in the code (`nightowl/targets.py` and `ExpectedCounts` in `nightowl/config.py`), and stop without writing anything if one differs. Work out the new values without the pipeline, for example with SQL. The owner approves them, and only then are they corrected there. If a calculation changes, the matching query in `sql/` or `sql/checks/` must change too, because the commands compare Python with SQL.
+3. Run the six commands of the pipeline in order. Then run `sql/run.py` and compare its 12 answers with `outputs/answers.csv` by hand: it only prints them.
+4. Compare the new files with the old ones. Every difference must follow from the reason. A change in the calculating code or a query always changes `manifest.json`, even if no number changes. `dashboard.json` is one long line: write both versions with one value per line first (`.venv\Scripts\python -m json.tool old.json old.txt`), and then use `git diff --no-index old.txt new.txt`.
+5. The owner approves the new files.
+6. Run `.venv\Scripts\python -m nightowl.approved`. For each file that was meant to change, copy the new value into `nightowl/approved.py` by hand. No program does this, and none may.
+7. Correct the sentences of the pages and the expected values in `tests/` that the new numbers make wrong, and run all tests. If this needs a change in calculating code, start again at step 3.
+8. Commit the results, the values and the decision together.
+
+The app compares the files when it reads them: at the start, and after one of the ten or a query has changed. A file that is added while the app runs is noticed at the next reading. No page reads such a file.
+
+Somebody who can change the code can also change these values. The history in Git shows it.
 
 ## Fixes after the audit
 
 An audit of this dashboard found several problems. The five in this table were approved for fixing before more pages are built, and are fixed. No official answer and no M1 to M4 result changed.
 
-Still open: the pages give no recommendation and no projection for one fee. "Why nights lose money" does not mention rider cost or the waived fee. The repeat rate of question 8 also counts two orders in one night. There is no README yet.
+Left open at that time: a recommendation, a projection for one fee, and rider cost and waived fees under "Why nights lose money". The six pages added later the same day cover them. Still open: the repeat rate of question 8 also counts two orders in one night, and there is no README yet.
 
 | Problem | Cause | Now |
 |---|---|---|
@@ -155,10 +185,14 @@ Still open: the pages give no recommendation and no projection for one fee. "Why
 
 **What the app checks before it shows a number:** the origin and content of each file, every row and column that must be there, possible values, the 12 answers against their own numbers, numbers that stand in more than one file, and whether the fixed sentences still fit.
 
-**What it cannot do:**
+**What it cannot do:** since 26 December, any change to an approved file is refused (see [above](#to-approve-new-results)). So the limits below about numbers matter when new results are approved, and not afterwards.
 
-- The manifest finds accidents, not forgery. Somebody who edits a result and also writes its new hash into the manifest can still change a few figures, such as a repeat rate.
+- The manifest finds accidents, not forgery. Without the approved values, somebody who edits a result and also writes its new hash into the manifest could change a few figures, such as a repeat rate.
 - If only the cleaning code changes and `clean` is not run again, the later results are recorded as made by the new code. `dq_summary.json` does not say which code made it, and that file is an approved M1 output.
 - If a run is killed and newer result files are then copied in by hand, the next command puts the older set back.
-- With other data, all six commands can pass and the app can still refuse, because a sentence on a page no longer fits.
+- With other data, all six commands can pass and the app can still refuse, because a sentence on a page no longer fits. A few checks of the ranges use approximations that hold for these results. With other data, they could refuse a correct one.
+- The app cannot work a 95% range out from single orders again. It checks that the value stands in the middle and that the width fits the standard error beside it. For the main results it also checks that the p-value fits. No standard error is saved for the cities, so their ranges are compared with each other and with that of the experiment: one that is about a fifth too wide or too narrow is noticed. Numbers that are all wrong in the same way would pass. The ends of the weekly gain in percent are only checked roughly: an error of a full point is noticed, a smaller one may not be. (Until 26 December this said that the width cannot be checked. That was wrong.)
+- A repeat rate that is off by a few points can pass. The app can only compare a rate with those of the two groups, and about 4% of the shown rates have no such pair. Tests compare all rates with the supplied files.
+- The numbers by hour of the day are compared with a second result file only for weeks 9 to 16 together, because no file has the earlier weeks.
+- Columns that no page shows are not all checked by the app. They are checked when the commands make them.
 - The ranges of the four measures and of the 16 weekly differences are not widened for looking at several at once. The page says so for the four measures.

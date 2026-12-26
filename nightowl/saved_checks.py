@@ -46,6 +46,7 @@ from nightowl.dashboard_experiment import Experiment
 from nightowl.dashboard_experiment import check_words as check_experiment_words
 from nightowl.manifest import MANIFEST_FILE, content_hash, differences, entries_in, queries_hash
 from nightowl.model import EXPERIMENT_GROUPS
+from nightowl.saved_words import WordsNoLongerFit, require
 
 Row = dict[str, Any]
 Answers = dict[int, Row]
@@ -421,6 +422,7 @@ def _weeks_agree(experiment: dict[str, list[Row]], decision: dict[str, list[Row]
     _require(
         list(weekly) == [f"week {week}" for week in NIGHT_WEEKS], "experiment.json: other weeks"
     )
+    _fade_fits(experiment)
     effects = {row["metric"]: row for row in experiment["effects"]}
     over_time = {(row["measure"], row["period"]): row for row in decision["over_time"]}
     ends = {
@@ -453,6 +455,70 @@ def _weeks_agree(experiment: dict[str, list[Row]], decision: dict[str, list[Row]
         )
     for row in over_time.values():
         _check_difference("fee_decision.json", row, "value")
+    _periods_fit(experiment, decision)
+
+
+def _periods_fit(experiment: dict[str, list[Row]], decision: dict[str, list[Row]]) -> None:
+    """The halves are those of the test of the fade, and users who ordered are counted once."""
+    problem = "fee_decision.json: the periods do not fit"
+    found = {(row["measure"], row["period"]): row for row in decision["over_time"]}
+    ordered = "ordered at night in the period"
+    so_far = "had ordered at night by the end of the period"
+    [drop], weeks = experiment["novelty"], [f"week {week}" for week in NIGHT_WEEKS]
+    pairs = []
+    for side in ("free", "control"):
+        value = f"{side}_value"
+        for half, period in (("early", "weeks 9 to 12"), ("late", "weeks 13 to 16")):
+            orders = found["night orders per user", period][value]
+            pairs.append((f"orders per user, {period}", orders, drop[f"{side}_{half}_per_user"]))
+        # In the first week, both ways to count are the same.
+        first = weeks[0]
+        pairs.append(
+            (f"first orders, {first}", found[so_far, first][value], found[ordered, first][value])
+        )
+        # The same users, counted as a period and as "so far".
+        for last, period in (("week 12", "weeks 9 to 12"), ("week 16", "weeks 9 to 16")):
+            pairs.append(
+                (f"first orders, {last}", found[so_far, last][value], found[ordered, period][value])
+            )
+        grown = [found[so_far, week][value] for week in weeks]
+        _require(grown == sorted(grown), f"{problem}: first orders become fewer")
+        for week, total in zip(weeks, grown, strict=True):
+            _require(
+                found[ordered, week][value] <= total + RATIO_TOLERANCE,
+                f"{problem}: more users in {week} than so far",
+            )
+    _same(problem, pairs, RATIO_TOLERANCE)
+
+
+def _fade_fits(experiment: dict[str, list[Row]]) -> None:
+    """Each weekly lift, and the drop between the halves, is what the weeks give."""
+    users = {row["experiment_group"]: row["users"] for row in experiment["groups"]}
+    weekly, [drop] = experiment["weekly"], experiment["novelty"]
+    pairs = []
+    for row in weekly:
+        week = f"week {row['week']}"
+        lift = 100 * row["difference"] / row["control_per_user"]
+        pairs.append((f"the lift of {week}", row["lift_pct"], lift))
+        inside = row["lift_low"] <= row["lift_pct"] <= row["lift_high"]
+        _require(inside, f"experiment.json: the lift of {week} is outside its range")
+        for group, side in (("free_delivery", "free"), ("control", "control")):
+            each = row[f"{side}_orders"] / users[group]
+            pairs.append((f"orders per user, {week}", row[f"{side}_per_user"], each))
+    for half, rows in (("early", weekly[:4]), ("late", weekly[4:])):
+        for side in ("free", "control"):
+            name = f"{side}_{half}_per_user"
+            pairs.append((name, drop[name], sum(row[f"{side}_per_user"] for row in rows)))
+    early, late = (
+        drop[f"free_{half}_per_user"] - drop[f"control_{half}_per_user"]
+        for half in ("early", "late")
+    )
+    pairs.append(("the drop", drop["difference"], early - late))
+    _require(
+        drop["low"] <= drop["difference"] <= drop["high"],
+        "experiment.json: the drop is outside its range",
+    )
+    _same("experiment.json: the weeks do not give", pairs, RATIO_TOLERANCE)
 
 
 def _check_difference(file: str, row: Row, suffix: str) -> None:
@@ -462,6 +528,230 @@ def _check_difference(file: str, row: Row, suffix: str) -> None:
     inside = row["low"] <= row["difference"] <= row["high"]
     same = _close(row["difference"], difference, RATIO_TOLERANCE)
     _require(same and inside, f"{file}: the difference of {name} does not fit its numbers")
+
+
+# --- Costs by city and hour, and the projections -----------------------------------------------
+
+BUILD_UP = ("gmv", "discount", "goods_margin", "delivery_fee", "rider_cost", "packaging_cost")
+SCENARIOS = {"control": "everyone pays ₹25", "free_delivery": "everyone free"}
+TODAY = "today's mix"
+NIGHTS = 7 * len(NIGHT_WEEKS)
+# Each way to count refunds, with the columns that hold the same result in the other files.
+REFUND_VIEWS = {
+    "official": ("margin", "margin_per_order"),
+    "after 22% of refunds": ("margin_after_22pct_refunds", "after_22pct_refunds_per_order"),
+    "after all refunds": ("margin_after_100pct_refunds", "after_100pct_refunds_per_order"),
+}
+
+
+def check_economics(
+    tables: Tables,
+    answers: Answers,
+    economics: dict[str, list[Row]],
+    experiment: dict[str, list[Row]],
+    decision: dict[str, list[Row]],
+) -> None:
+    """unit_economics.json and the projections agree with the answers, Explore and M4."""
+    _build_up_agrees(answers, economics)
+    _hours_agree(tables, economics)
+    _break_even_agrees(tables, economics)
+    _projections_agree(economics, experiment, decision)
+
+
+def _same(problem: str, pairs: list[tuple[str, float, float]], tolerance: float) -> None:
+    for name, found, saved in pairs:
+        _require(_close(found, saved, tolerance), f"{problem}: {name}")
+
+
+def _build_up_agrees(answers: Answers, economics: dict[str, list[Row]]) -> None:
+    """Every row adds up, and night, day and the cities are those of the official answers."""
+    [night] = economics["night_total"]
+    periods, cities = _by(economics["period"], "period"), _by(economics["night_by_city"], "city")
+    _require(list(periods) == [DAY, NIGHT], "unit_economics.json: other periods")
+    _require(set(cities) == set(CITIES), "unit_economics.json: other cities")
+    hours = economics["night_by_city_hour"]
+    for row in [night, *periods.values(), *cities.values(), *(r for r in hours if r["orders"])]:
+        _check_build_up(row)
+    totals = ("orders", *BUILD_UP, "direct_contribution")
+    pairs = [(f"night, {column}", night[column], periods[NIGHT][column]) for column in totals]
+    pairs += [
+        (f"cities, {column}", sum(row[column] for row in cities.values()), night[column])
+        for column in (*totals, "store_cost", "margin")
+    ]
+    for period, row in periods.items():
+        value, margin = (_by(answers[n]["results"], "period")[period] for n in (4, 6))
+        pairs += [
+            (f"question 4, {period}", row["orders"], value["orders"]),
+            (f"question 4, {period}", row["gmv"], value["gmv"]),
+            (
+                f"question 6, {period}",
+                row["direct_contribution"],
+                margin["contribution_before_store_cost"],
+            ),
+        ]
+    # With the direct contribution above, the first of these also fixes the store cost.
+    official = _by(answers[6]["results"], "period")[NIGHT]
+    for total, per_order in REFUND_VIEWS.values():
+        pairs.append(
+            (f"question 6, {per_order}", night[total] / night["orders"], official[per_order])
+        )
+    for city, row in _by(answers[7]["results"], "city").items():
+        pairs.append((f"question 7, {city}", cities[city]["margin"], row["margin"]))
+    _same("unit_economics.json does not agree with", pairs, TOLERANCE)
+
+
+def _check_build_up(row: Row) -> None:
+    """From the order value to the contribution, in total and per order."""
+    name = " ".join(str(row[key]) for key in ("period", "city", "hour_band") if key in row)
+    pairs = [
+        ("goods margin", row["goods_margin"], 0.22 * (row["gmv"] - row["discount"])),
+        (
+            "direct contribution",
+            row["direct_contribution"],
+            row["goods_margin"] + row["delivery_fee"] - row["rider_cost"] - row["packaging_cost"],
+        ),
+    ]
+    columns = [*BUILD_UP, "direct_contribution"]
+    if "store_cost" in row:
+        left = row["direct_contribution"] - row["store_cost"]
+        pairs.append(("margin", row["margin"], left))
+        columns += ["store_cost", "margin"]
+        for share, (total, _) in zip((0, 0.22, 1), REFUND_VIEWS.values(), strict=True):
+            pairs.append((total, row[total], left - share * row["refund_amount"]))
+            columns.append(total)
+    pairs += [
+        (column, row[f"{column}_per_order"], row[column] / row["orders"]) for column in columns
+    ]
+    _same(f"unit_economics.json does not add up, {name or 'all nights'}", pairs, TOLERANCE)
+
+
+def _hours_agree(tables: Tables, economics: dict[str, list[Row]]) -> None:
+    """Each city and hour is what the Explore page gives for the same filters."""
+    rows = economics["night_by_city_hour"]
+    hours = {(row["city"], row["hour_band"]): row for row in rows}
+    expected = set(itertools.product(CITIES, (*NIGHT_HOURS, "idle")))
+    _require(
+        len(rows) == len(expected) and set(hours) == expected,
+        "unit_economics.json: other cities or hours",
+    )
+    pairs = []
+    for (city, hour), row in hours.items():
+        if hour == "idle":  # nights on which a store had no order at all: there are none
+            pairs += [(f"{city} idle", row[column], 0) for column in ("orders", "store_cost")]
+            continue
+        shown = explore(tables, Choice(city, hour))
+        pairs += [
+            (f"{city} {hour}", row["orders"], shown.orders),
+            (f"{city} {hour}", row["direct_contribution"], shown.direct_contribution),
+            (f"{city} {hour}", row["margin"], shown.margin),
+        ]
+    for row in economics["night_by_city_week"]:
+        if row["city"] == "Bengaluru":  # the only weeks of a city that a page mentions
+            week = row["week"]
+            shown = explore(tables, Choice("Bengaluru", NIGHT, week, week))
+            pairs.append((f"week {week}", row["margin_per_order"], shown.margin_per_order))
+    _same("unit_economics.json does not agree with Explore", pairs, TOLERANCE)
+
+
+def _break_even_agrees(tables: Tables, economics: dict[str, list[Row]]) -> None:
+    """Orders per store and night, and the number that would have covered the store cost."""
+    stores = tables["store_costs"].groupby("city")["store_id"].nunique()
+    rows = _by(economics["break_even"], "city")
+    _require(set(rows) == {"All", *CITIES}, "unit_economics.json: other cities to break even")
+    earned = _by(economics["night_by_city"], "city") | {"All": economics["night_total"][0]}
+    pairs = []
+    for city, row in rows.items():
+        nights = NIGHTS * int(stores.sum() if city == "All" else stores[city])
+        direct = earned[city]["direct_contribution_per_order"]
+        pairs += [
+            (f"{city}, nights", row["store_nights"], nights),
+            (f"{city}, orders", row["orders"], earned[city]["orders"]),
+            (f"{city}, orders a night", row["orders_per_store_night"], row["orders"] / nights),
+            (f"{city}, needed", row["break_even_orders"], STORE_COST_A_WEEK / 7 / direct),
+        ]
+    covering = {city: row["store_nights_covering_cost"] for city, row in rows.items()}
+    pairs.append(("covered nights", covering.pop("All"), sum(covering.values())))
+    _same("unit_economics.json: the break-even does not fit", pairs, TOLERANCE)
+
+
+def _projections_agree(
+    economics: dict[str, list[Row]],
+    experiment: dict[str, list[Row]],
+    decision: dict[str, list[Row]],
+) -> None:
+    """Today's city results are those of M2, and the projections those of M4."""
+    rows = {(row["view"], row["scenario"], row["city"]): row for row in decision["city_results"]}
+    scenarios = (TODAY, *SCENARIOS.values())
+    expected = set(itertools.product(REFUND_VIEWS, scenarios, CITIES))
+    _require(
+        set(rows) == expected and len(decision["city_results"]) == len(expected),
+        "fee_decision.json: other cities, fees or views",
+    )
+    cities = _by(economics["night_by_city"], "city")
+    pairs = [
+        (f"{view}, {fee}, {city}", row["result"], row["contribution"] - row["night_store_cost"])
+        for (view, fee, city), row in rows.items()
+    ]
+    pairs += [
+        (f"{view}, {fee}, {city}", row["night_store_cost"], cities[city]["store_cost"])
+        for (view, fee, city), row in rows.items()
+    ]
+    pairs += [
+        (f"{view}, {TODAY}, {city}", rows[view, TODAY, city]["result"], cities[city][total])
+        for view, (total, _) in REFUND_VIEWS.items()
+        for city in CITIES
+    ]
+    for fee, city in itertools.product(scenarios, CITIES):
+        none, some, everything = (rows[view, fee, city]["result"] for view in REFUND_VIEWS)
+        lost = none - 0.22 * (none - everything)
+        pairs.append((f"22% of refunds, {fee}, {city}", some, lost))
+    network = _by(decision["network"], "scenario")
+    projected = _by(experiment["projection"], "experiment_group")
+    fees, groups = (
+        _by(table, "experiment_group") for table in (decision["fees"], experiment["groups"])
+    )
+    for group, fee in SCENARIOS.items():
+        added_up = sum(rows["official", fee, city]["result"] for city in CITIES)
+        row, result = network[fee], projected[group]["network_result"]
+        # The two ways to add up differ by the mix of the cities, and by nothing else.
+        gap = added_up - result - row["city_mix_term"]
+        pairs += [
+            (f"cities added up, {fee}", row["sum_of_cities"], added_up),
+            (f"network, {fee}", row["network_projection"], result),
+            (f"mix of cities, {fee}", gap, 0),
+            (f"fees, {group}", fees[group]["night_orders"], groups[group]["night_orders"]),
+        ]
+        inside = projected[group]["low"] <= result <= projected[group]["high"]
+        _require(inside, f"experiment.json: the projection for {group} is outside its range")
+    _same("the projections do not agree with", pairs, TOLERANCE)
+    [parts], effects = experiment["economics"], _by(experiment["effects"], "metric")
+    money = effects["night_contribution_per_user"]["difference"]
+    total = parts["from_extra_orders"] + parts["from_each_order"]
+    lift = effects["night_orders_per_user"]["lift_pct"]
+    earned = {
+        group: groups[group]["night_contribution"] / groups[group]["night_orders"]
+        for group in groups
+    }
+    extra = effects["night_orders_per_user"]["difference"] * earned["control"]
+    needed = 100 * (earned["control"] / earned["free_delivery"] - 1)
+    pairs = [
+        ("the total", parts["total_effect"], money),
+        ("the parts", total, money),
+        ("the extra orders", parts["from_extra_orders"], extra),
+        ("the orders needed", parts["break_even_lift_pct"], needed),
+        ("the lift", parts["observed_lift_pct"], lift),
+    ]
+    for group, side in (("free_delivery", "free"), ("control", "control")):
+        found = parts[f"{side}_contribution_per_order"]
+        pairs.append((f"an order, {side}", found, earned[group]))
+    _same("experiment.json: the money does not add up", pairs, RATIO_TOLERANCE)
+
+
+def _by(rows: list[Row], key: str) -> dict[str, Row]:
+    """The rows by name. A name that stands there twice would hide a row."""
+    found = {row[key]: row for row in rows}
+    _require(len(found) == len(rows), f"two rows for the same {key}")
+    return found
 
 
 def _close(one: float, two: float, tolerance: float = TOLERANCE) -> bool:
@@ -490,6 +780,5 @@ def check_words(tables: Tables, answers: Answers, experiment: Experiment) -> Non
         ),
         "the repeat rate of question 8 is 85.72%": answers[8]["answer"] == "85.72%",
     }
-    wrong = [claim for claim, holds in claims.items() if not holds]
-    _require(not wrong, f"the text of the pages does not fit: {', '.join(wrong)}")
+    require(claims, "the text of the pages does not fit", WordsNoLongerFit)
     check_experiment_words(experiment)

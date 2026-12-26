@@ -7,6 +7,7 @@ import ast
 import itertools
 import json
 import random
+import re
 import shutil
 import tomllib
 
@@ -16,9 +17,10 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from app_pages import saved as saved_module
-from nightowl import dashboard, manifest, review
+from nightowl import dashboard, manifest, review, saved_details
 from nightowl import dashboard_charts as charts
 from nightowl import dashboard_experiment as fee
+from nightowl import dashboard_margins as margins
 from nightowl import dashboard_views as views
 from nightowl.config import OUTPUT_DIR, PROJECT_ROOT, SQL_DIR
 from nightowl.dashboard import (
@@ -35,12 +37,38 @@ from nightowl.dashboard import (
     explore,
 )
 from nightowl.economics_checks import check_no_ids
-from tests.conftest import sign
+from nightowl.saved_words import WordsNoLongerFit
+from tests.conftest import approve, sign
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / views.DASHBOARD_FILE).exists(), reason="outputs/dashboard.json is missing"
 )
-OVERVIEW, EXPLORE, ANSWERS = (f"app_pages/{name}.py" for name in ("overview", "explore", "answers"))
+TITLES = {
+    "overview": "Does night delivery pay for itself?",
+    "decision": "What should Zippto do about night delivery?",
+    "economics": "What does a night order earn, and what does it cost?",
+    "cities": "Which city could cover its night stores, and at which fee?",
+    "experiment": "Did free night delivery pay off?",
+    "explore": "Explore the orders",
+    "answers": "The 12 official answers",
+    "quality": "Can the data be trusted?",
+    "ai_judgment": "How AI was used, and where it was wrong",
+}
+MENU = {
+    "overview": "Overview",
+    "decision": "Decision",
+    "economics": "Unit economics",
+    "cities": "Cities and fee",
+    "experiment": "Experiment",
+    "explore": "Explore",
+    "answers": "Official answers",
+    "quality": "Data quality",
+    "ai_judgment": "AI judgment",
+}
+PAGES = {name: f"app_pages/{name}.py" for name in TITLES}
+OVERVIEW, EXPLORE, ANSWERS = (PAGES[name] for name in ("overview", "explore", "answers"))
+DECISION, ECONOMICS, CITIES_AND_FEE = (PAGES[name] for name in ("decision", "economics", "cities"))
+EXPERIMENT, AI_JUDGMENT = PAGES["experiment"], PAGES["ai_judgment"]
 FILTERS = {
     "city": list(views.CITY_NAMES),
     "hours": list(HOURS),
@@ -79,7 +107,10 @@ def text(app: AppTest) -> str:
     """Everything that is written on the page, with tables and chart data."""
     parts = [
         str(element.value)
-        for kind in ("title", "header", "subheader", "markdown", "caption", "info", "error", "code")
+        for kind in (
+            *("title", "header", "subheader", "markdown", "caption", "info", "warning", "error"),
+            "code",
+        )
         for element in getattr(app, kind)
     ]
     parts += [f"{metric.label} {metric.value}" for metric in app.metric]
@@ -96,8 +127,10 @@ def everything(app: AppTest) -> str:
             found.append(f"[{node.label}] {node.value}")
         elif node.type == "table":
             found.append(node.value.to_csv(index=False, sep="|", lineterminator="\n").strip())
-        elif node.type in ("title", "header", "subheader", "markdown", "caption"):
+        elif node.type in ("title", "header", "subheader", "markdown", "caption", "warning"):
             found.append(node.value)
+        elif node.type == "page_link":
+            found.append(f"-> {node.proto.label}")
         elif node.type in ("selectbox", "select_slider"):
             found.append(f"<{node.label}> {node.value} {node.help}".strip())
         elif node.type == "expander":
@@ -126,14 +159,59 @@ def results():
 # --- Every page --------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("page", "title"),
-    [
-        (OVERVIEW, "Does night delivery pay for itself?"),
-        (EXPLORE, "Explore the orders"),
-        (ANSWERS, "The 12 official answers"),
-    ],
-)
+@pytest.mark.parametrize("name", PAGES)
+def test_no_level_of_the_headings_is_left_out(name):
+    """A screen reader lists them as an outline: one title, then its parts, then theirs."""
+    fixed = {"title": 1, "header": 2, "subheader": 3}
+    levels = []
+    for node in start(PAGES[name]).main:
+        if node.type in fixed:
+            levels.append(fixed[node.type])
+        elif node.type == "markdown":
+            levels += [len(marks) for marks in re.findall(r"^(#+) ", node.value, re.MULTILINE)]
+    assert levels[0] == 1 and levels.count(1) == 1 and len(levels) > 3
+    assert all(after <= before + 1 for before, after in itertools.pairwise(levels))
+
+
+def test_the_icon_of_the_browser_tab_comes_with_the_app(monkeypatch):
+    """Until the app has set one, the browser fetches the icon of the page's menu entry from Google.
+
+    So ours must be set before the menu is built, and nothing may replace it afterwards.
+    """
+    calls = []
+
+    def note(name):
+        real = getattr(st, name)
+        monkeypatch.setattr(
+            st,
+            name,
+            lambda *args, **kwargs: (calls.append((name, kwargs)), real(*args, **kwargs))[1],
+        )
+
+    note("set_page_config")
+    note("navigation")
+    assert not start(OVERVIEW).exception
+    assert [name for name, _ in calls][:2] == ["set_page_config", "navigation"]
+    icon = calls[0][1]["page_icon"]
+    assert [settings["page_icon"] for _, settings in calls if "page_icon" in settings] == [icon]
+    assert icon == PROJECT_ROOT / "assets" / "tab_icon.png"
+    start_of_file = icon.read_bytes()[:24]
+    assert start_of_file[:8] == b"\x89PNG\r\n\x1a\n"
+    assert [int.from_bytes(start_of_file[i : i + 4]) for i in (16, 20)] == [64, 64]  # pixels
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_the_browser_tab_names_the_page(monkeypatch, name):
+    given = []
+    real = st.set_page_config
+    monkeypatch.setattr(
+        st, "set_page_config", lambda **kwargs: (given.append(kwargs), real(**kwargs))
+    )
+    start(PAGES[name])
+    assert given[-1]["page_title"] == f"{MENU[name]} · Zippto Night Owl"
+
+
+@pytest.mark.parametrize(("page", "title"), [(PAGES[name], TITLES[name]) for name in PAGES])
 def test_page_opens_without_an_error_or_an_id(page, title):
     app = start(page)
     assert not app.exception and not app.error
@@ -144,12 +222,144 @@ def test_page_opens_without_an_error_or_an_id(page, title):
     assert app.caption[-1].value == FOOTER
 
 
+def test_the_menu_holds_the_nine_pages_in_order():
+    tree = ast.parse((PROJECT_ROOT / "streamlit_app.py").read_text(encoding="utf-8"))
+    calls = [
+        call
+        for call in ast.walk(tree)
+        if isinstance(call, ast.Call) and getattr(call.func, "attr", "") == "Page"
+    ]
+    found = [call.args[0].value for call in sorted(calls, key=lambda call: call.lineno)]
+    assert found == list(PAGES.values())
+    icons = [word.value.value for call in calls for word in call.keywords if word.arg == "icon"]
+    assert len(set(icons)) == 9 and all(icon.startswith(":material/") for icon in icons)
+    assert {path.name for path in (PROJECT_ROOT / "app_pages").glob("*.py")} == {
+        *(page.removeprefix("app_pages/") for page in found),
+        "saved.py",
+    }
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_page_opens_word_for_word_with_the_expected_text(name):
+    """Every sentence, tile and table. Whoever changes one must read the expected file again."""
+    expected = PROJECT_ROOT / "tests" / "expected" / f"{name}.txt"
+    text = everything(start(PAGES[name]))
+    assert text == expected.read_text(encoding="utf-8")
+    assert "{" not in text  # the name of a value in place of the value
+
+
+def hourly_tables(app: AppTest) -> list:
+    return [table for table in app.table if any("00:00 to" in str(name) for name in table.value)]
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_a_table_by_hour_never_stands_without_the_warning(name):
+    """On the Explore page the hours are a filter, and the warning is tested there."""
+    app = start(PAGES[name])
+    warnings = [warning.value for warning in app.warning]
+    assert warnings == ([margins.HOURLY_WARNING] if hourly_tables(app) else [])
+
+
+@pytest.mark.parametrize("page", [OVERVIEW, ECONOMICS])
+def test_the_warning_stands_directly_above_the_hourly_table_after_store_cost(page):
+    nodes = [node for node in start(page).main if node.type in ("warning", "table")]
+    place = next(n for n, node in enumerate(nodes) if node.type == "warning")
+    after = nodes[place + 1].value
+    assert "02:00 to 02:59" in after
+    assert after.set_index("City").loc["Mumbai", "02:00 to 02:59"].endswith("₹10.43")
+
+
+BENGALURU_TREND = ("overview", "decision", "economics")
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_the_four_rupees_of_bengaluru_never_stand_without_the_final_week(name):
+    """Approved together (D18): the trend is uncertain, and the final week improved."""
+    parts = [
+        part
+        for part in text(start(PAGES[name])).split("\n")
+        if "about ₹4 per order in the last four weeks" in part
+    ]
+    assert all("the final week improved to -\u2060₹0.67" in part for part in parts)
+    assert bool(parts) == (name in BENGALURU_TREND)
+
+
+def test_the_hours_are_on_two_pages():
+    assert len(hourly_tables(start())) == 1
+    assert len(hourly_tables(start(ECONOMICS))) == 2
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_the_gain_of_bengaluru_never_stands_without_both_refund_views(name):
+    written = text(start(PAGES[name])).replace("\u2060", "")
+    amounts = ["₹75,430", "₹46,640", "-₹55,433"]
+    shown = [amount in written for amount in amounts]
+    assert all(shown) or not any(shown)
+    assert all(shown) == (name in ("overview", "decision", "cities"))
+
+
+def test_the_refund_views_are_not_behind_a_click(results):
+    """A closed box does not count as shown."""
+    point = margins.bengaluru_point(results.margins)
+    names, _, _ = margins.interval_rows(results.margins)
+    for page in (OVERVIEW, DECISION, CITIES_AND_FEE):
+        app = start(page)
+        behind = [node.value for box in app.expander for node in box.markdown]
+        assert [m for m in app.markdown if point in m.value and m.value not in behind]
+        if page != OVERVIEW:
+            assert figures(app)[0]["y"] == [name.replace(", ", "<br>") for name in names]
+
+
+def test_the_ranges_on_two_pages_are_the_saved_ones(results):
+    names, values, ranges = margins.interval_rows(results.margins)
+    for page in (DECISION, CITIES_AND_FEE):
+        [chart] = figures(start(page))
+        assert chart["x"] == values
+        assert chart["error_x"]["array"] == [
+            high - value for value, (_, high) in zip(values, ranges, strict=True)
+        ]
+        assert chart["customdata"] == margins.interval_texts(results.margins)
+
+
+def test_the_steps_of_a_night_order_end_at_the_official_loss():
+    app = start(ECONOMICS)
+    [chart] = figures(app)
+    assert chart["x"][-1] == "After<br>store<br>cost" and chart["text"][-1] == "-₹21.52"
+    assert chart["y"][-1] == pytest.approx(sum(chart["y"][:-1]))
+    assert app.get("plotly_chart")[0].proto.alt == (
+        "Per night order: Goods margin ₹102.13, Delivery fee ₹11.58, Rider minus ₹58.00, "
+        "Packaging minus ₹7.00, Night store cost minus ₹70.23, after store cost minus ₹21.52"
+    )
+
+
+def test_the_experiment_page_draws_the_same_fade_as_the_overview():
+    [chart] = figures(start(EXPERIMENT))
+    assert chart == figures(start())[-1]
+
+
+def test_every_day_store_cost_is_unknown_and_never_zero():
+    tables = [table.value for table in start(ECONOMICS).table if "Day" in table.value]
+    assert len(tables) == 2
+    for table in tables:
+        last = table.set_index(table.columns[0])["Day"].iloc[-2:]
+        assert last.tolist() == ["Unknown", "Unknown"]
+
+
+def test_every_entry_named_on_the_ai_page_is_in_the_log():
+    log = (PROJECT_ROOT / "docs" / "ai_log.md").read_text(encoding="utf-8")
+    entries = set(re.findall(r"^\| *(\d+) *\|", log, flags=re.MULTILINE))
+    tables = [table.value for table in start(AI_JUDGMENT).table if "Log entry" in table.value]
+    named = [str(number) for table in tables for number in table["Log entry"]]
+    assert len(named) == len(set(named)) == 19
+    assert set(named) <= entries
+
+
 # --- Overview ----------------------------------------------------------------------------------
 
 
 def test_overview_starts_with_the_result_and_has_no_filters(results):
     app = start()
-    assert "No. It lost ₹6,31,513 in its first eight weeks" in app.subheader[0].value
+    assert "No. It lost ₹6,31,513 in its first eight weeks" in app.header[0].value
     assert tiles(app) == [
         ("Night orders", "29,343"),
         ("Night share of all orders since launch", "16.89%"),
@@ -179,13 +389,6 @@ def test_overview_keeps_the_approved_words():
     assert captions(start())[0].startswith("Weeks 9 to 16, 28 September to 22 November 2026.")
 
 
-@pytest.mark.parametrize(("page", "file"), [(OVERVIEW, "overview.txt"), (EXPLORE, "explore.txt")])
-def test_page_opens_word_for_word_with_the_expected_text(page, file):
-    """Every sentence, tile and table. Whoever changes one must read the expected file again."""
-    expected = PROJECT_ROOT / "tests" / "expected" / file
-    assert everything(start(page)) == expected.read_text(encoding="utf-8")
-
-
 def test_a_chosen_group_is_never_shown_without_the_warning():
     """Somebody who only sees one group must not take its totals for the effect of the fee."""
     app = start(EXPLORE)
@@ -213,10 +416,15 @@ def test_overview_charts_draw_the_approved_numbers(results):
     ]
     assert steps["text"] == ["₹48.71", "-₹70.23", "-₹21.52"]
     assert steps["y"] == pytest.approx([48.7096, -70.2314, -21.5218], abs=1e-4)
-    margins = [("Bengaluru", -1.77), ("Mumbai", -9.41), ("Gurugram", -50.65), ("Hyderabad", -52.14)]
-    assert list(zip(cities["y"], [round(x, 2) for x in cities["x"]], strict=True)) == margins
+    official = [
+        ("Bengaluru", -1.77),
+        ("Mumbai", -9.41),
+        ("Gurugram", -50.65),
+        ("Hyderabad", -52.14),
+    ]
+    assert list(zip(cities["y"], [round(x, 2) for x in cities["x"]], strict=True)) == official
     assert cities["text"] == ["-₹1.77", "-₹9.41", "-₹50.65", "-₹52.14"]
-    lowest = " and ".join(name for name, _ in margins[2:])
+    lowest = " and ".join(name for name, _ in official[2:])
     assert f"{lowest} lose the most per order" in [header.value for header in app.header]
     assert weeks["x"] == list(range(9, 17))
     expected = [
@@ -232,6 +440,11 @@ def test_overview_charts_draw_the_approved_numbers(results):
     )
     assert (lifts["text"][0], lifts["text"][-1]) == ("+36.6%", "0.0%")
     assert lifts["error_y"]["array"][-1] == pytest.approx(7.85, abs=0.006)
+    night = [cities["marker"]["color"], [weeks["line"]["color"]] * 4]
+    assert night == [[charts.NIGHT] * 4] * 2
+    axes = [json.loads(chart.proto.spec)["layout"]["yaxis"] for chart in app.get("plotly_chart")]
+    titles = [axis.get("title", {}).get("text") for axis in axes[2:]]
+    assert titles == ["₹ per night order", "% more orders"]
     assert lifts["error_y"]["arrayminus"][0] == pytest.approx(9.64, abs=0.006)
 
 
@@ -242,15 +455,15 @@ def test_overview_charts_are_read_aloud_with_the_same_numbers():
         "week 9 +36.6% (+26.9% to +46.8%), week 10 +27.2% (+18.1% to +37.0%), "
         "week 11 +12.0% (+4.2% to +20.6%), week 12 +14.4% (+6.2% to +22.9%), "
         "week 13 +10.2% (+2.5% to +18.4%), week 14 +12.5% (+4.3% to +20.7%), "
-        "week 15 +7.5% (-0.4% to +16.1%), week 16 0.0% (-7.5% to +7.8%)"
+        "week 15 +7.5% (minus 0.4% to +16.1%), week 16 0.0% (minus 7.5% to +7.8%)"
     )
-    assert steps == "Per night order: ₹48.71 earned, ₹70.23 store cost, -₹21.52 left"
+    assert steps == "Per night order: ₹48.71 earned, ₹70.23 store cost, minus ₹21.52 left"
     assert cities == (
-        "After night store cost, per order: Bengaluru -₹1.77, Mumbai -₹9.41, "
-        "Gurugram -₹50.65, Hyderabad -₹52.14"
+        "After night store cost, per order: Bengaluru minus ₹1.77, Mumbai minus ₹9.41, "
+        "Gurugram minus ₹50.65, Hyderabad minus ₹52.14"
     )
-    assert weeks.startswith("Contribution per order after night store cost: week 9 -₹18.96, ")
-    assert weeks.endswith(", week 16 -₹22.73")
+    assert weeks.startswith("Contribution per order after night store cost: week 9 minus ₹18.96, ")
+    assert weeks.endswith(", week 16 minus ₹22.73")
 
 
 # --- Official answers ----------------------------------------------------------------------------
@@ -289,6 +502,24 @@ def test_each_answer_stands_with_its_own_question_definition_numbers_and_query(r
         assert results.queries[number].strip() in [value.strip() for value in texts]
 
 
+def test_the_answers_page_says_what_it_leaves_out_and_beside_which_answer():
+    boxes = start(ANSWERS).expander
+    assert [box.label for box in boxes] == [
+        f"Numbers and SQL for question {n}" for n in range(1, 13)
+    ]
+    why = [[caption.value for caption in box.caption] for box in boxes]
+    assert why.pop(7) == ["The numbers of customers are left out to protect their privacy."]
+    assert why == [[]] * 11
+
+
+def test_an_answer_that_starts_with_a_number_does_not_become_a_list(results):
+    """The table shows Markdown: "1. Bengaluru" would lose its number."""
+    table = start(ANSWERS).table[0].value
+    assert table["Official answer"][1].startswith("1\\. Bengaluru")
+    shown = [answer.replace("\\", "") for answer in table["Official answer"]]
+    assert shown == [entry["answer"] for entry in results.answers.values()]
+
+
 def test_the_download_is_the_approved_file(monkeypatch):
     given = []
     monkeypatch.setattr(st, "download_button", lambda *args, **kwargs: given.append(args))
@@ -298,17 +529,44 @@ def test_the_download_is_the_approved_file(monkeypatch):
     assert (name, kind) == ("zippto_night_owl_answers.csv", "text/csv")
 
 
+def stands_in(number: int, written: str) -> bool:
+    """As a number of its own, and not as digits within a longer one, such as 44,267.08.
+
+    Without its comma, a comma beside it only separates two values, as in a list or a table.
+    """
+    plain = rf"(?<![\d.]){number}(?!\d)"
+    grouped = [
+        rf"(?<![\d.]){form}(?!\d|,\d{{3}}(?!\d))" for form in (f"{number:,}", review.count(number))
+    ]
+    return re.search("|".join([plain, *grouped]), written) is not None
+
+
+def test_a_number_is_found_however_it_is_written():
+    for written in (
+        *("1,234 users", "[1234,", "1234.0", "(1,234)", "x: 1234"),
+        *("[5678,1234]", "[1234,5678]", "free,1234\n", "free,1234,5678\n"),
+    ):
+        assert stands_in(1_234, written)
+    for written in ("12347.08", "11,234", "1,23,400", "0.1234", "1234123"):
+        assert not stands_in(1_234, written)
+    assert stands_in(123_456, "1,23,456 users") and stands_in(123_456, "123,456 users")
+
+
 def test_customers_behind_the_repeat_rate_are_not_sent_to_the_browser(results):
+    """Question 8, and the same count for each group of the experiment."""
+    written = "".join(text(start(page)) for page in PAGES.values())
     counts = results.answers[8]["results"][0]
-    written = text(start(ANSWERS)) + text(start()) + text(start(EXPLORE))
-    for name in ("night_customers", "repeat_customers"):
-        assert f"{counts[name]:,}" not in written and str(counts[name]) not in written
+    hidden = [counts["night_customers"], counts["repeat_customers"]]
+    hidden += [group["night_customers"] for group in results.experiment.groups.values()]
+    assert len(set(hidden)) == 4
+    assert "bdata" not in written  # charts hold plain numbers, so the search can read them
+    assert [number for number in hidden if stands_in(number, written)] == []
 
 
-def test_filters_never_change_the_answers_or_the_overview():
-    app = start(ANSWERS)
-    answers = text(app)
-    overview = text(app.switch_page(OVERVIEW).run())
+def test_filters_never_change_another_page():
+    fixed = [page for page in PAGES.values() if page != EXPLORE]
+    app = start()
+    before = {page: text(app.switch_page(page).run()) for page in fixed}
     choose(
         app.switch_page(EXPLORE).run(),
         city="Mumbai",
@@ -317,13 +575,12 @@ def test_filters_never_change_the_answers_or_the_overview():
         weeks=(1, 3),
         metric="repeat_rate_pct",
     )
-    assert text(app.switch_page(ANSWERS).run()) == answers
-    assert text(app.switch_page(OVERVIEW).run()) == overview
+    assert {page: text(app.switch_page(page).run()) for page in fixed} == before
 
 
 def test_fixed_pages_have_no_way_to_use_the_filters():
-    """Seen in the code: neither page reads the filters. Overview uses the default choice only."""
-    for page in (OVERVIEW, ANSWERS):
+    """Seen in the code: none of them reads the filters. Overview uses the default choice only."""
+    for page in (page for page in PAGES.values() if page != EXPLORE):
         tree = ast.parse((PROJECT_ROOT / page).read_text(encoding="utf-8"))
         names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
         attributes = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
@@ -346,7 +603,7 @@ def test_fixed_pages_have_no_way_to_use_the_filters():
 
 def test_explore_starts_with_the_official_night_setting():
     app = start(EXPLORE)
-    assert app.subheader[0].value == views.describe(Choice())
+    assert app.header[0].value == views.describe(Choice())
     assert ("Contribution per order after night store cost", "-₹21.52") in tiles(app)
     assert ("Repeat rate", "85.7%") in tiles(app)
 
@@ -388,7 +645,7 @@ def test_every_pair_of_filter_values_in_combination(results, part):
         # The filters at the top always exist. The other two only when there is a result.
         choose(app, **{key: chosen[key] for key in ("city", "hours", "group", "weeks")})
         result = explore(results.tables, choice)
-        assert app.subheader[0].value == views.describe(choice)
+        assert app.header[0].value == views.describe(choice)
         if result.status != SHOWN:
             assert [info.value for info in app.info] == [result.status]
             assert not app.metric and not app.get("plotly_chart")
@@ -414,13 +671,13 @@ def test_no_combination_is_left_out():
 def test_filters_are_kept_when_another_page_is_opened_and_can_be_reset():
     app = choose(start(EXPLORE), city="Hyderabad", hours=DAY, group="control", weeks=(10, 14))
     line = "Hyderabad · Day, 04:00 to 23:59 · weeks 10 to 14 · ₹25 fee"
-    assert app.subheader[0].value == line
+    assert app.header[0].value == line
     app.switch_page(ANSWERS).run()
     app.switch_page(EXPLORE).run()
-    assert app.subheader[0].value == line
+    assert app.header[0].value == line
     app.button[0].click().run()
     assert not app.exception and not app.warning
-    assert app.subheader[0].value == views.describe(Choice())
+    assert app.header[0].value == views.describe(Choice())
 
 
 @pytest.mark.parametrize(
@@ -494,9 +751,62 @@ def test_weeks_without_a_value_are_gaps_and_not_zero():
 
 
 def test_charts_can_be_read_aloud():
-    for page in (OVERVIEW, EXPLORE):
-        for chart in start(page).get("plotly_chart"):
-            assert "₹" in chart.proto.alt
+    charts = [chart for page in PAGES.values() for chart in start(page).get("plotly_chart")]
+    assert len(charts) == 10
+    assert all("₹" in chart.proto.alt for chart in charts)
+
+
+def test_the_way_down_to_one_store_has_a_name_and_an_end():
+    """The brief asks for a drill-down. It stops at one store in one week."""
+    app = start(EXPLORE)
+    assert "Drill down: city, hour, group, store" in [h.value for h in app.subheader]
+    [way] = [line for line in captions(app) if "one store week by week" in line]
+    assert "no page shows a single order or customer" in way
+    assert app.segmented_control(key="by").label == "Drill down by"
+    assert "Explore and drill down to a store" in [
+        link.proto.label for link in start().get("page_link")
+    ]
+
+
+def test_every_link_opens_the_page_that_it_names():
+    links = {
+        name: {link.proto.label: link.proto.page for link in start(page).get("page_link")}
+        for name, page in PAGES.items()
+    }
+    assert {name: found for name, found in links.items() if found} == {
+        "overview": {
+            "The recommendation and its reasons": "decision",
+            "Explore and drill down to a store": "explore",
+            "See the 12 official answers": "answers",
+            "Every step, and day orders": "economics",
+            "Refunds, ranges and assumptions": "cities",
+            "Why more orders earned less": "experiment",
+        },
+        "decision": {"Each city in detail": "cities", "The experiment": "experiment"},
+        "economics": {"What we recommend": "decision"},
+        "cities": {"What we recommend": "decision"},
+        "experiment": {"What we recommend": "decision"},
+    }
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_no_table_shows_row_numbers(name):
+    assert all(table.proto.hide_index for table in start(PAGES[name]).table)
+
+
+def test_each_answer_can_be_linked_to_and_its_query_is_plain_text():
+    app = start(ANSWERS)
+    assert [heading.anchor for heading in app.subheader] == [f"question-{n}" for n in range(1, 13)]
+    # No colours: some of those that Streamlit gives to SQL are too pale to read on white.
+    assert [code.language for code in app.code] == ["plaintext"] * 12
+    [download] = app.get("download_button")
+    assert download.proto.label == "Download the answers (CSV)"
+    assert download.proto.ignore_rerun  # the page stays where it is
+
+
+def test_the_weekly_table_of_the_overview_says_that_it_is_about_nights():
+    labels = [box.label for box in start().expander]
+    assert labels == ["All metrics of the night orders by week, as a table"]
 
 
 def test_unknown_day_cost_has_a_word_a_reason_and_no_chart():
@@ -607,7 +917,7 @@ DAMAGE = {
 }
 
 
-@pytest.mark.parametrize("page", [OVERVIEW, EXPLORE, ANSWERS])
+@pytest.mark.parametrize("page", PAGES.values(), ids=PAGES)
 @pytest.mark.parametrize("damage", DAMAGE)
 def test_damaged_results_give_a_message_without_details(folder, caplog, page, damage):
     DAMAGE[damage](folder / views.DASHBOARD_FILE)
@@ -616,14 +926,49 @@ def test_damaged_results_give_a_message_without_details(folder, caplog, page, da
     assert len(app.error) == 1
     # The page holds this message and nothing else, so no path and no reason can reach it.
     assert [node.value for node in app.main if hasattr(node, "value")] == [
-        "The saved results are missing or do not fit together. Run `python -m nightowl.pipeline` "
-        "with `clean`, `economics`, `answers`, `experiment`, `decision` and `dashboard`, in this "
-        "order."
+        "The saved results are not complete, do not fit together or are not the approved ones, "
+        "so no page is shown. The console gives the reason. Run `python -m nightowl.approved`: "
+        "it names every result file that was changed, is missing or does not belong there. Get "
+        "the approved files back, and move any other file out of `outputs`. If it names none, "
+        "the console names what else to get back, such as a query in `sql`."
     ]
     assert "the saved results cannot be read" in caplog.text  # the reason is on the console
 
 
-def test_new_results_are_read_without_a_restart(folder):
+@pytest.mark.parametrize("page", PAGES.values(), ids=PAGES)
+def test_a_sentence_that_no_longer_fits_gives_a_message_of_its_own(folder, caplog, page):
+    """The files are fine, so the advice to run the pipeline again would lead nowhere."""
+    path = folder / views.DASHBOARD_FILE
+    report = json.loads(path.read_text(encoding="utf-8"))
+    report["tables"]["cleaning"]["data"][1][3] += 1  # one more city spelled another way
+    path.write_text(json.dumps(report), encoding="utf-8")
+    sign(folder)
+    app = start(page)
+    assert not app.exception
+    assert [node.value for node in app.main if hasattr(node, "value")] == [
+        "A sentence written on these pages no longer fits the results, so no page is shown. "
+        "The console names it. Run `python -m nightowl.approved`. If it names a file that was "
+        "changed, get the approved one back. If not, the sentence must be revised."
+    ]
+    assert "the text about the cleaning does not fit: R4" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "module",
+    ["saved_checks", "dashboard_margins", "dashboard_decision", "dashboard_quality"],
+)
+def test_every_check_of_words_leads_to_that_message(monkeypatch, module):
+    def refuse(*_):
+        raise WordsNoLongerFit("a sentence")
+
+    st.cache_resource.clear()
+    monkeypatch.setattr(getattr(views, module), "check_words", refuse)
+    [error] = start(OVERVIEW).error
+    st.cache_resource.clear()
+    assert error.value.startswith("A sentence written on these pages no longer fits")
+
+
+def test_new_results_are_read_without_a_restart(folder, monkeypatch):
     app = start(ANSWERS)
     path = folder / views.ANSWERS_FILE
     report = json.loads(path.read_text(encoding="utf-8"))
@@ -634,6 +979,10 @@ def test_new_results_are_read_without_a_restart(folder):
     csv = table.to_csv(index=False, lineterminator="\n")
     (folder / views.CSV_FILE).write_bytes(csv.encode("utf-8-sig"))
     sign(folder)
+    approved = saved_details.fingerprint([entry["question"] for entry in report["answers"]])
+    monkeypatch.setattr(saved_details, "QUESTIONS_SHA256", approved)
+    assert len(app.run().error) == 1 and not app.markdown  # nobody approved them yet
+    approve(folder, monkeypatch)
     assert "changed" in [element.value for element in app.run().markdown]
 
 
@@ -645,15 +994,28 @@ def test_a_change_of_any_result_file_is_noticed_without_a_restart(folder, name):
     assert len(app.run().error) == 1
 
 
-def test_a_changed_query_is_noticed_without_a_restart(folder, tmp_path, monkeypatch):
+def test_a_change_that_keeps_the_size_of_a_file_is_noticed_too(folder):
+    app = start(ANSWERS)
+    path = folder / views.ANSWERS_FILE
+    before = path.read_bytes()
+    after = before.replace(b"316,981", b"316,982")
+    assert before != after and len(before) == len(after)
+    path.write_bytes(after)
+    assert len(app.run().error) == 1
+
+
+def test_a_changed_query_is_noticed_without_a_restart(folder, tmp_path_factory, monkeypatch):
     """A query that did not give the answer beside it is not shown, until the results are new."""
-    queries = shutil.copytree(SQL_DIR, tmp_path / "sql")
+    queries = shutil.copytree(SQL_DIR, tmp_path_factory.mktemp("queries") / "sql")
     monkeypatch.setattr(manifest, "SQL_DIR", queries)
     app = start(ANSWERS)
+    assert not app.error
     (queries / "q01.sql").write_text("SELECT 'new'", encoding="utf-8")
     assert len(app.run().error) == 1 and not app.code
     texts = {n: manifest.text(manifest.query_path(n)) for n in range(1, 13)}
     sign(folder, queries=manifest.queries_hash(texts))
+    assert len(app.run().error) == 1 and not app.code  # nobody approved them yet
+    approve(folder, monkeypatch)
     assert app.run().code[0].value == "SELECT 'new'"
 
 

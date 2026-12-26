@@ -19,6 +19,7 @@ from nightowl.dashboard_experiment import (
     SIGNED_UP,
     SO_FAR,
 )
+from nightowl.saved_words import WordsNoLongerFit
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / "experiment.json").exists(), reason="outputs/experiment.json is missing"
@@ -53,32 +54,90 @@ def test_the_four_measures_with_their_ranges_and_readings(found):
     assert list(table) == [
         "Weeks 9 to 16 together",
         "Free delivery is",
+        "Difference (95% range)",
         "Free delivery",
         "₹25 fee",
-        "Difference",
-        "95% range of the difference",
     ]
     orders, conversion, value, money = table.to_numpy().tolist()
     assert orders == [
         *("Night orders per user", "Higher"),
-        *("0.747", "0.650", "+0.097", "+0.067 to +0.126"),
+        *("+0.097 (+0.067 to +0.126)", "0.747", "0.650"),
     ]
     assert conversion == [
         *("Conversion: users with at least one night order", "No clear difference"),
-        *("21.5%", "21.2%", "+0.35 points", "-0.43 points to +1.14 points"),
+        *("+0.35 points (-0.43 points to +1.14 points)", "21.5%", "21.2%"),
     ]
     assert value == [
         *("Average night order value", "No clear difference"),
-        *("₹475.54", "₹474.54", "+₹0.99", "-₹4.21 to +₹6.19"),
+        *("+₹0.99 (-₹4.21 to +₹6.19)", "₹475.54", "₹474.54"),
     ]
     assert money == [
         *("Night contribution per user, before store cost", "Lower"),
-        *("₹27.82", "₹40.30", "-₹12.48", "-₹14.16 to -₹10.80"),
+        *("-₹12.48 (-₹14.16 to -₹10.80)", "₹27.82", "₹40.30"),
     ]
 
 
+def test_the_size_of_the_groups_without_who_ordered(found):
+    table = fee.groups_table(found)
+    assert table.to_numpy().tolist() == [
+        ["Night delivery fee", "₹0", "₹25"],
+        ["Users in the group", "21,098", "20,902"],
+        ["Night orders they placed", "15,754", "13,589"],
+    ]
+    # How many customers ordered is a point of the release review, and never shown.
+    for row in found.groups.values():
+        assert f"{row['night_customers']:,}" not in table.to_csv()
+
+
+def test_the_differences_as_measured_and_adjusted(found):
+    table = fee.adjusted_table(found).replace("\u2060", "", regex=True)
+    assert list(table)[1:] == ["As measured (95% range)", "Adjusted (95% range)"]
+    rows = table.to_numpy().tolist()
+    assert rows[0] == [
+        "Night orders per user",
+        "+0.097 (+0.067 to +0.126)",
+        "+0.097 (+0.067 to +0.127)",
+    ]
+    assert rows[1][1] == "+0.35 points (-0.43 points to +1.14 points)"
+    assert rows[3][1] == "-₹12.48 (-₹14.16 to -₹10.80)"
+    assert rows[3][2].startswith("-₹12.49 (")
+
+
+def test_more_orders_earned_less_because_every_order_lost_the_fee(found):
+    table = fee.money_table(found).replace("\u2060", "", regex=True)
+    assert table["Change"].tolist() == ["+₹5.99", "-₹18.46", "-₹12.48"]
+    earned, _, needed, rounded = fee.money_points(found)
+    assert "earned ₹37.26 before store costs, and an order with the ₹25 fee ₹61.99" in earned
+    assert "about 66% more night orders" in needed and "It had 14.85% more" in needed
+    assert "a guide without a range" in needed
+    assert "by one paisa" in rounded  # 5.99 - 18.46 is 12.47
+
+
+def test_the_limits_of_the_experiment():
+    limits = " ".join(fee.CANNOT_TELL)
+    assert "**What night delivery itself changed.** Both groups had it" in limits
+    assert "**What the fee does in one city.**" in limits
+    assert "whether a lasting habit was formed" in limits
+
+
+def test_day_orders_and_refunds_do_not_turn_the_result_around(found):
+    point = fee.also_counted_point(found)
+    assert (
+        "₹7.47 less contribution per user, before store costs (95% range: ₹1.16 to ₹13.77 less)"
+        in point
+    )
+    assert "₹12.73 less if 22% of refund value is lost, and ₹13.64 less if all" in point
+    assert "estimates beside the planned tests" in point
+
+
+def test_a_minus_is_read_aloud():
+    assert fee.aloud("-₹5 and -\u2060₹1,000 to -7.5%, week 9-10") == (
+        "minus ₹5 and minus ₹1,000 to minus 7.5%, week 9-10"
+    )
+
+
 def test_a_minus_never_stands_alone_at_the_end_of_a_line(found):
-    assert fee.measures(found).iloc[3, 5] == "-\u2060₹14.16 to -\u2060₹10.80"
+    assert fee.measures(found).iloc[3, 2] == ("-\u2060₹12.48 (-\u2060₹14.16 to -\u2060₹10.80)")
 
 
 def test_the_fade_week_by_week(found):
@@ -114,7 +173,7 @@ def test_the_chart_of_the_fade_has_a_range_for_every_week(found):
     assert fee.lift_caption(found).endswith("They include zero in week 15 and in week 16.")
     spoken = plain(fee.lifts_spoken(found))
     assert "week 9 +36.6% (+26.9% to +46.8%), week 10" in spoken
-    assert spoken.endswith("week 16 0.0% (-7.5% to +7.8%)")
+    assert spoken.endswith("week 16 0.0% (minus 7.5% to +7.8%)")
 
 
 def test_weekly_and_cumulative_conversion_have_a_table_each(found):
@@ -140,9 +199,9 @@ def test_weekly_and_cumulative_conversion_have_a_table_each(found):
 def test_the_last_week_so_far_is_the_conversion_of_all_weeks(found):
     """The two tables of the page show the same number under two names."""
     *shares, difference = fee.conversion_by_week(found, SO_FAR).iloc[-1, 1:].tolist()
-    *same_shares, same_difference = fee.measures(found).iloc[1, 2:5].tolist()
+    same_difference, *same_shares = fee.measures(found).iloc[1, 2:5].tolist()
     assert shares == same_shares
-    assert f"{difference.split(' ')[0]} points" == same_difference
+    assert same_difference.startswith(f"{difference.split(' ')[0]} points (")
 
 
 def test_shares_of_users_have_one_decimal(found):
@@ -157,7 +216,11 @@ def test_the_balance_test_is_a_warning_and_not_a_proof(found):
     first, test, warning, adjusted = (plain(point) for point in fee.balance_points(found))
     assert "86.8% of the free group and 85.8% of the ₹25 group" in first
     assert "about 3 days later on average" in first and "(3.41 and 3.41)" in first
-    assert test.startswith("One joint test of city, days since sign-up and earlier orders gives")
+    # Without "having ordered before", the test would give p = 0.096.
+    assert test.startswith(
+        "One joint test of city, days since sign-up, having ordered before and the number of "
+        "earlier orders gives"
+    )
     assert "p = 0.001" in test and "about once in 1,000 times" in test
     assert warning.startswith("**This is a warning and not a proof that the split went wrong.**")
     assert "+0.0969 instead of +0.0966" in adjusted and "-₹12.49 instead of -₹12.48" in adjusted
@@ -182,6 +245,18 @@ def change(row, **values):
 
 
 BROKEN_CLAIMS = {
+    "also with day orders and refunds": lambda f: change(f.effects[fee.ALL_ORDERS], high=0.1),
+    "the adjusted results read the same": lambda f: change(
+        f.effects[CONVERSION], adjusted_low=0.012, adjusted_high=0.028
+    ),
+    "week 16 fits no more than a small change": lambda f: change(f.weekly[16], lift_low=-60.0),
+    "extra orders earned less than the fee given up": lambda f: change(
+        f.economics, from_extra_orders=20.0, total_effect=1.5
+    ),
+    "too few extra orders": lambda f: change(f.economics, observed_lift_pct=70.0),
+    "nearly all of the gap is the fee": lambda f: change(
+        f.economics, free_contribution_per_order=30.0
+    ),
     "more night orders": lambda f: change(f.effects[ORDERS], low=-0.01),
     "less contribution": lambda f: change(f.effects[CONTRIBUTION], high=0.5),
     "no clear difference in who ordered": lambda f: change(f.effects[CONVERSION], low=0.001),
@@ -211,13 +286,94 @@ def test_the_approved_results_fit_every_sentence(found):
 @pytest.mark.parametrize("claim", BROKEN_CLAIMS)
 def test_results_that_contradict_a_sentence_stop(found, claim):
     BROKEN_CLAIMS[claim](found)
+    with pytest.raises(WordsNoLongerFit, match=f"does not fit: .*{claim}"):
+        fee.check_words(found)
+
+
+@pytest.mark.parametrize("metric", [fee.ALL_ORDERS, fee.AFTER_SOME_REFUNDS, fee.AFTER_ALL_REFUNDS])
+def test_each_wider_count_must_still_favour_the_fee(found, metric):
+    change(found.effects[metric], high=0.1)
+    with pytest.raises(ValueError, match="also with day orders and refunds"):
+        fee.check_words(found)
+
+
+OTHER_SIDE = [
+    *(
+        (
+            "the adjusted results read the same",
+            lambda f, metric=metric, low=low, high=high: change(
+                f.effects[metric], adjusted_low=low, adjusted_high=high
+            ),
+        )
+        for metric, low, high in (
+            (ORDERS, -0.1, 0.1),
+            (ORDER_VALUE, 1.0, 2.0),
+            (CONTRIBUTION, -1.0, 1.0),
+        )
+    ),
+    *(
+        (
+            "hardly changed by the adjustment",
+            lambda f, metric=metric: change(
+                f.effects[metric], adjusted_difference=2 * f.effects[metric]["difference"]
+            ),
+        )
+        for metric in (ORDERS, CONTRIBUTION)
+    ),
+    *(
+        (
+            "still clear with wider ranges",
+            lambda f, metric=metric: change(f.effects[metric], low=-1e3, high=1e3),
+        )
+        for metric in (ORDERS, CONTRIBUTION)
+    ),
+    (
+        "nearly all of the gap is the fee",
+        lambda f: change(
+            f.economics, free_contribution_per_order=f.economics["control_contribution_per_order"]
+        ),
+    ),
+    ("the extra orders faded", lambda f: change(f.novelty, low=-0.01)),
+    ("the extra orders faded", lambda f: change(f.weekly[9], low=-0.01)),
+    ("the extra orders faded", lambda f: change(f.weekly[16], lift_pct=50.0)),
+    ("week 16 fits no more than a small change", lambda f: change(f.weekly[16], lift_high=60.0)),
+    ("week 16 fits a fall and a gain", lambda f: change(f.weekly[16], lift_high=-0.1)),
+    ("week 16 fits a fall and a gain", lambda f: change(f.weekly[16], lift_low=0.1)),
+]
+
+
+@pytest.mark.parametrize(("claim", "damage"), OTHER_SIDE)
+def test_each_side_of_a_claim_counts(found, claim, damage):
+    damage(found)
     with pytest.raises(ValueError, match=f"does not fit: .*{claim}"):
+        fee.check_words(found)
+
+
+@pytest.mark.parametrize("part", ["from_extra_orders", "from_each_order", "total_effect"])
+def test_each_part_of_the_money_must_keep_its_direction(found, part):
+    change(found.economics, **{part: -found.economics[part]})
+    with pytest.raises(ValueError, match="extra orders earned less than the fee given up"):
         fee.check_words(found)
 
 
 def test_the_share_before_the_launch_must_be_higher_in_the_free_group(found):
     change(found.balance[ORDERED_BEFORE], free=0.80)
     with pytest.raises(ValueError, match="not quite alike"):
+        fee.check_words(found)
+
+
+@pytest.mark.parametrize("p_value", [0.0000001, 0.049])
+def test_the_split_must_be_rare_but_not_written_as_zero(found, p_value):
+    change(found.balance[JOINT_TEST], p_value=p_value)
+    with pytest.raises(ValueError, match="not quite alike"):
+        fee.check_words(found)
+
+
+def test_the_caption_names_the_weeks_whose_drawn_range_holds_zero(found):
+    change(found.weekly[15], lift_low=3.0)
+    assert fee.lift_caption(found).endswith("They include zero in week 16.")
+    change(found.weekly[16], lift_low=0.5)
+    with pytest.raises(ValueError, match="week 16 fits a fall and a gain"):
         fee.check_words(found)
 
 

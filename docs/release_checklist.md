@@ -2,7 +2,7 @@
 
 Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
 
-Last checked: 25 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`, `f5f4766`, `6969150`) and the fixes that followed it.
+Last checked: 26 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`, `f5f4766`, `6969150`, `0bc9298`) and the pages that followed it.
 
 ## 1. Personal details
 
@@ -41,7 +41,7 @@ These files show results for the 12 official questions. They are preliminary, an
 | `outputs/answers_with_queries.md` | The final answers, each with its query | All 12 | The Stage 1 commit |
 | `sql/README.md` and `sql/run.py` | How to run the queries. The README gives the raw row count | 10 | The Stage 1 commit |
 | `tests/test_sql_standalone.py` | Made-up data. No results | None | The Stage 1 commit |
-| The audit report of M1 to M4 | Results, and new figures that have not been checked twice yet | All 12 | Never. It is a local file, not in this repository. Check it before adding it |
+| The audit report of M1 to M4 | Results, and new figures that have not been checked twice yet | All 12 | Never. It is a local file that Git does **not** ignore, so `git add .` would include it. Add files by name, and check the report before adding it |
 | `sql/q01.sql` to `sql/q12.sql`, `sql/tables.sql` and `nightowl/answers.py` | The method for each answer, without results | All 12 | The M3 commit |
 | `docs/reports/2026-12-23-m3-twelve-answers.md` | All answers | All 12 | The M3 commit |
 | `docs/plans/2026-12-23-m3-twelve-answers-plan.md` | Period and cost rules only. Its worked examples use made-up data | None | The M3 commit |
@@ -59,10 +59,13 @@ These files show results for the 12 official questions. They are preliminary, an
 | `docs/reports/2026-12-25-dashboard-data.md`, `nightowl/targets.py` and `tests/test_dashboard_real.py` | Numbers of rows and hidden rates. The targets repeat three repeat rates. The report also gives the fade and the balance test | 8 and 12 | The dashboard commit, and the one after it |
 | `nightowl/dashboard.py`, `dashboard_data.py`, `dashboard_checks.py`, `disclosure.py`, `sql/checks/dashboard.sql`, `tests/test_dashboard.py` and `tests/test_dashboard_data.py` | The method, without results. The tests use made-up data | None | The dashboard commit |
 | `app_pages/`, `streamlit_app.py`, `.streamlit/config.toml`, `nightowl/dashboard_views.py` and `nightowl/dashboard_charts.py` | The pages. One heading names the two cities that lose the most. The other results come from `outputs/` | 7 | The dashboard commit |
-| `tests/expected/`, `tests/test_app_pages.py` and `tests/test_dashboard_views.py` | The full text of two pages and the numbers behind every answer | All 12 | The dashboard commit |
+| `tests/expected/`, `tests/test_app_pages.py` and `tests/test_dashboard_views.py` | The full text of all nine pages and the numbers behind every answer | All 12 | The dashboard commit |
 | `outputs/manifest.json` | File names and SHA-256 values. No results | None | The commit after the dashboard |
 | `nightowl/dashboard_experiment.py`, `nightowl/saved_checks.py`, `tests/test_dashboard_experiment.py` and `tests/test_saved_checks.py` | The experiment texts of the pages, and the checks between the result files. They hold a few results in words | 8 and 12 | The commit after the dashboard |
 | `nightowl/manifest.py`, `nightowl/publish.py`, `tests/test_manifest.py` and `tests/test_publish.py` | How results are recorded and replaced. No results | None | The commit after the dashboard |
+| `nightowl/dashboard_decision.py`, `dashboard_margins.py`, `dashboard_quality.py`, `saved_ranges.py`, `saved_details.py`, `saved_words.py`, the six new files in `app_pages/`, and their tests | The recommendation in words, its limits (24%, 58%, 93%, 6%, 21.3% and 20.3%), the fixed M1 figures and the AI judgment page. The other results come from `outputs/` | 1, 6, 7, 10, 11 and 12 | The commit after `0bc9298` |
+| `tests/page_figures.sql` and `tests/test_page_figures_real.py` | A second count of the page figures from the supplied files. No results | None | The commit after `0bc9298` |
+| `nightowl/approved.py`, `tests/test_approved.py` and `assets/tab_icon.png` | SHA-256 values of the result files, their tests, and the icon of the browser tab, which was drawn for this project. No results | None | The commit after `0bc9298` |
 | `nightowl/lock.py` and `tests/test_pipeline_lock.py` | One command at a time. No results | None | The M4 commit |
 | `validation/` (four files) | Simulations on made-up data, for the choice of the order value interval. Case C uses the real group sizes | None | The M4 commit |
 
@@ -82,8 +85,8 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
 | No real order or customer ID appears in a committed file | Documents, code and outputs checked, M4 included: none. The IDs in `tests/` are low numbers in the same form, so many equal a real ID by coincidence. The data beside them is made up. Before publishing, say so in `tests/` or change their form |
 | The competition's terms allow publishing results from this dataset (O4) | **Open. Only the organisers can answer it, and grouped results are not assumed to be allowed.** The dataset's own README states no terms. `answers.csv` and `answers.json` also copy the official question wording |
 | Smallest group size that is safe to publish (O5) | **Open.** Rules are proposed and tested in the [report on the dashboard's data](reports/2026-12-25-dashboard-data.md). They are in use on this computer. Publishing them needs the owner's approval |
-| Published dashboard data is aggregated only (D11) | Confirmed for `outputs/dashboard.json`: totals and rounded rates, no IDs except those of stores. The three pages were checked too. They never give the number of customers behind a repeat rate |
-| Number of night customers and of repeat customers (question 8) | **Open.** The pages leave them out, but `answers.json` and `reconciliation.md` hold both. The first is also in `eda.json`, the design document, the M4 plan and the M2 and M4 reports. Decide before publishing |
+| Published dashboard data is aggregated only (D11) | Confirmed for `outputs/dashboard.json`: totals and rounded rates, no IDs except those of stores. The nine pages were checked too. They never give the number of customers behind a repeat rate |
+| Number of night customers and of repeat customers (question 8) | **Open.** The pages leave them out. From the shares, differences and ranges on the Overview and Experiment pages, a reader can still work out the number of night customers of each group to within about 5 either way, and with question 8 and the Explore page the number of repeat customers to within about 8. These are groups of thousands, and nobody can be singled out. Also, `answers.json` and `reconciliation.md` hold both. The first is also in `targets.py`, and split by group in `experiment.json`. It is also in `eda.json`, the design document, the M4 plan and the M2 and M4 reports. Decide before publishing |
 
 ## 5. Known limit on the M2 ranges
 

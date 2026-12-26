@@ -1,0 +1,75 @@
+Can the data be trusted?
+
+The cleaning passed its checks. Whether the supplied data is true cannot be checked here.
+
+3,40,249 raw rows became 3,16,981 delivered orders by checked rules. They are worth **₹17,96,31,206.20** before discounts and refunds. Refunds of ₹33,74,553.45 are kept beside them and are not taken off.
+
+All 16 weeks, 3 August to 22 November 2026. The supplied files were never changed.
+
+What was wrong, and what was done
+
+Problem|What was done|Rows with it|Rows removed|Rows left
+Raw file|As supplied|0|0|3,40,249
+Time recorded in UTC|Converted to IST|1,02,224|0|3,40,249
+City spelled another way|Mapped to four names|1,02,359|0|3,40,249
+Order recorded twice|Kept one copy|3,702|3,702|3,36,547
+Test order|Removed|917|900|3,35,647
+Refund on its own row|Attached to its order|10,128|10,005|3,25,642
+Cancelled order|Excluded|8,793|8,661|3,16,981
+Outside the 16 weeks|Excluded|0|0|3,16,981
+
+A row can have several of these problems. “Rows with it” counts all of them. “Rows removed” can be smaller, because an earlier step had already removed some of the rows.
+
+**Why each step matters**
+- **Time recorded in UTC:** Otherwise morning orders look like night orders, and night orders like evening orders.
+- **City spelled another way:** Otherwise one city is counted as several.
+- **Order recorded twice:** Otherwise orders and sales are counted twice.
+- **Test order:** Otherwise orders that no customer placed are counted.
+- **Refund on its own row:** A refund is not a second order. Its amount is kept beside the order.
+- **Cancelled order:** Nothing was delivered.
+- **Outside the 16 weeks:** Otherwise other days would be mixed in. None was found.
+
+Three of these problems in detail
+
+- **Times.** 1,02,224 rows were in UTC and are now in Indian time. Without that, 3,413 of the orders we keep would stand in the night hours before night delivery existed. Now none do.
+- **Duplicates.** 3,702 order IDs appear twice, and none more often. Once times and cities are written in one way, no two copies disagree. Counting both would have added ₹19,67,844.26 of delivered sales.
+- **Refunds.** 10,128 refund rows hold 10,005 different refunds, because 123 were recorded twice. The second copies would have added ₹40,235.69. Every refund carries a time exactly 6 hours after its order. It is counted with the order, and not at that later time.
+
+The duplicates in detail
+
+How the two copies differ|Pairs
+Not at all|1,133
+City spelling|1,022
+Time format and source system|775
+City spelling, time format and source system|772
+**All pairs**|3,702
+
+What was checked and found clean
+
+What we looked for|What we found
+Raw rows without exactly one outcome|None: every row is kept, merged or removed once
+Night orders before night delivery started|None, after the times were converted
+Copies of one order that disagree|None, in 13 compared fields
+The same order under two IDs|None
+Orders of one customer within five minutes|202 pairs. Being close is no proof of a copy, so none was removed as a duplicate
+Refunds without a matching delivered order|None
+Test orders|Marked by their ID and by a flag. Both agree
+Orders outside the 16 weeks|None
+Days without orders|None: all 112 days have orders, from 2,463 to 3,277 a day
+Another result if the rows come in another order|None: the same after shuffling
+
+Python and SQL agree. What does that prove?
+
+- **What was compared:** a separate checking query, written in SQL, cleaned the raw file a second time. Every raw row had the same outcome, and every clean order had the same value in every column.
+- **What makes it a real check:** SQL reaches several answers in another way. It uses a time zone database instead of adding 5 h 30 min, takes the city from the store instead of a list of spellings, and finds refunds and test orders by their ID instead of by status or flag.
+- **What it does not prove:** both follow the same approved rules, and the same AI wrote both. If a rule is wrong, both are wrong in the same way, and they still agree.
+- **What only Python works out:** the p-values, the adjusted results and some 95% ranges, such as those of the weekly gain in percent and of the order value. Tests and separate recalculations by AI checked them. SQL does work out the ranges of the city projections, and of the differences between the two groups in night orders, night contribution and users who ordered at night.
+
+What cannot be known
+
+- If both copies of an order hold the same mistake, nobody can see it.
+- When one copy of an order comes from the app and the other does not, the app copy is kept. That is a convention: nothing shows which came first. Both give the same order value, fee and customer.
+- The files say 16 weeks from 3 August 2026. The last day, 22 November, follows from that and is not written there.
+- The checks show that the cleaning follows the rules. They cannot show that the supplied data is true.
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

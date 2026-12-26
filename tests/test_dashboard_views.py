@@ -31,7 +31,7 @@ from nightowl.dashboard import (
     explore_store,
 )
 from nightowl.economics_checks import check_no_ids
-from tests.conftest import sign
+from tests.conftest import approve, sign
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / views.DASHBOARD_FILE).exists(), reason="outputs/dashboard.json is missing"
@@ -626,10 +626,13 @@ def test_a_missing_table_or_effect_stops(folder):
         views.load(folder)
 
 
-def test_the_result_file_cannot_choose_which_file_is_shown_as_a_query(folder, saved):
+def test_the_result_file_cannot_choose_which_file_is_shown_as_a_query(folder, saved, monkeypatch):
     answers = [{**entry, "query_file": "requirements.txt"} for entry in saved.answers.values()]
     rewrite(folder / views.ANSWERS_FILE, answers=answers)
     path = folder / views.CSV_FILE
     write_csv(path, read_csv(path).assign(query_file="requirements.txt"))
     sign(folder)
+    with pytest.raises(ValueError, match="^these result files are not the approved ones: "):
+        views.load(folder)
+    approve(folder, monkeypatch)
     assert views.load(folder).queries == saved.queries

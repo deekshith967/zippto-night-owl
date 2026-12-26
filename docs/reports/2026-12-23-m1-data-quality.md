@@ -143,6 +143,6 @@ After these fixes I changed a scratch copy of the code in 80 ways, one at a time
 
 - If both copies of an order contain the same error, it cannot be seen.
 - Preferring `app` is a convention. Nothing in the data proves which copy came first.
-- The 16-week end date is worked out from the data, not stated in the files.
+- The end date is not written in the files. It follows from the README: 16 weeks from 3 August 2026 end on 22 November. The data agrees: no order falls after that day.
 - SQL and Python follow the same approved rules, so agreement does not prove the rules are right.
 - A future file with a new kind of problem stops the pipeline only if a rule covers that problem.

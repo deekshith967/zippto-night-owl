@@ -1,0 +1,104 @@
+What should Zippto do about night delivery?
+
+Charge ₹25 rather than nothing, and decide city by city whether to keep night delivery.
+
+Of the two fees that were tested, ₹25 is the better one on this evidence. It does not make night delivery profitable: in our projection, the four cities together still would not have covered their night stores at ₹25. Whether nights are worth keeping differs from city to city, and depends on two facts that are not in the data: who bears refunds, and which store costs can be avoided.
+
+The recommendation
+
+Night delivery fee: Prefer ₹25 to free delivery
+
+- **Measured in the experiment:** with free delivery, users ordered at night more often: 14.85% more orders per user. But they brought ₹12.48 less contribution per user than with ₹25, before store costs (95% range: ₹10.80 to ₹14.16 less).
+- **The extra orders faded: +36.6% in week 9, about 0% in week 16.** The 95% range of week 16 is -⁠7.5% to +7.8%, so it does not prove that the gain is gone. Even if some gain remains, free delivery gives up the fee on every order, also on those that would have been placed anyway.
+- **Day orders and refunds do not turn this around.** Counting day and night orders, free delivery brought ₹7.47 less contribution per user, before store costs (95% range: ₹1.16 to ₹13.77 less). For night orders it brought ₹12.73 less if 22% of refund value is lost, and ₹13.64 less if all of it is. These are extra estimates beside the planned tests, and they do not say whether nights build a daytime habit.
+- **Projected from it, not measured, and before refunds:** with ₹25 for everyone, all night stores together would have ended the eight weeks at -⁠₹3,68,266 (-⁠₹4,24,491 to -⁠₹3,12,040). With free delivery for everyone it would have been -⁠₹8,92,316 (-⁠₹9,34,815 to -⁠₹8,49,817). In fact it was -⁠₹6,31,513, with about half of the users on each fee.
+- **This is a preference between two fees, and no guarantee of a profit.**
+
+Bengaluru: Keep night delivery at ₹25 for now, on conditions
+
+- **Bengaluru's projected gain depends on refunds.** At ₹25 for everyone it is ₹75,430 (₹29,383 to ₹1,21,478) before refunds, ₹46,640 (₹2,373 to ₹90,907) if 22% of refund value is lost, and -⁠₹55,433 (-⁠₹1,01,828 to -⁠₹9,037) if all of it is lost.
+- **Condition 1:** finance confirms that Zippto loses less than about 24% of refund value.
+- **Why this limit:** above about 24% we can no longer tell whether the city would cover its night stores. Above about 58% the projection itself is a loss, and above about 93% its whole range is. Each limit holds only if nothing else changes. If 22% of refund value is lost, a store cost 1% higher already makes the answer unclear.
+- **Condition 2:** the result is checked every four weeks, and the result at which nights stop is agreed before. With both fees in use, the city lost about ₹4 per order in the last four weeks. This trend is uncertain: the final week improved to -⁠₹0.67 per order.
+- **The gain also rests on the goods margin of 22%.** That figure comes from the cost sheet and was not measured. At about 21.3% we can no longer tell, and at about 20.3% the projection is zero, even before refunds. Then the advice below applies in the same way: run a trial while the answer is unclear, and do not continue as now if it is a loss.
+- **If Zippto loses more than about 24% of refund value, do not simply close.** Up to about 58% the projection is still a gain, but not a certain one: run a limited trial at ₹25, with the same three things agreed as for Mumbai. Above that it is a loss: do not continue as now. Even then, a pause is only worth considering if finance confirms that it avoids more than the night orders would still earn. If all refund value is lost, that is about ₹2,053 per store and night, if none of these orders moved to the day.
+- **If the agreed stop level is reached, nights stop.** Set it from the costs that can really be avoided, as in Mumbai.
+
+Mumbai: Run a limited trial at ₹25
+
+- **The data cannot tell whether Mumbai covers its night-store costs at ₹25.** The projection is -⁠₹6,086 (-⁠₹49,088 to ₹36,917), and this range includes zero.
+- If 22% of refund value is lost it is -⁠₹30,530 (-⁠₹71,870 to ₹10,809), which still cannot tell. If all of it is lost it is -⁠₹1,17,197 (-⁠₹1,59,002 to -⁠₹75,393), a loss.
+- Agree three things before the trial starts: how long it runs, the result at which nights stop, and what happens if the result is still unclear. That could well happen, because the projection is close to ₹0. Set the stop level from the costs that can really be avoided, not from ₹2,300.
+
+Gurugram and Hyderabad: Do not continue as now
+
+- **Neither tested fee covers their night stores.** At ₹25 the projection is -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940) for Gurugram and -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282) for Hyderabad, before refunds. Free delivery is lower still.
+- **A pause is only worth considering if finance confirms that the store costs can actually be avoided.** At ₹25 the night orders themselves would still earn ₹2,88,698 and ₹3,04,329 before store costs.
+- If none of these orders moved to the day, a pause would pay only if it avoids more than that: about ₹1,289 per store and night in Gurugram and ₹1,359 in Hyderabad, before refunds. If less can be avoided, staying open at ₹25 would lose less than a pause. The data does not show how many orders would move, and each one that does lowers these amounts.
+- The projection describes the result of each city. It does not say that the fee works differently there.
+
+The result in each city at each fee
+
+City|What happened|Projected: all pay ₹25|Projected: free for all
+Bengaluru|-⁠₹17,816|Would earn: ₹75,430 (₹29,383 to ₹1,21,478)|Would lose: -⁠₹1,09,314 (-⁠₹1,43,947 to -⁠₹74,680)
+Mumbai|-⁠₹84,422|Cannot tell: -⁠₹6,086 (-⁠₹49,088 to ₹36,917)|Would lose: -⁠₹1,61,126 (-⁠₹1,93,378 to -⁠₹1,28,874)
+Gurugram|-⁠₹2,65,380|Would lose: -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940)|Would lose: -⁠₹3,04,977 (-⁠₹3,30,788 to -⁠₹2,79,166)
+Hyderabad|-⁠₹2,63,896|Would lose: -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282)|Would lose: -⁠₹3,16,978 (-⁠₹3,41,741 to -⁠₹2,92,216)
+All cities|-⁠₹6,31,513|Would lose: -⁠₹3,68,266 (-⁠₹4,24,491 to -⁠₹3,12,040)|Would lose: -⁠₹8,92,316 (-⁠₹9,34,815 to -⁠₹8,49,817)
+
+Weeks 9 to 16, after the night store cost and before refunds. The range in brackets shows how far chance alone could move a figure. The ranges of the four cities are wider than usual, so that all of them can be relied on together.
+
+- **Only the first column happened. The other two are projections, not measured effects.** They give every user of a city the average contribution of the users there who had that fee. They describe these eight weeks and are not a forecast.
+- **No figure here is the effect of the fee in one city.** The experiment measured one effect, for all cities together.
+- **“Would earn” means only that night orders would cover the night stores.** Costs such as marketing, support and technology are not in the data. **“Cannot tell”** means that the range holds both a gain and a loss.
+- **Bengaluru's projected ₹75,430 depends on refunds.** It is ₹46,640 if 22% of refund value is lost, and -⁠₹55,433 if all of it is. The next section shows the ranges.
+
+How much depends on refunds
+
+**Refunds decide a lot.** The data does not say who bears them. The official result leaves them out. 22% of their value is lost if Zippto loses only its own margin on the goods, and all of it if Zippto pays every refund itself.
+
+If everyone paid ₹25: the result of each city after the night store cost, for three shares of the refund value lost. A line that crosses ₹0 means that we cannot tell. With 22% of refunds lost, the line of Bengaluru ends just above ₹0. ₹1 lakh is ₹1,00,000.
+
+(The same as a table)
+
+City|Before refunds (official)|If 22% of refund value is lost|If all refund value is lost
+Bengaluru|Would earn: ₹75,430 (₹29,383 to ₹1,21,478)|Would earn: ₹46,640 (₹2,373 to ₹90,907)|Would lose: -⁠₹55,433 (-⁠₹1,01,828 to -⁠₹9,037)
+Mumbai|Cannot tell: -⁠₹6,086 (-⁠₹49,088 to ₹36,917)|Cannot tell: -⁠₹30,530 (-⁠₹71,870 to ₹10,809)|Would lose: -⁠₹1,17,197 (-⁠₹1,59,002 to -⁠₹75,393)
+Gurugram|Would lose: -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940)|Would lose: -⁠₹2,40,784 (-⁠₹2,71,907 to -⁠₹2,09,662)|Would lose: -⁠₹2,91,421 (-⁠₹3,25,608 to -⁠₹2,57,233)
+Hyderabad|Would lose: -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282)|Would lose: -⁠₹2,21,347 (-⁠₹2,54,070 to -⁠₹1,88,624)|Would lose: -⁠₹2,58,490 (-⁠₹2,91,726 to -⁠₹2,25,254)
+
+Find out first
+
+- **Who bears refunds, and how much of them?** The answer alone can turn Bengaluru's projected gain at ₹25 into a loss.
+- **How much of the ₹2,300 a night can really be avoided?** Rent, contracts and staff may cost the same with the lights off. Without a saving, a pause makes the result worse.
+- **Is ₹2,300 right for every store?** The cost sheet has one figure for all 16 night stores.
+- **Is the goods margin at night really 22%?** The cost sheet has one figure for all orders, and below about 21.3% we can no longer tell whether Bengaluru would gain.
+- **What would night customers do instead?** The data does not show whether they would order in the day, or leave.
+
+What would change this recommendation
+
+- Bengaluru: Zippto loses more than about 24% of refund value. Or, with no refunds lost, a night store costs about 6% more than ₹2,300. From there we can no longer tell whether the city covers its night stores, even at ₹25. If both happen, less is enough.
+- Bengaluru: the goods margin is really about 21.3% or less, and not the 22% of the cost sheet.
+- Mumbai: the trial at ₹25 ends clearly above or below the costs that can be avoided.
+- Gurugram and Hyderabad: far more orders per store, or a store cost that is really much lower. The data shows neither, and nothing here says that they can be reached.
+- The fee: a test of other amounts. Only ₹0 and ₹25 were tried, so nothing is known about a fee between them or above.
+
+What it assumes, and what it cannot show
+
+**The projections assume that:**
+- The orders of one group did not change those of the other, although both shared stores and riders.
+- Stores and riders could have handled the orders, and the fixed costs stay as they are.
+- The users of a city who had one fee stand for all users of that city, and people keep ordering in their own city. The two groups were not quite alike before the launch, and the projections do not correct for that.
+
+**It cannot show:**
+- Launching night delivery was not an experiment. Nothing here shows what Zippto would have earned without it.
+- Eight weeks in one season are no forecast. They cannot show a lasting habit, or rule one out.
+- Full profit is unknown: the day store cost and the costs of the company are not in the data.
+
+The ranges of the cities are widened so that all eight statements, four cities at two fees, hold together at least about 95 times in 100. The eight are the results before refunds. The ranges after refunds are widened in the same way, but are not among the eight. All ranges cover chance only, not another season or a wrong assumption.
+
+-> Each city in detail
+
+-> The experiment
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

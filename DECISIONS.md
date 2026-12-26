@@ -133,6 +133,38 @@ The owner approved three groups of fixes before more pages are built. No definit
 - **Results are replaced as one set.** A note on disk (`.publishing.json`) says which files are being replaced. If a run is killed, the next one puts the old set back. A read-only file stops the run before anything moves.
 - **An error message is shown only if this project wrote it and it holds no customer or order ID.** For any other error the console gives its type and the line of code, or the file name if a file could not be opened. This applies to all six commands.
 
+## Six more pages, 25 December 2026
+
+The owner approved nine pages: the three above, and Decision, Unit economics, Cities and fee, Experiment, Data quality and AI judgment. Local only. No definition, official answer, M1 to M4 result or saved file changed.
+
+The recommendation to the CFO, with the owner's conditions:
+
+- **₹25 is the preferred fee compared with free delivery.** It is no guarantee of a profit. What the experiment measured always stands apart from what is projected from it.
+- **Bengaluru: keep night delivery for now, on conditions.** Both refund views always stand beside the gain.
+- **Mumbai: a limited trial at ₹25.** The data cannot tell whether it covers its night-store costs.
+- **Gurugram and Hyderabad: do not continue as now.** A pause is only worth considering if finance confirms that the store costs can actually be avoided.
+- **No page gives an effect of the fee in one city.**
+
+Settled while building them:
+
+- **A projection is worded as one:** "Would earn", "Would lose" or "Cannot tell", never "earns".
+- **The warning about the store cost of an hour stands directly above every table by hour after that cost.**
+- **The fixed figures of the Data quality page are written in the code,** because their evidence stands beside single orders. Tests compare each one with the supplied files and with the M1 report.
+- **The app stops if new results no longer fit a sentence of these pages,** also of the recommendation.
+
+## Changes after the acceptance audit, 26 December 2026
+
+The owner approved these changes to the nine pages. No definition, calculation, official answer or saved result changed. Four files that had been approved before were changed with the owner's explicit permission: `app_pages/saved.py`, `app_pages/explore.py`, `app_pages/answers.py` and one line of the M1 report.
+
+- **If Zippto loses more than about 24% of refund value, Bengaluru gets a limited trial at ₹25 and not a closure.** Above about 58% the projection is a loss, and the advice is the same as for Gurugram and Hyderabad: do not continue as now, and pause only if finance confirms that this avoids more than the night orders would still earn. If the agreed stop level is reached, nights stop.
+- **The page says that Bengaluru's gain rests on the goods margin of 22%.** At about 21.3% the data can no longer tell, and at about 20.3% the projection is zero.
+- **The recommendation stands at the top of the Overview,** in three sentences.
+- **The drill-down is named as one, and it ends at one store by week.** Smaller groups would come too close to single customers.
+- **The app checks the width of the 95% ranges on the pages, and the numbers by hour of the day.** The ranges of the weekly gain in percent are only checked roughly. It also stops if the wording of a question or of a cleaning step is not the approved one.
+- **A sentence that no longer fits has its own message.** Running the pipeline again does not help there.
+- **The app shows only the approved result files.** Their SHA-256 values are in `nightowl/approved.py`, under version control. Any changed, missing or additional file stops the app, except the local review page and three files that Windows and macOS add. No program may write these values: new results are approved by a person, as described in the [report](docs/reports/2026-12-25-dashboard-data.md#to-approve-new-results).
+- **The app loads nothing from other websites.** The icon in the browser tab is a file of the project.
+
 ## Open questions
 
 | # | Question | Needed before |

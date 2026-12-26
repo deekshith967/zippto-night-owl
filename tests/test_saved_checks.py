@@ -11,12 +11,14 @@ import pytest
 from nightowl import dashboard_views as views
 from nightowl import saved_checks
 from nightowl.config import OUTPUT_DIR
+from nightowl.dashboard_experiment import IN_THE_WEEK, SO_FAR
+from nightowl.saved_words import WordsNoLongerFit
 from tests.conftest import sign
 
 pytestmark = pytest.mark.skipif(
     not (OUTPUT_DIR / "manifest.json").exists(), reason="outputs/manifest.json is missing"
 )
-DASHBOARD, ANSWERS, EXPERIMENT, DECISION = views.REPORTS
+DASHBOARD, ANSWERS, EXPERIMENT, DECISION, ECONOMICS = views.REPORTS
 
 
 @pytest.fixture
@@ -260,6 +262,16 @@ def row_of(rows, **where):
     return next(row for row in rows if all(row[key] == value for key, value in where.items()))
 
 
+def over_time(tables, measure, period):
+    return row_of(tables["over_time"], measure=measure, period=period)
+
+
+def up(row, amount) -> None:
+    """Both groups move together, so the difference and its range still fit."""
+    row["free_value"] += amount
+    row["control_value"] += amount
+
+
 def test_new_costs_on_one_page_and_old_costs_on_the_other_are_refused(folder):
     """The audit saw ₹5.75 on the Overview and ₹49.50 on Explore. Both files are signed here."""
     edit(folder, DASHBOARD, more_night_stores_cost)
@@ -319,6 +331,43 @@ DISAGREEMENTS = {
         ).update(high=0.02),
         "does not agree with experiment.json: week 16",
     ),
+    "the halves turned round": (
+        DECISION,
+        lambda t: [
+            over_time(t, "night orders per user", period).update(period=other)
+            for period, other in (
+                ("weeks 9 to 12", "x"),
+                ("weeks 13 to 16", "weeks 9 to 12"),
+                ("x", "weeks 13 to 16"),
+            )
+        ],
+        "the periods do not fit: orders per user, weeks 9 to 12",
+    ),
+    "first orders of week 9": (
+        DECISION,
+        lambda t: up(over_time(t, SO_FAR, "week 9"), 0.001),
+        "the periods do not fit: first orders, week 9",
+    ),
+    "first orders of week 12": (
+        DECISION,
+        lambda t: up(over_time(t, SO_FAR, "week 12"), 0.001),
+        "the periods do not fit: first orders, week 12",
+    ),
+    "users of all weeks": (
+        DECISION,
+        lambda t: up(over_time(t, IN_THE_WEEK, "weeks 9 to 16"), 0.001),
+        "the periods do not fit: first orders, week 16",
+    ),
+    "first orders that become fewer": (
+        DECISION,
+        lambda t: up(over_time(t, SO_FAR, "week 14"), -0.02),
+        "the periods do not fit: first orders become fewer",
+    ),
+    "more in a week than so far": (
+        DECISION,
+        lambda t: up(over_time(t, IN_THE_WEEK, "week 10"), 0.1),
+        "the periods do not fit: more users in week 10 than so far",
+    ),
     "conversion of a week": (
         DECISION,
         lambda t: row_of(
@@ -332,6 +381,355 @@ DISAGREEMENTS = {
 @pytest.mark.parametrize("damage", DISAGREEMENTS)
 def test_files_that_disagree_are_refused(folder, damage):
     name, change, problem = DISAGREEMENTS[damage]
+    edit(folder, name, change)
+    assert_refused(folder, problem)
+
+
+def in_city(tables, table="night_by_city", city="Mumbai", **where):
+    return row_of(tables[table], city=city, **where)
+
+
+def add(row, **amounts) -> None:
+    """Change totals and what they are per order together, so that the row still adds up."""
+    for column, amount in amounts.items():
+        row[column] += amount
+        if f"{column}_per_order" in row:
+            row[f"{column}_per_order"] += amount / row["orders"]
+
+
+def hour(tables):
+    return in_city(tables, "night_by_city_hour", hour_band="02")
+
+
+def one_order_more(row) -> None:
+    """The totals stay, and what they are per order follows."""
+    row["orders"] += 1
+    for name in [name for name in row if name.endswith("_per_order")]:
+        total = row.get(name.removesuffix("_per_order"))
+        row[name] = row[name] if total is None else total / row["orders"]
+
+
+def move_store_cost(tables) -> None:
+    """₹1,000 of store cost moves from one city to another. The total stays."""
+    for city, amount in (("Mumbai", 1_000), ("Gurugram", -1_000)):
+        add(in_city(tables, city=city), store_cost=amount, **dict.fromkeys(AFTER_STORES, -amount))
+
+
+def projection(tables, view="official", scenario="everyone pays ₹25", city="Mumbai"):
+    return row_of(tables["city_results"], view=view, scenario=scenario, city=city)
+
+
+AFTER_STORES = ("margin", "margin_after_22pct_refunds", "margin_after_100pct_refunds")
+# Each of these still adds up everywhere else, so that only one comparison can notice it. A
+# reviewer took the comparisons out one by one, and before, the tests did not miss these.
+ONE_CHECK_ONLY = {
+    "night in two tables": (
+        ECONOMICS,
+        lambda t: add(t["period"][1], rider_cost=5.0, packaging_cost=-5.0),
+        "does not agree with: night, rider_cost",
+    ),
+    "the cities beside all of them": (
+        ECONOMICS,
+        lambda t: add(in_city(t), rider_cost=5.0, packaging_cost=-5.0),
+        "does not agree with: cities, rider_cost",
+    ),
+    "the day orders": (
+        ECONOMICS,
+        lambda t: one_order_more(t["period"][0]),
+        "does not agree with: question 4, day",
+    ),
+    "the day order value": (
+        ECONOMICS,
+        lambda t: add(t["period"][0], gmv=10.0, goods_margin=2.2, delivery_fee=-2.2),
+        "does not agree with: question 4, day",
+    ),
+    "the refunds of the night": (
+        ECONOMICS,
+        lambda t: add(
+            t["night_total"][0],
+            refund_amount=1_000.0,
+            margin_after_22pct_refunds=-220.0,
+            margin_after_100pct_refunds=-1_000.0,
+        ),
+        "does not agree with: question 6, after_22pct_refunds_per_order",
+    ),
+    "a margin after some refunds": (
+        ECONOMICS,
+        lambda t: add(in_city(t), margin_after_22pct_refunds=5.0),
+        "add up, Mumbai: margin_after_22pct_refunds",
+    ),
+    "the rider cost of an hour": (
+        ECONOMICS,
+        lambda t: add(hour(t), rider_cost=5.0),
+        "does not add up, Mumbai 02: direct contribution",
+    ),
+    "the orders of an hour": (
+        ECONOMICS,
+        lambda t: one_order_more(hour(t)),
+        "does not agree with Explore: Mumbai 02",
+    ),
+    "the store cost of an hour": (
+        ECONOMICS,
+        lambda t: add(hour(t), store_cost=5.0, **dict.fromkeys(AFTER_STORES, -5.0)),
+        "does not agree with Explore: Mumbai 02",
+    ),
+    "the contribution of an hour": (
+        ECONOMICS,
+        lambda t: add(hour(t), delivery_fee=5.0, direct_contribution=5.0, store_cost=5.0),
+        "does not agree with Explore: Mumbai 02",
+    ),
+    "no number of idle orders": (
+        ECONOMICS,
+        lambda t: in_city(t, "night_by_city_hour", hour_band="idle").update(orders=None),
+        "does not agree with Explore: Mumbai idle",
+    ),
+    "an hour twice": (
+        ECONOMICS,
+        lambda t: t["night_by_city_hour"].append(hour(t)),
+        "other cities or hours",
+    ),
+    "the nights of the stores": (
+        ECONOMICS,
+        lambda t: in_city(t, "break_even").update(store_nights=280),
+        "break-even does not fit: Mumbai, nights$",
+    ),
+    "the orders to break even": (
+        ECONOMICS,
+        lambda t: in_city(t, "break_even").update(orders=8_974, orders_per_store_night=8_974 / 224),
+        "break-even does not fit: Mumbai, orders$",
+    ),
+    "the orders of a store and night": (
+        ECONOMICS,
+        lambda t: in_city(t, "break_even").update(orders_per_store_night=41.0),
+        "break-even does not fit: Mumbai, orders a night",
+    ),
+    "today after refunds": (
+        DECISION,
+        lambda t: [
+            add(projection(t, view, "today's mix"), contribution=amount, result=amount)
+            for view, amount in (("after 22% of refunds", 1.98), ("after all refunds", 9.0))
+        ],
+        "do not agree with: after 22% of refunds, today's mix, Mumbai",
+    ),
+    "a projection twice": (
+        DECISION,
+        lambda t: t["city_results"].append(t["city_results"][0]),
+        "other cities, fees or views",
+    ),
+    "a projection below its range": (
+        EXPERIMENT,
+        lambda t: t["projection"][0].update(low=-850_000.0),
+        "the projection for free_delivery is outside its range",
+    ),
+    "the total of the money": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(total_effect=-12.0),
+        "the money does not add up: the total",
+    ),
+    "the lift beside the money": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(observed_lift_pct=15.0),
+        "the money does not add up: the lift",
+    ),
+    "what an order at ₹25 earned": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(control_contribution_per_order=62.0),
+        "the money does not add up: an order, control",
+    ),
+}
+ECONOMICS_DAMAGES = {
+    **ONE_CHECK_ONLY,
+    "another period": (
+        ECONOMICS,
+        lambda t: t["period"][0].update(period="evening"),
+        "other periods",
+    ),
+    "a city missing": (ECONOMICS, lambda t: t["night_by_city"].pop(), "other cities"),
+    "a city twice": (
+        ECONOMICS,
+        lambda t: t["night_by_city"].append(t["night_by_city"][0]),
+        "two rows for the same city",
+    ),
+    "the goods margin": (
+        ECONOMICS,
+        lambda t: add(t["period"][0], goods_margin=5.0),
+        "does not add up, day: goods margin",
+    ),
+    "the rider cost": (
+        ECONOMICS,
+        lambda t: add(t["night_total"][0], rider_cost=5.0),
+        "does not add up, all nights: direct contribution",
+    ),
+    "a value per order": (
+        ECONOMICS,
+        lambda t: in_city(t).update(rider_cost_per_order=57.0),
+        "does not add up, Mumbai: rider_cost",
+    ),
+    "a margin": (ECONOMICS, lambda t: add(in_city(t), margin=5.0), "add up, Mumbai: margin"),
+    "a margin after refunds": (
+        ECONOMICS,
+        lambda t: add(in_city(t), margin_after_100pct_refunds=5.0),
+        "add up, Mumbai: margin_after_100pct_refunds",
+    ),
+    "the day": (
+        ECONOMICS,
+        lambda t: add(t["period"][0], delivery_fee=5.0, direct_contribution=5.0),
+        "does not agree with: question 6, day",
+    ),
+    "store cost of another city": (
+        ECONOMICS,
+        move_store_cost,
+        "does not agree with: question 7, Gurugram",
+    ),
+    "an hour missing": (
+        ECONOMICS,
+        lambda t: t["night_by_city_hour"].pop(),
+        "other cities or hours",
+    ),
+    "a store without orders": (
+        ECONOMICS,
+        lambda t: in_city(t, "night_by_city_hour", hour_band="idle").update(store_cost=2_300.0),
+        "does not agree with Explore: Mumbai idle",
+    ),
+    "an hour": (
+        ECONOMICS,
+        lambda t: add(
+            in_city(t, "night_by_city_hour", hour_band="02"),
+            delivery_fee=5.0,
+            direct_contribution=5.0,
+            margin=5.0,
+            margin_after_22pct_refunds=5.0,
+            margin_after_100pct_refunds=5.0,
+        ),
+        "does not agree with Explore: Mumbai 02",
+    ),
+    "break-even without a city": (
+        ECONOMICS,
+        lambda t: t["break_even"].pop(),
+        "other cities to break even",
+    ),
+    "the orders needed": (
+        ECONOMICS,
+        lambda t: in_city(t, "break_even").update(break_even_orders=40.0),
+        "break-even does not fit: Mumbai, needed",
+    ),
+    "the nights that paid": (
+        ECONOMICS,
+        lambda t: in_city(t, "break_even").update(store_nights_covering_cost=43),
+        "break-even does not fit: covered nights",
+    ),
+    "a projection missing": (
+        DECISION,
+        lambda t: t["city_results"].pop(),
+        "other cities, fees or views",
+    ),
+    "a projection": (
+        DECISION,
+        lambda t: projection(t).update(result=6_086.0),
+        "do not agree with: official, everyone pays ₹25, Mumbai",
+    ),
+    "the store cost of a projection": (
+        DECISION,
+        lambda t: add(projection(t, "after all refunds"), night_store_cost=9.0, contribution=9.0),
+        "do not agree with: after all refunds, everyone pays ₹25, Mumbai",
+    ),
+    "today": (
+        DECISION,
+        lambda t: add(projection(t, scenario="today's mix"), contribution=9.0, result=9.0),
+        "do not agree with: official, today's mix, Mumbai",
+    ),
+    "a projection beside the total": (
+        DECISION,
+        lambda t: t["network"][0].update(sum_of_cities=-368_000.0),
+        "do not agree with: cities added up, everyone pays ₹25",
+    ),
+    "the four cities together": (
+        DECISION,
+        lambda t: t["network"][0].update(network_projection=-368_000.0),
+        "do not agree with: network, everyone pays ₹25",
+    ),
+    "the mix of the cities": (
+        DECISION,
+        lambda t: t["network"][0].update(city_mix_term=0.0),
+        "do not agree with: mix of cities, everyone pays ₹25",
+    ),
+    "the orders of a fee": (
+        DECISION,
+        lambda t: t["fees"][0].update(night_orders=1),
+        "do not agree with: fees, free_delivery",
+    ),
+    "a projection beside its range": (
+        EXPERIMENT,
+        lambda t: t["projection"][0].update(high=-900_000.0),
+        "the projection for free_delivery is outside its range",
+    ),
+    "a part of the money": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(from_extra_orders=6.5),
+        "the money does not add up: the parts",
+    ),
+    "the parts of the money moved": (
+        EXPERIMENT,
+        lambda t: add(t["economics"][0], from_extra_orders=12.0, from_each_order=-12.0),
+        "the money does not add up: the extra orders",
+    ),
+    "the orders that free delivery would need": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(break_even_lift_pct=16.0),
+        "the money does not add up: the orders needed",
+    ),
+    "a view of refunds": (
+        DECISION,
+        lambda t: add(
+            projection(t, "after 22% of refunds", city="Bengaluru"),
+            contribution=-200_000.0,
+            result=-200_000.0,
+        ),
+        "do not agree with: 22% of refunds, everyone pays ₹25, Bengaluru",
+    ),
+    "the last week of Bengaluru": (
+        ECONOMICS,
+        lambda t: in_city(t, "night_by_city_week", "Bengaluru", week=16).update(
+            margin_per_order=1.0
+        ),
+        "does not agree with Explore: week 16",
+    ),
+    "a weekly lift": (
+        EXPERIMENT,
+        lambda t: t["weekly"][0].update(lift_pct=45.0),
+        "the weeks do not give: the lift of week 9",
+    ),
+    "a weekly lift beside its range": (
+        EXPERIMENT,
+        lambda t: t["weekly"][0].update(lift_low=40.0),
+        "the lift of week 9 is outside its range",
+    ),
+    "half of the weeks": (
+        EXPERIMENT,
+        lambda t: t["novelty"][0].update(free_late_per_user=0.5),
+        "the weeks do not give: free_late_per_user",
+    ),
+    "the drop between the halves": (
+        EXPERIMENT,
+        lambda t: t["novelty"][0].update(difference=0.05),
+        "the weeks do not give: the drop",
+    ),
+    "the drop beside its range": (
+        EXPERIMENT,
+        lambda t: t["novelty"][0].update(high=0.04),
+        "the drop is outside its range",
+    ),
+    "what an order earned": (
+        EXPERIMENT,
+        lambda t: t["economics"][0].update(free_contribution_per_order=37.5),
+        "the money does not add up: an order, free",
+    ),
+}
+
+
+@pytest.mark.parametrize("damage", ECONOMICS_DAMAGES)
+def test_costs_and_projections_that_do_not_fit_are_refused(folder, damage):
+    name, change, problem = ECONOMICS_DAMAGES[damage]
     edit(folder, name, change)
     assert_refused(folder, problem)
 
@@ -372,6 +770,17 @@ def test_sentences_that_no_longer_fit_are_refused():
     answers = {**saved.answers, 7: {**saved.answers[7], "results": rows}}
     with pytest.raises(ValueError, match="Hyderabad lose the most, Bengaluru is close"):
         saved_checks.check_words(saved.tables, answers, saved.experiment)
+    for margin, close in ((-4.9, True), (-5.1, False), (-0.1, True), (0.1, False)):
+        rows = [
+            {**row, "margin_per_order": margin} if row["city"] == "Bengaluru" else row
+            for row in saved.answers[7]["results"]
+        ]
+        answers = {**saved.answers, 7: {**saved.answers[7], "results": rows}}
+        if close:
+            saved_checks.check_words(saved.tables, answers, saved.experiment)
+            continue
+        with pytest.raises(WordsNoLongerFit, match="does not fit: Bengaluru is close"):
+            saved_checks.check_words(saved.tables, answers, saved.experiment)
     cheap = saved.tables["night_hours"].assign(store_cost=0.0)
     costs = saved.tables["store_costs"].assign(store_cost=0.0)
     tables = {**saved.tables, "night_hours": cheap, "store_costs": costs}
@@ -388,7 +797,42 @@ def test_sentences_that_no_longer_fit_are_refused():
 
 def test_the_app_also_checks_the_sentences_about_the_experiment(folder):
     def balanced(tables):
-        row_of(tables["balance"], variable="joint test, HC2 robust")["p_value"] = 0.2
+        # The p-value belongs to the statistic, so only the sentence is wrong.
+        row_of(tables["balance"], variable="joint test, HC2 robust").update(
+            statistic=1.4264, p_value=0.2
+        )
 
     edit(folder, EXPERIMENT, balanced)
     assert_refused(folder, "the text about the experiment does not fit: not quite alike")
+
+
+@pytest.mark.parametrize(
+    ("module", "function"),
+    [
+        ("dashboard_margins", "check_words"),
+        ("dashboard_margins", "every_text"),
+        ("dashboard_decision", "check_words"),
+        ("dashboard_decision", "advice"),
+        ("dashboard_quality", "check_words"),
+        ("dashboard_quality", "every_text"),
+        ("saved_ranges", "check_ranges"),
+        ("saved_details", "check_details"),
+        ("saved_details", "check_once"),
+    ],
+)
+def test_the_app_checks_and_builds_the_text_of_every_page_first(monkeypatch, module, function):
+    def refuse(*_):
+        raise ValueError(f"asked {module}")
+
+    monkeypatch.setattr(getattr(views, module), function, refuse)
+    with pytest.raises(ValueError, match=f"asked {module}"):
+        views.load(OUTPUT_DIR)
+
+
+def test_the_ranges_of_every_table_are_checked(monkeypatch):
+    """The app must hand over all tables of both files, and not empty or shortened ones."""
+    asked = []
+    monkeypatch.setattr(views.saved_ranges, "check_ranges", lambda *tables: asked.append(tables))
+    views.load(OUTPUT_DIR)
+    files = [json.loads((OUTPUT_DIR / name).read_text("utf-8")) for name in (EXPERIMENT, DECISION)]
+    assert asked == [tuple(file["tables"] for file in files)]

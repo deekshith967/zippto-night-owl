@@ -4,7 +4,9 @@ import streamlit as st
 
 from app_pages.saved import saved
 from nightowl import dashboard_charts as charts
+from nightowl import dashboard_decision as decision
 from nightowl import dashboard_experiment as fee
+from nightowl import dashboard_margins as margins
 from nightowl import dashboard_views as views
 from nightowl.dashboard import Choice
 from nightowl.review import BENGALURU, LIMITS, count, percent, rupees, whole_rupees
@@ -16,17 +18,25 @@ before, cost, after = (
 )
 
 st.title("Does night delivery pay for itself?")
-st.subheader(f"No. It lost {whole_rupees(-night.result)} in its first eight weeks.")
+st.header(f"No. It lost {whole_rupees(-night.result)} in its first eight weeks.")
 st.markdown(
     f"A night order earned **{rupees(before)}** after rider and packaging, but the night stores "
-    f"cost **{rupees(cost)}** per order. So each night order **lost {rupees(-after)}**."
+    f"cost **{rupees(cost)}** per order. So each night order **lost {rupees(-after)}**. "
+    "Whether closing would save as much depends above all on how much of the store cost can "
+    "really be avoided. The data does not show that."
 )
+st.markdown(decision.AT_A_GLANCE)
 st.caption(
     "Weeks 9 to 16, 28 September to 22 November 2026. Night is 00:00 to 03:59. These figures "
     "are fixed and match the official answers."
 )
 with st.container(horizontal=True):
-    st.page_link("app_pages/explore.py", label="Explore with filters", icon=":material/tune:")
+    st.page_link(
+        "app_pages/decision.py", label="The recommendation and its reasons", icon=":material/gavel:"
+    )
+    st.page_link(
+        "app_pages/explore.py", label="Explore and drill down to a store", icon=":material/tune:"
+    )
     st.page_link(
         "app_pages/answers.py", label="See the 12 official answers", icon=":material/task_alt:"
     )
@@ -46,8 +56,9 @@ st.plotly_chart(
         "What is left<br>(after store cost)",
     ),
     config=charts.CONFIG,
-    alt=f"Per night order: {rupees(before)} earned, {rupees(cost)} store cost, "
-    f"{rupees(after)} left",
+    alt=fee.aloud(
+        f"Per night order: {rupees(before)} earned, {rupees(cost)} store cost, {rupees(after)} left"
+    ),
 )
 st.markdown(
     "- **Direct contribution** is what an order earns before any store cost: 22% of the order "
@@ -55,7 +66,11 @@ st.markdown(
     "- **Night store cost** is ₹2,300 for every night store on every night, however many orders "
     "come in. More orders per store would spread it further.\n"
     "- **Refunds are not deducted,** as in the official answer. If Zippto bore all of them, a "
-    f"night order would lose {rupees(-night.after_refunds)}."
+    f"night order would lose {rupees(-night.after_refunds)}.\n"
+    + views.as_list([margins.rider_point(results.margins), margins.waived_point(results.margins)])
+)
+st.page_link(
+    "app_pages/economics.py", label="Every step, and day orders", icon=":material/payments:"
 )
 
 st.header("Gurugram and Hyderabad lose the most per order")
@@ -68,11 +83,40 @@ st.plotly_chart(
         [charts.NIGHT] * len(cities),
     ),
     config=charts.CONFIG,
-    alt="After night store cost, per order: "
-    + ", ".join(f"{city} {rupees(margin)}" for city, margin in cities),
+    alt=fee.aloud(
+        "After night store cost, per order: "
+        + ", ".join(f"{city} {rupees(margin)}" for city, margin in cities)
+    ),
 )
 st.caption("Contribution per night order after night store cost.")
-st.markdown(f"- {BENGALURU}\n- {results.answers[7]['note']}")
+st.markdown(
+    f"- {BENGALURU} {margins.bengaluru_trend(results.margins)}\n- {results.answers[7]['note']}"
+)
+st.table(margins.city_steps(results.margins), hide_index=True)
+st.markdown(margins.CITY_LOSSES)
+
+st.subheader("Hour by hour, no city covers its share of the store cost")
+st.warning(margins.HOURLY_WARNING, icon=":material/warning:")
+st.table(margins.by_hour(results.margins, margins.AFTER), hide_index=True)
+st.markdown(margins.HOURLY_LOSSES)
+
+st.header("The result at each fee")
+st.table(margins.fee_table(results.margins), hide_index=True)
+st.caption(margins.FEE_CAPTION)
+st.markdown(
+    views.as_list(
+        [
+            margins.PROJECTION,
+            margins.NOT_BY_CITY,
+            margins.bengaluru_point(results.margins),
+            margins.EARNS_MEANS,
+            margins.adding_up_point(results.margins),
+        ]
+    )
+)
+st.page_link(
+    "app_pages/cities.py", label="Refunds, ranges and assumptions", icon=":material/location_city:"
+)
 
 st.header("The loss from week to week")
 weeks = views.by_week(results.tables, Choice())
@@ -88,7 +132,7 @@ st.plotly_chart(
     alt=views.spoken([(f"week {week}", result) for week, result in weeks], "margin_per_order"),
 )
 st.caption("All cities, contribution per night order after night store cost.")
-with st.expander("All metrics by week, as a table"):
+with st.expander("All metrics of the night orders by week, as a table"):
     st.table(views.as_table(weeks, "Week"), hide_index=True)
     st.caption(views.week_note(weeks))
 
@@ -100,8 +144,9 @@ st.markdown(
     "is unknown, not zero, so nobody can say from this data what a day order finally earns.\n"
     f"- {results.answers[5]['note']}\n"
     f"- **Night customers come back:** {repeat['answer']} of customers with a night order "
-    "placed two or more night orders in these eight weeks. Eight weeks are too short to "
-    "call it a habit."
+    "placed two or more night orders in these eight weeks. About half of all users had "
+    "free night delivery then, so this is not the rate at ₹25, and not the rate for free. Eight "
+    "weeks are too short to call it a habit."
 )
 
 experiment = results.experiment
@@ -127,14 +172,13 @@ st.plotly_chart(
 st.caption(fee.lift_caption(experiment))
 st.markdown(views.as_list(fee.fade_points(experiment)))
 
-st.subheader("Night conversion: in one week, and so far")
-for column, measure in zip(st.columns(2), (fee.IN_THE_WEEK, fee.SO_FAR), strict=True):
-    column.markdown(fee.conversion_text(experiment, measure))
-    column.table(fee.conversion_by_week(experiment, measure), hide_index=True)
-st.caption(fee.CHOSEN_LATER)
-
 st.subheader("The two groups were not quite alike before the launch")
 st.markdown(views.as_list(fee.balance_points(experiment)))
+st.page_link(
+    "app_pages/experiment.py",
+    label="Why more orders earned less",
+    icon=":material/science:",
+)
 
 st.header("What these figures cannot tell")
 st.markdown(views.as_list(LIMITS))

@@ -1,0 +1,74 @@
+Which city could cover its night stores, and at which fee?
+
+The projection says: with ₹25 for everyone, Bengaluru would have covered its night stores before refunds, but not if Zippto bore all refunds. For Mumbai the data cannot tell. Gurugram and Hyderabad would not have covered them. With free delivery for everyone, no city would.
+
+Weeks 9 to 16, 28 September to 22 November 2026. The result after the night store cost of ₹2,300 per store and night. Each city has four night stores.
+
+What happened, and what each fee would have brought
+
+City|What happened|Projected: all pay ₹25|Projected: free for all
+Bengaluru|-⁠₹17,816|Would earn: ₹75,430 (₹29,383 to ₹1,21,478)|Would lose: -⁠₹1,09,314 (-⁠₹1,43,947 to -⁠₹74,680)
+Mumbai|-⁠₹84,422|Cannot tell: -⁠₹6,086 (-⁠₹49,088 to ₹36,917)|Would lose: -⁠₹1,61,126 (-⁠₹1,93,378 to -⁠₹1,28,874)
+Gurugram|-⁠₹2,65,380|Would lose: -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940)|Would lose: -⁠₹3,04,977 (-⁠₹3,30,788 to -⁠₹2,79,166)
+Hyderabad|-⁠₹2,63,896|Would lose: -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282)|Would lose: -⁠₹3,16,978 (-⁠₹3,41,741 to -⁠₹2,92,216)
+All cities|-⁠₹6,31,513|Would lose: -⁠₹3,68,266 (-⁠₹4,24,491 to -⁠₹3,12,040)|Would lose: -⁠₹8,92,316 (-⁠₹9,34,815 to -⁠₹8,49,817)
+
+Weeks 9 to 16, after the night store cost and before refunds. The range in brackets shows how far chance alone could move a figure. The ranges of the four cities are wider than usual, so that all of them can be relied on together.
+
+- **Only the first column happened. The other two are projections, not measured effects.** They give every user of a city the average contribution of the users there who had that fee. They describe these eight weeks and are not a forecast.
+- **No figure here is the effect of the fee in one city.** The experiment measured one effect, for all cities together.
+- **Bengaluru's projected gain depends on refunds.** At ₹25 for everyone it is ₹75,430 (₹29,383 to ₹1,21,478) before refunds, ₹46,640 (₹2,373 to ₹90,907) if 22% of refund value is lost, and -⁠₹55,433 (-⁠₹1,01,828 to -⁠₹9,037) if all of it is lost.
+- **“Would earn” means only that night orders would cover the night stores.** Costs such as marketing, support and technology are not in the data. **“Cannot tell”** means that the range holds both a gain and a loss.
+- The last row is the projection for all users together, with its ordinary 95% range. At ₹25 it differs by ₹237 from the four cities added up, because the cities are not quite equally represented in the two groups.
+
+How much depends on refunds
+
+**Refunds decide a lot.** The data does not say who bears them. The official result leaves them out. 22% of their value is lost if Zippto loses only its own margin on the goods, and all of it if Zippto pays every refund itself.
+
+If everyone paid ₹25
+
+A line that crosses ₹0 means that we cannot tell. With 22% of refunds lost, the line of Bengaluru ends just above ₹0. ₹1 lakh is ₹1,00,000.
+
+City|Before refunds (official)|If 22% of refund value is lost|If all refund value is lost
+Bengaluru|Would earn: ₹75,430 (₹29,383 to ₹1,21,478)|Would earn: ₹46,640 (₹2,373 to ₹90,907)|Would lose: -⁠₹55,433 (-⁠₹1,01,828 to -⁠₹9,037)
+Mumbai|Cannot tell: -⁠₹6,086 (-⁠₹49,088 to ₹36,917)|Cannot tell: -⁠₹30,530 (-⁠₹71,870 to ₹10,809)|Would lose: -⁠₹1,17,197 (-⁠₹1,59,002 to -⁠₹75,393)
+Gurugram|Would lose: -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940)|Would lose: -⁠₹2,40,784 (-⁠₹2,71,907 to -⁠₹2,09,662)|Would lose: -⁠₹2,91,421 (-⁠₹3,25,608 to -⁠₹2,57,233)
+Hyderabad|Would lose: -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282)|Would lose: -⁠₹2,21,347 (-⁠₹2,54,070 to -⁠₹1,88,624)|Would lose: -⁠₹2,58,490 (-⁠₹2,91,726 to -⁠₹2,25,254)
+
+If delivery were free for everyone
+
+City|Before refunds (official)|If 22% of refund value is lost|If all refund value is lost
+Bengaluru|Would lose: -⁠₹1,09,314 (-⁠₹1,43,947 to -⁠₹74,680)|Would lose: -⁠₹1,39,386 (-⁠₹1,72,461 to -⁠₹1,06,311)|Would lose: -⁠₹2,46,006 (-⁠₹2,83,102 to -⁠₹2,08,910)
+Mumbai|Would lose: -⁠₹1,61,126 (-⁠₹1,93,378 to -⁠₹1,28,874)|Would lose: -⁠₹1,89,236 (-⁠₹2,20,139 to -⁠₹1,58,332)|Would lose: -⁠₹2,88,897 (-⁠₹3,25,320 to -⁠₹2,52,473)
+Gurugram|Would lose: -⁠₹3,04,977 (-⁠₹3,30,788 to -⁠₹2,79,166)|Would lose: -⁠₹3,20,389 (-⁠₹3,45,206 to -⁠₹2,95,572)|Would lose: -⁠₹3,75,033 (-⁠₹4,03,078 to -⁠₹3,46,987)
+Hyderabad|Would lose: -⁠₹3,16,978 (-⁠₹3,41,741 to -⁠₹2,92,216)|Would lose: -⁠₹3,32,113 (-⁠₹3,55,910 to -⁠₹3,08,316)|Would lose: -⁠₹3,85,773 (-⁠₹4,12,806 to -⁠₹3,58,740)
+
+What happened, with about half of the users on each fee
+
+City|Before refunds (official)|If 22% of refund value is lost|If all refund value is lost
+Bengaluru|-⁠₹17,816|-⁠₹47,253|-⁠₹1,51,621
+Mumbai|-⁠₹84,422|-⁠₹1,10,718|-⁠₹2,03,950
+Gurugram|-⁠₹2,65,380|-⁠₹2,80,222|-⁠₹3,32,843
+Hyderabad|-⁠₹2,63,896|-⁠₹2,76,700|-⁠₹3,22,097
+
+What a store could cost at ₹25
+
+City|Store cost per night that ₹25 would just cover|Cost now
+Bengaluru|₹2,637 (₹2,431 to ₹2,842)|₹2,300
+Mumbai|₹2,273 (₹2,081 to ₹2,465)|₹2,300
+Gurugram|₹1,289 (₹1,143 to ₹1,434)|₹2,300
+Hyderabad|₹1,359 (₹1,209 to ₹1,509)|₹2,300
+
+This is only the ₹25 projection from above, before refunds, written as a cost per store and night. **Nothing in the data shows that a store can be run at such a cost.** For Bengaluru, the amount falls below ₹2,300 if all refund value is lost.
+
+What the projections assume
+
+- The orders of one group did not change those of the other, although both shared stores and riders.
+- Stores and riders could have handled the orders, and the fixed costs stay as they are.
+- The users of a city who had one fee stand for all users of that city, and people keep ordering in their own city. The two groups were not quite alike before the launch, and the projections do not correct for that.
+
+The ranges of the cities are widened so that all eight statements, four cities at two fees, hold together at least about 95 times in 100. The eight are the results before refunds. The ranges after refunds are widened in the same way, but are not among the eight. All ranges cover chance only, not another season or a wrong assumption.
+
+-> What we recommend
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

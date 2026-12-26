@@ -127,7 +127,7 @@ def show_reasons_and_table(rows: list, metric: str, first_column: str, title: st
 
 def show_comparison(choice: Choice, metric: str) -> None:
     by = st.segmented_control(
-        "Compare",
+        "Drill down by",
         views.COMPARISONS,
         default=views.BY_CITY,
         key="by",
@@ -168,8 +168,8 @@ def show_comparison(choice: Choice, metric: str) -> None:
 
 
 def show_closer(choice: Choice) -> None:
-    """One metric by week, and beside other cities, hours, groups or stores."""
-    st.header("Look closer at one metric")
+    """One metric by week, and then down to cities, hours, groups or single stores."""
+    st.header("Look closer at one metric, and drill down")
     metric = st.selectbox(
         "Metric",
         list(METRICS),
@@ -180,7 +180,11 @@ def show_closer(choice: Choice) -> None:
     )
     st.subheader("By week")
     show_weeks(views.by_week(tables, choice), metric, choice.hours)
-    st.subheader("Side by side")
+    st.subheader("Drill down: city, hour, group, store")
+    st.caption(
+        "Choose “Store” to see each store, and then one store week by week. A city chosen at the "
+        "top leaves only its own stores. It ends there: no page shows a single order or customer."
+    )
     show_comparison(choice, metric)
 
 
@@ -191,7 +195,7 @@ st.caption(
 )
 chosen = ask()
 found = explore(tables, chosen)
-st.subheader(views.describe(chosen))
+st.header(views.describe(chosen))
 if chosen.group != EVERYONE:
     st.caption(fee.NOT_THE_EFFECT)
 if found.status == SHOWN:

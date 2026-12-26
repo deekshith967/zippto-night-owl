@@ -2,9 +2,17 @@ Does night delivery pay for itself?
 
 No. It lost ₹6,31,513 in its first eight weeks.
 
-A night order earned **₹48.71** after rider and packaging, but the night stores cost **₹70.23** per order. So each night order **lost ₹21.52**.
+A night order earned **₹48.71** after rider and packaging, but the night stores cost **₹70.23** per order. So each night order **lost ₹21.52**. Whether closing would save as much depends above all on how much of the store cost can really be avoided. The data does not show that.
+
+**What we recommend:** charge ₹25 rather than nothing. At that fee, keep nights in Bengaluru for now, on conditions, and run a limited trial in Mumbai. In Gurugram and Hyderabad, do not continue as now.
 
 Weeks 9 to 16, 28 September to 22 November 2026. Night is 00:00 to 03:59. These figures are fixed and match the official answers.
+
+-> The recommendation and its reasons
+
+-> Explore and drill down to a store
+
+-> See the 12 official answers
 
 [Night orders] 29,343
 
@@ -19,19 +27,63 @@ Why nights lose money
 - **Direct contribution** is what an order earns before any store cost: 22% of the order value after discounts, plus the delivery fee, minus rider and packaging.
 - **Night store cost** is ₹2,300 for every night store on every night, however many orders come in. More orders per store would spread it further.
 - **Refunds are not deducted,** as in the official answer. If Zippto bore all of them, a night order would lose ₹34.44.
+- **The rider costs ₹23.19 more per order at night:** ₹58.00 against ₹34.81 on average in the day. The cost sheet sets ₹58 from 00:00 to 03:59, ₹42 from 04:00 to 05:59 and from 22:00 to 23:59, and ₹34 at all other times.
+- **Delivery fees not collected: ₹3,93,850.** The experiment gave 15,754 night orders free delivery instead of a ₹25 fee. This is not what a fee would have earned: with a fee, some of these orders would not have been placed.
+
+-> Every step, and day orders
 
 Gurugram and Hyderabad lose the most per order
 
 Contribution per night order after night store cost.
 
-- Bengaluru: Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks.
+- Bengaluru: Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks. This trend is uncertain: the final week improved to -⁠₹0.67 per order.
 - Hyderabad is ₹1.49 per order below Gurugram, the next lowest. The 95% range for Hyderabad minus Gurugram is -₹6.14 to ₹3.16. It includes zero, so Hyderabad has the lowest figure but is not proven to be worse than Gurugram.
+
+City|After store cost, per order|After store cost, eight weeks|Direct contribution per order|Night store cost per order|Night orders
+Bengaluru|-⁠₹1.77|-⁠₹17,816|₹49.39|-⁠₹51.16|10,070
+Mumbai|-⁠₹9.41|-⁠₹84,422|₹48.01|-⁠₹57.42|8,973
+Gurugram|-⁠₹50.65|-⁠₹2,65,380|₹47.68|-⁠₹98.34|5,239
+Hyderabad|-⁠₹52.14|-⁠₹2,63,896|₹49.65|-⁠₹101.80|5,061
+All cities|-⁠₹21.52|-⁠₹6,31,513|₹48.71|-⁠₹70.23|29,343
+
+**In both “After store cost” columns, every amount is a loss.**
+
+Hour by hour, no city covers its share of the store cost
+
+**The store cost of an hour is not money to save.** A night store costs ₹2,300 a night, and that one bill is split over the hours by their orders. Closing one hour would not by itself save its share.
+
+City|00:00 to 00:59|01:00 to 01:59|02:00 to 02:59|03:00 to 03:59
+Bengaluru|-⁠₹1.42|-⁠₹2.66|-⁠₹1.03|-⁠₹1.88
+Mumbai|-⁠₹9.23|-⁠₹9.40|-⁠₹10.43|-⁠₹8.35
+Gurugram|-⁠₹51.21|-⁠₹50.70|-⁠₹50.17|-⁠₹49.27
+Hyderabad|-⁠₹52.16|-⁠₹52.90|-⁠₹50.72|-⁠₹52.47
+
+**Every amount in this table is a loss** per night order, after a share of the night store cost.
+
+The result at each fee
+
+City|What happened|Projected: all pay ₹25|Projected: free for all
+Bengaluru|-⁠₹17,816|Would earn: ₹75,430 (₹29,383 to ₹1,21,478)|Would lose: -⁠₹1,09,314 (-⁠₹1,43,947 to -⁠₹74,680)
+Mumbai|-⁠₹84,422|Cannot tell: -⁠₹6,086 (-⁠₹49,088 to ₹36,917)|Would lose: -⁠₹1,61,126 (-⁠₹1,93,378 to -⁠₹1,28,874)
+Gurugram|-⁠₹2,65,380|Would lose: -⁠₹2,26,502 (-⁠₹2,59,065 to -⁠₹1,93,940)|Would lose: -⁠₹3,04,977 (-⁠₹3,30,788 to -⁠₹2,79,166)
+Hyderabad|-⁠₹2,63,896|Would lose: -⁠₹2,10,871 (-⁠₹2,44,460 to -⁠₹1,77,282)|Would lose: -⁠₹3,16,978 (-⁠₹3,41,741 to -⁠₹2,92,216)
+All cities|-⁠₹6,31,513|Would lose: -⁠₹3,68,266 (-⁠₹4,24,491 to -⁠₹3,12,040)|Would lose: -⁠₹8,92,316 (-⁠₹9,34,815 to -⁠₹8,49,817)
+
+Weeks 9 to 16, after the night store cost and before refunds. The range in brackets shows how far chance alone could move a figure. The ranges of the four cities are wider than usual, so that all of them can be relied on together.
+
+- **Only the first column happened. The other two are projections, not measured effects.** They give every user of a city the average contribution of the users there who had that fee. They describe these eight weeks and are not a forecast.
+- **No figure here is the effect of the fee in one city.** The experiment measured one effect, for all cities together.
+- **Bengaluru's projected gain depends on refunds.** At ₹25 for everyone it is ₹75,430 (₹29,383 to ₹1,21,478) before refunds, ₹46,640 (₹2,373 to ₹90,907) if 22% of refund value is lost, and -⁠₹55,433 (-⁠₹1,01,828 to -⁠₹9,037) if all of it is lost.
+- **“Would earn” means only that night orders would cover the night stores.** Costs such as marketing, support and technology are not in the data. **“Cannot tell”** means that the range holds both a gain and a loss.
+- The last row is the projection for all users together, with its ordinary 95% range. At ₹25 it differs by ₹237 from the four cities added up, because the cities are not quite equally represented in the two groups.
+
+-> Refunds, ranges and assumptions
 
 The loss from week to week
 
 All cities, contribution per night order after night store cost.
 
-(All metrics by week, as a table)
+(All metrics of the night orders by week, as a table)
 
 Week|Delivered orders|GMV|Average order value|Direct contribution per order, before store costs|Contribution per order after night store cost|On-time %|Repeat rate
 9|3,946|₹18,50,450|₹468.94|₹46.32|-₹18.96|80.77%|20.5%
@@ -58,15 +110,15 @@ Refunded value, % of GMV|2.72%|1.81%
 
 - **Compare the contributions before store costs only.** The data has no day store cost. It is unknown, not zero, so nobody can say from this data what a day order finally earns.
 - Night orders are promised in 15 minutes and day orders in 10, so the two figures measure different promises.
-- **Night customers come back:** 85.72% of customers with a night order placed two or more night orders in these eight weeks. Eight weeks are too short to call it a habit.
+- **Night customers come back:** 85.72% of customers with a night order placed two or more night orders in these eight weeks. About half of all users had free night delivery then, so this is not the rate at ₹25, and not the rate for free. Eight weeks are too short to call it a habit.
 
 Free night delivery: extra orders that faded, and less money
 
-Weeks 9 to 16 together|Free delivery is|Free delivery|₹25 fee|Difference|95% range of the difference
-Night orders per user|Higher|0.747|0.650|+0.097|+0.067 to +0.126
-Conversion: users with at least one night order|No clear difference|21.5%|21.2%|+0.35 points|-⁠0.43 points to +1.14 points
-Average night order value|No clear difference|₹475.54|₹474.54|+₹0.99|-⁠₹4.21 to +₹6.19
-Night contribution per user, before store cost|Lower|₹27.82|₹40.30|-₹12.48|-⁠₹14.16 to -⁠₹10.80
+Weeks 9 to 16 together|Free delivery is|Difference (95% range)|Free delivery|₹25 fee
+Night orders per user|Higher|+0.097 (+0.067 to +0.126)|0.747|0.650
+Conversion: users with at least one night order|No clear difference|+0.35 points (-⁠0.43 points to +1.14 points)|21.5%|21.2%
+Average night order value|No clear difference|+₹0.99 (-⁠₹4.21 to +₹6.19)|₹475.54|₹474.54
+Night contribution per user, before store cost|Lower|-⁠₹12.48 (-⁠₹14.16 to -⁠₹10.80)|₹27.82|₹40.30
 
 - Users were split at random between free night delivery and a ₹25 fee, but the groups were not quite alike (see below). Users who never ordered count too, except in the order value.
 - **More orders, but not clearly more customers.** The free group ordered more often. Whether more of its users ordered at night at all cannot be told: that range includes zero. This does not prove that there is no difference.
@@ -84,40 +136,14 @@ How many more night orders per user the free group placed than the ₹25 group. 
 - **Week 16 does not prove that the effect is gone.** Its 95% range is -⁠7.5% to +7.8%, which fits a small fall as well as a small gain.
 - So the average of all eight weeks, +14.85%, says little about what free delivery would bring from here on.
 
-Night conversion: in one week, and so far
-
-**Weekly conversion:** users who ordered at night during that one week. The difference went from +1.96 points in week 9 to -0.24 points in week 16. The 95% range of week 16 includes zero, so it does not show that free delivery fell behind.
-
-Week|Free delivery|₹25 fee|Difference in points (95% range)
-9|8.6%|6.6%|+1.96 (+1.46 to +2.47)
-10|8.1%|6.7%|+1.40 (+0.90 to +1.90)
-11|7.7%|7.1%|+0.58 (+0.08 to +1.08)
-12|7.5%|6.7%|+0.74 (+0.25 to +1.23)
-13|7.3%|6.8%|+0.53 (+0.04 to +1.02)
-14|7.5%|6.9%|+0.65 (+0.16 to +1.15)
-15|7.2%|6.8%|+0.42 (-⁠0.07 to +0.91)
-16|6.9%|7.2%|-⁠0.24 (-⁠0.73 to +0.25)
-
-**Cumulative conversion:** users who had placed their first night order by the end of that week. Each user counts once, so it can only grow. The difference went from +1.96 points to +0.35 points: more users of the free group had a first night order early, and the ₹25 group nearly caught up. The 95% range of week 16 includes zero.
-
-Week|Free delivery|₹25 fee|Difference in points (95% range)
-9|8.6%|6.6%|+1.96 (+1.46 to +2.47)
-10|13.6%|11.3%|+2.32 (+1.69 to +2.95)
-11|16.7%|14.8%|+1.92 (+1.22 to +2.62)
-12|18.6%|17.1%|+1.53 (+0.80 to +2.26)
-13|19.7%|18.8%|+0.93 (+0.18 to +1.69)
-14|20.6%|19.9%|+0.64 (-⁠0.13 to +1.41)
-15|21.2%|20.7%|+0.49 (-⁠0.29 to +1.26)
-16|21.5%|21.2%|+0.35 (-⁠0.43 to +1.14)
-
-These two tables were chosen after the results were known. Read their ranges as a description, not as tests.
-
 The two groups were not quite alike before the launch
 
 - Before week 9, 86.8% of the free group and 85.8% of the ₹25 group had already placed an order. The free group had signed up about 3 days later on average. Earlier orders per user were almost equal (3.41 and 3.41).
-- One joint test of city, days since sign-up and earlier orders gives p = 0.001: a fair random split would show differences at least this large about once in 1,000 times.
+- One joint test of city, days since sign-up, having ordered before and the number of earlier orders gives p = 0.001: a fair random split would show differences at least this large about once in 1,000 times.
 - **This is a warning and not a proof that the split went wrong.** Rare splits do happen by chance.
 - Taking these differences into account hardly changes the results: +0.0969 instead of +0.0966 night orders per user, and -⁠₹12.49 instead of -⁠₹12.48 contribution per user. Differences that nobody measured cannot be taken into account.
+
+-> Why more orders earned less
 
 What these figures cannot tell
 

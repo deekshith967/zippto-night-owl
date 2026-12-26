@@ -42,7 +42,7 @@ After the fixed night store cost: ₹2,300 for every night store, every night.
 
 Customers with 2 or more of these orders ÷ customers with 1 or more
 
-Look closer at one metric
+Look closer at one metric, and drill down
 
 <Metric> direct_contribution_per_order
 
@@ -64,7 +64,9 @@ Week|Delivered orders|GMV|Average order value|Direct contribution per order, bef
 
 Each week counts only the orders of that week, so these repeat rates are usually lower than the rate for all the weeks together. They cannot be averaged.
 
-Side by side
+Drill down: city, hour, group, store
+
+Choose “Store” to see each store, and then one store week by week. A city chosen at the top leaves only its own stores. It ends there: no page shows a single order or customer.
 
 Direct contribution per order, before store costs. The other filters stay as they are: Night, 00:00 to 03:59 · weeks 9 to 16 · Everyone.
 

@@ -41,4 +41,5 @@ for number, entry in answers.items():
             st.table(views.supporting_numbers(entry), hide_index=True)
             if number == 8:
                 st.caption("The numbers of customers are left out to protect their privacy.")
-            st.code(results.queries[number], "sql")
+            # Without colours: some of those for SQL are too pale to read on white.
+            st.code(results.queries[number], None)

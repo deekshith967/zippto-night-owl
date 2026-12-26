@@ -22,7 +22,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from nightowl import pipeline
+from nightowl import approved, pipeline
 from nightowl.clean import clean_orders, read_orders, read_stores
 from nightowl.manifest import content_hash
 from nightowl.unit_economics import Economics, calculate, night_orders
@@ -197,7 +197,14 @@ def sign(folder: Path, **origin: str) -> None:
         if (folder / name).exists():
             entry["sha256"] = content_hash((folder / name).read_bytes())
         entry["made_from"].update(origin)
-    path.write_text(json.dumps({"files": entries}), encoding="utf-8")
+    # As the pipeline writes it, so that signing files that did not change changes nothing.
+    path.write_text(json.dumps({"files": entries}, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def approve(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let one test show files that it changed on purpose. The app itself has no way to do this."""
+    files = {name: content_hash((folder / name).read_bytes()) for name in approved.APPROVED}
+    monkeypatch.setattr(approved, "APPROVED", files)
 
 
 def added_files(project: Path, before: dict[str, bytes], after: dict[str, bytes]) -> set[str]:

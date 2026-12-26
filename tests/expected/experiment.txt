@@ -1,0 +1,104 @@
+Did free night delivery pay off?
+
+No. It brought more orders, mostly at first, and less money.
+
+Weeks 9 to 16, 28 September to 22 November 2026. The planned comparison counts every user of each group, also those who never ordered.
+
+The two groups
+
+Weeks 9 to 16|Free delivery|₹25 fee
+Night delivery fee|₹0|₹25
+Users in the group|21,098|20,902
+Night orders they placed|15,754|13,589
+
+Each user was put into one of the groups at random and stayed there for all eight weeks.
+
+What free delivery changed
+
+Weeks 9 to 16 together|Free delivery is|Difference (95% range)|Free delivery|₹25 fee
+Night orders per user|Higher|+0.097 (+0.067 to +0.126)|0.747|0.650
+Conversion: users with at least one night order|No clear difference|+0.35 points (-⁠0.43 points to +1.14 points)|21.5%|21.2%
+Average night order value|No clear difference|+₹0.99 (-⁠₹4.21 to +₹6.19)|₹475.54|₹474.54
+Night contribution per user, before store cost|Lower|-⁠₹12.48 (-⁠₹14.16 to -⁠₹10.80)|₹27.82|₹40.30
+
+- Users were split at random between free night delivery and a ₹25 fee, but the groups were not quite alike (see below). Users who never ordered count too, except in the order value.
+- **More orders, but not clearly more customers.** The free group ordered more often. Whether more of its users ordered at night at all cannot be told: that range includes zero. This does not prove that there is no difference.
+- **Less money.** The extra orders did not make up for the delivery fee given away.
+- The order value compares orders and not users, so it describes the two groups and does not prove what the fee does.
+- **This compares two fees.** It does not show what would have happened without night delivery.
+- Both groups shared stores and riders. We assume that the orders of one group did not change those of the other. This design cannot test it.
+- The ranges are not widened for comparing four measures. The results for orders and contribution are so far from zero that this would not change them.
+
+Why more orders did not bring more money
+
+Night contribution per user, before store cost|Change
+Extra orders, at what a ₹25 order earns|+₹5.99
+Less earned on every free order|-⁠₹18.46
+**Together**|-⁠₹12.48
+
+- A free night order earned ₹37.26 before store costs, and an order with the ₹25 fee ₹61.99. The order value was about the same, so nearly all of the gap is the missing fee.
+- The fee was given up on every order, also on those that would have been placed anyway. The extra orders were too few to make up for that.
+- Free delivery would have needed about 66% more night orders per user to earn as much as the ₹25 fee. It had 14.85% more. The first figure is a guide without a range: it assumes that an order keeps earning what it earned here.
+- The parts are rounded, so they can differ from the total by one paisa.
+- **Day orders and refunds do not turn this around.** Counting day and night orders, free delivery brought ₹7.47 less contribution per user, before store costs (95% range: ₹1.16 to ₹13.77 less). For night orders it brought ₹12.73 less if 22% of refund value is lost, and ₹13.64 less if all of it is. These are extra estimates beside the planned tests, and they do not say whether nights build a daytime habit.
+
+The extra orders faded: +36.6% in week 9, about 0% in week 16
+
+How many more night orders per user the free group placed than the ₹25 group. The thin lines are 95% ranges. They include zero in week 15 and in week 16.
+
+- **The fall is clear.** Free delivery brought 0.072 extra orders per user in weeks 9 to 12 and 0.024 in weeks 13 to 16. The 95% range of this drop is 0.032 to 0.064, so chance alone is an unlikely explanation. The test was fixed in the plan before anyone ran it, but the weekly figures had already been seen.
+- **Week 16 does not prove that the effect is gone.** Its 95% range is -⁠7.5% to +7.8%, which fits a small fall as well as a small gain.
+- So the average of all eight weeks, +14.85%, says little about what free delivery would bring from here on.
+
+Who ordered: in one week, and so far
+
+**Weekly conversion:** users who ordered at night during that one week. The difference went from +1.96 points in week 9 to -0.24 points in week 16. The 95% range of week 16 includes zero, so it does not show that free delivery fell behind.
+
+Week|Free delivery|₹25 fee|Difference in points (95% range)
+9|8.6%|6.6%|+1.96 (+1.46 to +2.47)
+10|8.1%|6.7%|+1.40 (+0.90 to +1.90)
+11|7.7%|7.1%|+0.58 (+0.08 to +1.08)
+12|7.5%|6.7%|+0.74 (+0.25 to +1.23)
+13|7.3%|6.8%|+0.53 (+0.04 to +1.02)
+14|7.5%|6.9%|+0.65 (+0.16 to +1.15)
+15|7.2%|6.8%|+0.42 (-⁠0.07 to +0.91)
+16|6.9%|7.2%|-⁠0.24 (-⁠0.73 to +0.25)
+
+**Cumulative conversion:** users who had placed their first night order by the end of that week. Each user counts once, so it can only grow. The difference went from +1.96 points to +0.35 points: more users of the free group had a first night order early, and the ₹25 group nearly caught up. The 95% range of week 16 includes zero.
+
+Week|Free delivery|₹25 fee|Difference in points (95% range)
+9|8.6%|6.6%|+1.96 (+1.46 to +2.47)
+10|13.6%|11.3%|+2.32 (+1.69 to +2.95)
+11|16.7%|14.8%|+1.92 (+1.22 to +2.62)
+12|18.6%|17.1%|+1.53 (+0.80 to +2.26)
+13|19.7%|18.8%|+0.93 (+0.18 to +1.69)
+14|20.6%|19.9%|+0.64 (-⁠0.13 to +1.41)
+15|21.2%|20.7%|+0.49 (-⁠0.29 to +1.26)
+16|21.5%|21.2%|+0.35 (-⁠0.43 to +1.14)
+
+These two tables were chosen after the results were known. Read their ranges as a description, not as tests.
+
+Were the groups alike before the launch? Not quite
+
+- Before week 9, 86.8% of the free group and 85.8% of the ₹25 group had already placed an order. The free group had signed up about 3 days later on average. Earlier orders per user were almost equal (3.41 and 3.41).
+- One joint test of city, days since sign-up, having ordered before and the number of earlier orders gives p = 0.001: a fair random split would show differences at least this large about once in 1,000 times.
+- **This is a warning and not a proof that the split went wrong.** Rare splits do happen by chance.
+- Taking these differences into account hardly changes the results: +0.0969 instead of +0.0966 night orders per user, and -⁠₹12.49 instead of -⁠₹12.48 contribution per user. Differences that nobody measured cannot be taken into account.
+
+Free delivery minus ₹25|As measured (95% range)|Adjusted (95% range)
+Night orders per user|+0.097 (+0.067 to +0.126)|+0.097 (+0.067 to +0.127)
+Conversion|+0.35 points (-⁠0.43 points to +1.14 points)|+0.35 points (-⁠0.43 points to +1.14 points)
+Average night order value|+₹0.99 (-⁠₹4.21 to +₹6.19)|+₹1.14 (-⁠₹4.06 to +₹6.34)
+Night contribution per user, before store cost|-⁠₹12.48 (-⁠₹14.16 to -⁠₹10.80)|-⁠₹12.49 (-⁠₹14.17 to -⁠₹10.81)
+
+What the experiment cannot tell
+
+- **What night delivery itself changed.** Both groups had it. Only the fee was different.
+- **What the fee does in one city.** The experiment was not planned for that. The page “Cities and fee” shows projections by city, and not effects.
+- **What happens after eight weeks.** They were too few to show where the gain settles, or whether a lasting habit was formed.
+- **What another fee would do.** Only ₹0 and ₹25 were tried.
+- **Why people did not order.** The data has no visits, so “conversion” means that a user ordered at least once.
+
+-> What we recommend
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

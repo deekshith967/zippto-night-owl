@@ -13,7 +13,15 @@ from typing import Any
 
 import pandas as pd
 
-from nightowl import saved_checks
+from nightowl import (
+    approved,
+    dashboard_decision,
+    dashboard_margins,
+    dashboard_quality,
+    saved_checks,
+    saved_details,
+    saved_ranges,
+)
 from nightowl.config import HOUR_BANDS
 from nightowl.dashboard import (
     ALL_BEFORE_STORE_COST,
@@ -41,17 +49,20 @@ from nightowl.dashboard import (
     explore_store,
     read_tables,
 )
-from nightowl.dashboard_experiment import Experiment, every_text, read_experiment
+from nightowl.dashboard_experiment import Experiment, aloud, every_text, read_experiment
+from nightowl.dashboard_margins import Margins, read_margins
 from nightowl.manifest import MANIFEST_FILE, query_path, text
 from nightowl.model import EXPERIMENT_GROUPS
 from nightowl.review import count, percent, rupees, whole_rupees
 
 DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE = "dashboard.json", "answers.json", "experiment.json"
-DECISION_FILE = "fee_decision.json"
-REPORTS = (DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE, DECISION_FILE)
+DECISION_FILE, ECONOMICS_FILE = "fee_decision.json", "unit_economics.json"
+REPORTS = (DASHBOARD_FILE, ANSWERS_FILE, EXPERIMENT_FILE, DECISION_FILE, ECONOMICS_FILE)
 CSV_FILE = "answers.csv"
+# No page shows these three, but they are results of the same run and approved together.
+NOT_SHOWN = ("eda.json", "reconciliation.md", "answers_with_queries.md")
 # Everything that `load` reads. The manifest says which run each of the others comes from.
-FILES = (*REPORTS, CSV_FILE, MANIFEST_FILE)
+FILES = (*REPORTS, CSV_FILE, MANIFEST_FILE, *NOT_SHOWN)
 
 CITY_NAMES = {ALL_CITIES: "All cities", **{city: city for city in CITIES}}
 GROUP_NAMES = {EVERYONE: "Everyone", "free_delivery": "Free night delivery", "control": "₹25 fee"}
@@ -96,6 +107,7 @@ class Saved:
     tables: Tables
     answers: dict[int, dict[str, Any]]
     experiment: Experiment
+    margins: Margins
     answers_csv: bytes
     queries: dict[int, str]
 
@@ -129,9 +141,21 @@ def load(output_dir: Path) -> Saved:
     saved_checks.check_tables(tables)
     saved_checks.check_answers(answers)
     saved_checks.check_agreement(tables, answers, effects, decision)
+    economics = reports[ECONOMICS_FILE]
+    saved_checks.check_economics(tables, answers, economics["tables"], effects, decision)
+    saved_ranges.check_ranges(effects, decision)
+    saved_details.check_details(tables, answers, economics["tables"])
+    lists = (EXPERIMENT_FILE, DECISION_FILE, ECONOMICS_FILE)
+    saved_details.check_once({name: reports[name]["tables"] for name in lists})
+    margins = read_margins(economics, effects, decision)
     saved_checks.check_words(tables, answers, experiment)
-    saved = Saved(tables, answers, experiment, csv, queries)
+    dashboard_margins.check_words(margins)
+    dashboard_decision.check_words(margins, experiment)
+    dashboard_quality.check_words(tables)
+    saved = Saved(tables, answers, experiment, margins, csv, queries)
     _build_every_fixed_text(saved)
+    # Last, because the checks above say what is wrong and this one only that something is.
+    approved.check_approved(files, output_dir)
     return saved
 
 
@@ -145,6 +169,9 @@ def _build_every_fixed_text(saved: Saved) -> None:
         supporting_numbers(entry)
     as_table(by_week(saved.tables, Choice()), "Week")
     every_text(saved.experiment)
+    dashboard_margins.every_text(saved.margins)
+    dashboard_decision.advice(saved.margins, saved.experiment)
+    dashboard_quality.every_text(saved.tables)
 
 
 def _answers_csv(answers: dict[int, dict[str, Any]]) -> bytes:
@@ -341,7 +368,7 @@ def week_note(rows: list[tuple[Any, Result]]) -> str:
 def spoken(rows: list[tuple[Any, Result]], metric: str) -> str:
     """Every value of a chart in one sentence, for a screen reader."""
     values = ", ".join(f"{name} {value_text(metric, result)}" for name, result in rows)
-    return f"{METRICS[metric].name}: {values}"
+    return aloud(f"{METRICS[metric].name}: {values}")
 
 
 # --- The Overview: fixed, from the official answers and the approved experiment ----------------

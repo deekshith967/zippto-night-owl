@@ -2,6 +2,29 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 26 December 2026: fixes after the acceptance audit of the nine pages
+
+- An audit with seven separate AI reviewers found no wrong figure. It did find gaps in the advice, sentences that were wrong or said too much, and checks that missed errors. The owner approved the fixes. Mistakes are numbers 98 to 114 in the [AI log](docs/ai_log.md), and the choices are in [DECISIONS.md](DECISIONS.md).
+- The Decision page says what to do in Bengaluru if refunds cost more than expected, and that the gain rests on a goods margin of 22%. The recommendation also stands at the top of the Overview, and the drill-down on Explore is named as one.
+- The app checks more before it shows a number: how wide the 95% ranges are, the numbers by hour of the day, the repeat rates, and the wording of the questions (`nightowl/saved_ranges.py` and `nightowl/saved_details.py`).
+- We planted 4,303 errors in the result files again. Before, 2,174 got past the app, and 63 of them changed a page as it opens. With these checks it was 1,696 and six. The six were ends of the weekly gain in percent, by at most 0.7 points. 44 could only show on Explore after a filter is changed, and 1,646 were in columns that no page shows. A second row with other numbers is another kind: 576 of 1,192 got past the app, and now none does.
+- **Every result file must now be the approved one.** `nightowl/approved.py` holds the SHA-256 of all ten. A changed, missing or additional file stops the app, except the local review page and three files that Windows and macOS add. The same 4,303 errors were tried again, with 56 files that were damaged without being signed again (missing, cut off, one digit changed or a wrong origin): all 4,359 are refused, 1,696 of them only by this comparison. No program writes these values. How to approve new results is in the [report](docs/reports/2026-12-25-dashboard-data.md#to-approve-new-results).
+- Easier to read: on five pages the sentence below the title is a heading of the right level, and the SQL queries have no pale colours. The icon in the browser tab is a file of the project (`assets/tab_icon.png`), so nothing is loaded from Google any more.
+- Four files that had been approved before were changed with the owner's permission: `app_pages/saved.py`, `app_pages/explore.py`, `app_pages/answers.py` and one line of the M1 report. No calculation, official answer or saved result changed.
+- All 3,201 tests pass (2,618 before), and every line of code but one runs in them: the last line of `nightowl/approved.py`, which starts the command, was only tried by hand. The planted errors above show again that this is not proof.
+- Nothing is committed or published.
+
+## 25 December 2026: nine dashboard pages (Stage 3, Phase B)
+
+- Added six pages: Decision, Unit economics, Cities and fee, Experiment, Data quality and AI judgment. The Overview now also shows why nights lose money (rider cost and waived fees) and the result by city, hour and fee. The Explore and Official answers pages are unchanged. What each page shows is in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md#the-nine-pages).
+- The Decision page prefers ₹25 to free delivery and promises no profit. Bengaluru stays on conditions, with both refund views always beside it. For Mumbai the data cannot tell. A pause in Gurugram and Hyderabad only makes sense if finance confirms that the store costs can be avoided.
+- No calculation, definition or saved result changed. The pages read the approved files. A second count in SQL, from the supplied files, gives the same figures for most of the new pages. Its test names what it leaves out.
+- Seven AI reviewers looked at the pages in two rounds or more, one of them in four. Their subjects were data, statistics, finance, code and tests, security, usability, and the claims about AI. **They found no wrong figure on a page, but several sentences that were wrong or said too much.** The mistakes, also those found in other ways, are numbers 81 to 97 in the [AI log](docs/ai_log.md).
+- The app now also stops if a value does not stand in the middle of its 95% range (`nightowl/saved_ranges.py`). A new test changes every number that these pages read from three files, one at a time. Changed like that, only the ends of the weekly gain ranges still go unnoticed. (The width of the ranges is checked since 26 December, see above.)
+- All 2,618 tests pass (2,082 before), and every line of code runs in them. Full coverage was not enough here either: we counted all 127 errors that we planted as noticed, but 17 of 44 that the code reviewer planted got past the tests. More tests now catch these, apart from a few that cannot change a shown number.
+- All nine pages were opened in a real browser, on a desktop and a phone width, in light and dark mode. No page showed an error or had to be scrolled sideways as a whole.
+- Nothing is committed or published.
+
 ## 25 December 2026: fixes after the audit of the dashboard
 
 - Fixed five problems before building more pages. The table is in [The Dashboard's Data](docs/reports/2026-12-25-dashboard-data.md#fixes-after-the-audit), and the decisions are in [DECISIONS.md](DECISIONS.md).

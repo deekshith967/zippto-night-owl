@@ -1,0 +1,108 @@
+What does a night order earn, and what does it cost?
+
+A night order is smaller than a day order and costs more to deliver. It still earns something, but the night stores cost more than all night orders earn together.
+
+Weeks 9 to 16, 28 September to 22 November 2026. Delivered orders of all users.
+
+One night order, step by step
+
+The goods margin is 22% of the order value after discounts.
+
+From the order value to the contribution
+
+Per order|Night|Day
+Order value (GMV)|₹475.08|₹575.30
+Minus discounts|-⁠₹10.84|-⁠₹11.73
+Order value after discounts|₹464.24|₹563.57
+Goods margin: 22% of that|₹102.13|₹123.99
+Plus delivery fee|₹11.58|₹15.00
+Minus rider|-⁠₹58.00|-⁠₹34.81
+Minus packaging|-⁠₹7.00|-⁠₹7.00
+**Direct contribution, before store costs**|₹48.71|₹97.17
+Minus night store cost|-⁠₹70.23|Unknown
+**Contribution after store cost**|-⁠₹21.52|Unknown
+
+Every amount is rounded on its own, so a column can be one paisa off.
+
+- **The day store cost is unknown, not zero.** The data does not have it. So the two columns can only be compared down to the direct contribution, and nobody can say from this data what a day order finally earns.
+- **The rider costs ₹23.19 more per order at night:** ₹58.00 against ₹34.81 on average in the day. The cost sheet sets ₹58 from 00:00 to 03:59, ₹42 from 04:00 to 05:59 and from 22:00 to 23:59, and ₹34 at all other times.
+- **Delivery fees not collected: ₹3,93,850.** The experiment gave 15,754 night orders free delivery instead of a ₹25 fee. This is not what a fee would have earned: with a fee, some of these orders would not have been placed.
+
+(The same steps for all orders together)
+
+Eight weeks|Night|Day
+Order value (GMV)|₹1,39,40,154|₹8,30,63,651
+Minus discounts|-⁠₹3,18,079|-⁠₹16,93,107
+Order value after discounts|₹1,36,22,075|₹8,13,70,544
+Goods margin: 22% of that|₹29,96,857|₹1,79,01,520
+Plus delivery fee|₹3,39,725|₹21,65,745
+Minus rider|-⁠₹17,01,894|-⁠₹50,26,270
+Minus packaging|-⁠₹2,05,401|-⁠₹10,10,681
+**Direct contribution, before store costs**|₹14,29,287|₹1,40,30,314
+Minus night store cost|-⁠₹20,60,800|Unknown
+**Contribution after store cost**|-⁠₹6,31,513|Unknown
+
+Each city, before and after the night store cost
+
+City|After store cost, per order|After store cost, eight weeks|Direct contribution per order|Night store cost per order|Night orders
+Bengaluru|-⁠₹1.77|-⁠₹17,816|₹49.39|-⁠₹51.16|10,070
+Mumbai|-⁠₹9.41|-⁠₹84,422|₹48.01|-⁠₹57.42|8,973
+Gurugram|-⁠₹50.65|-⁠₹2,65,380|₹47.68|-⁠₹98.34|5,239
+Hyderabad|-⁠₹52.14|-⁠₹2,63,896|₹49.65|-⁠₹101.80|5,061
+All cities|-⁠₹21.52|-⁠₹6,31,513|₹48.71|-⁠₹70.23|29,343
+
+**In both “After store cost” columns, every amount is a loss.**
+
+Before the store cost, a night order earns about the same in every city. The difference is how many orders share the cost of a store.
+
+Bengaluru: Close to break-even over eight weeks, but losing about ₹4 per order in the last four weeks. This trend is uncertain: the final week improved to -⁠₹0.67 per order.
+
+Each city, hour by hour
+
+**Before store costs:** direct contribution per order.
+
+City|00:00 to 00:59|01:00 to 01:59|02:00 to 02:59|03:00 to 03:59
+Bengaluru|₹49.66|₹48.56|₹50.03|₹49.60
+Mumbai|₹48.28|₹47.97|₹46.82|₹49.16
+Gurugram|₹47.41|₹47.01|₹48.53|₹49.17
+Hyderabad|₹49.71|₹49.14|₹50.85|₹48.75
+
+**After a share of the night store cost,** per order.
+
+**The store cost of an hour is not money to save.** A night store costs ₹2,300 a night, and that one bill is split over the hours by their orders. Closing one hour would not by itself save its share.
+
+City|00:00 to 00:59|01:00 to 01:59|02:00 to 02:59|03:00 to 03:59
+Bengaluru|-⁠₹1.42|-⁠₹2.66|-⁠₹1.03|-⁠₹1.88
+Mumbai|-⁠₹9.23|-⁠₹9.40|-⁠₹10.43|-⁠₹8.35
+Gurugram|-⁠₹51.21|-⁠₹50.70|-⁠₹50.17|-⁠₹49.27
+Hyderabad|-⁠₹52.16|-⁠₹52.90|-⁠₹50.72|-⁠₹52.47
+
+**Every amount in this table is a loss** per night order, after a share of the night store cost.
+
+How many orders would pay for a night store?
+
+City|Orders per store and night|Needed to cover ₹2,300|Store-nights that covered it
+Bengaluru|45.0|46.6|98 of 224
+Mumbai|40.1|47.9|42 of 224
+Gurugram|23.4|48.2|0 of 224
+Hyderabad|22.6|46.3|1 of 224
+All cities|32.7|47.2|141 of 896
+
+This uses what an order earned in these weeks, with about half of the users on each fee. More orders would only help if each one still earned the same.
+
+If Zippto also loses money on refunds
+
+**Refunds decide a lot.** The data does not say who bears them. The official result leaves them out. 22% of their value is lost if Zippto loses only its own margin on the goods, and all of it if Zippto pays every refund itself.
+
+After store cost, per night order|Before refunds (official)|If 22% of refund value is lost|If all refund value is lost
+Bengaluru|-⁠₹1.77|-⁠₹4.69|-⁠₹15.06
+Mumbai|-⁠₹9.41|-⁠₹12.34|-⁠₹22.73
+Gurugram|-⁠₹50.65|-⁠₹53.49|-⁠₹63.53
+Hyderabad|-⁠₹52.14|-⁠₹54.67|-⁠₹63.64
+All cities|-⁠₹21.52|-⁠₹24.36|-⁠₹34.44
+
+**Every amount in this table is a loss,** with or without refunds.
+
+-> What we recommend
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

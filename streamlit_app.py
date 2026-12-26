@@ -3,21 +3,37 @@
 It reads grouped results from outputs/ and never the orders themselves.
 """
 
+from pathlib import Path
+
 import streamlit as st
 
+# Before the menu: until an icon is set, the browser fetches that of the menu entry from Google.
+st.set_page_config(page_icon=Path(__file__).parent / "assets" / "tab_icon.png", layout="wide")
+
 page = st.navigation(
-    [
-        st.Page(
-            "app_pages/overview.py", title="Overview", icon=":material/insights:", default=True
-        ),
-        st.Page("app_pages/explore.py", title="Explore", icon=":material/tune:"),
-        st.Page("app_pages/answers.py", title="Official answers", icon=":material/task_alt:"),
-    ],
+    {
+        # Without a name, pages stand in the menu themselves. The others open under theirs.
+        "": [
+            st.Page(
+                "app_pages/overview.py", title="Overview", icon=":material/insights:", default=True
+            ),
+            st.Page("app_pages/decision.py", title="Decision", icon=":material/gavel:"),
+        ],
+        "Why": [
+            st.Page("app_pages/economics.py", title="Unit economics", icon=":material/payments:"),
+            st.Page("app_pages/cities.py", title="Cities and fee", icon=":material/location_city:"),
+            st.Page("app_pages/experiment.py", title="Experiment", icon=":material/science:"),
+        ],
+        "Data": [
+            st.Page("app_pages/explore.py", title="Explore", icon=":material/tune:"),
+            st.Page("app_pages/answers.py", title="Official answers", icon=":material/task_alt:"),
+            st.Page("app_pages/quality.py", title="Data quality", icon=":material/verified:"),
+            st.Page("app_pages/ai_judgment.py", title="AI judgment", icon=":material/smart_toy:"),
+        ],
+    },
     position="top",
 )
-st.set_page_config(
-    page_title=f"{page.title} · Zippto Night Owl", page_icon=":material/bedtime:", layout="wide"
-)
+st.set_page_config(page_title=f"{page.title} · Zippto Night Owl")
 page.run()
 
 st.divider()

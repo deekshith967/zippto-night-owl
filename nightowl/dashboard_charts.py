@@ -5,6 +5,8 @@ starts at zero and carries its value. Text and grid colours are left to Streamli
 charts can be read in light and in dark mode.
 """
 
+from itertools import accumulate
+
 import plotly.graph_objects as go
 
 from nightowl import dashboard
@@ -13,6 +15,7 @@ from nightowl.charts import BAR, NIGHT
 DAY = "#e0631f"  # darker than the orange of M2, to stand out more on white
 LOSS = "#d6336c"
 MIXED = "#7a7f87"
+LAKH = 100_000
 ZERO = {"color": MIXED, "width": 1.5}
 # Nothing to zoom: a finger that scrolls past a chart must not change it.
 LAYOUT = {"margin": {"l": 10, "r": 10, "t": 30, "b": 10}, "dragmode": False}
@@ -45,7 +48,7 @@ def steps(names: list[str], values: list[float], texts: list[str], total: str) -
     )
     fig.add_hline(y=0, line=ZERO)
     fig.update_layout(height=320, **LAYOUT, waterfallgap=0.45, showlegend=False)
-    fig.update_yaxes(visible=False, range=_room([0, values[0], sum(values)]))
+    fig.update_yaxes(visible=False, range=_room([0, *accumulate(values)]))
     return fig.update_xaxes(showgrid=False)
 
 
@@ -70,6 +73,44 @@ def bars(
     fig.update_layout(height=90 + 38 * len(names), **LAYOUT, bargap=0.4)
     fig.update_xaxes(visible=False, range=_room([0, *known]))
     return fig.update_yaxes(autorange="reversed", type="category", automargin=True, showgrid=False)
+
+
+def intervals(
+    names: list[str], values: list[float], texts: list[str], ranges: list[tuple[float, float]]
+) -> go.Figure:
+    """One dot and its range for each name. A range that includes zero settles nothing."""
+    names = [name.replace(", ", "<br>") for name in names]  # two lines leave room on a phone
+    fig = go.Figure(
+        go.Scatter(
+            x=values,
+            y=names,
+            customdata=texts,
+            mode="markers",
+            marker={"size": 9, "color": NIGHT},
+            error_x={
+                "type": "data",
+                "symmetric": False,
+                "array": [high - value for value, (_, high) in zip(values, ranges, strict=True)],
+                "arrayminus": [value - low for value, (low, _) in zip(values, ranges, strict=True)],
+                "thickness": 2,
+                "width": 5,
+            },
+            cliponaxis=False,
+            hovertemplate="%{y}: %{customdata}<extra></extra>",
+        )
+    )
+    fig.add_vline(x=0, line=ZERO)
+    fig.update_layout(height=70 + 40 * len(names), **LAYOUT, showlegend=False)
+    # A table beside the chart holds the exact amounts.
+    lowest, highest = min(low for low, _ in ranges), max(high for _, high in ranges)
+    ticks = range(int(lowest // LAKH), int(-(-highest // LAKH)) + 1)
+    fig.update_xaxes(
+        title_text="₹ lakh",
+        tickvals=[tick * LAKH for tick in ticks],
+        ticktext=[str(tick) for tick in ticks],
+        range=[ticks[0] * LAKH, ticks[-1] * LAKH],
+    )
+    return fig.update_yaxes(autorange="reversed", type="category", automargin=True)
 
 
 def weekly(
