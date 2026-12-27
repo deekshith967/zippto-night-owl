@@ -43,7 +43,7 @@ from nightowl.config import OUTPUT_DIR, PROJECT_ROOT
 from nightowl.dashboard import DAY, METRICS, Choice
 
 LOCAL = "127.0.0.1"
-HOSTED_NAME = "zippto-night-owl-deekshith.streamlit.app"
+HOSTED_NAME = "zippto-nightowl-data.streamlit.app"
 SECONDS = 60  # far longer than any step takes; only a hang reaches it
 # The server keeps a connection to the test run, and ends with it, even if that is killed. To judge
 # a foreign website, Streamlit would ask Amazon for the public address of this computer.

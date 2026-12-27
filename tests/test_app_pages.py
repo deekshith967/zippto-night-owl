@@ -1051,7 +1051,7 @@ def test_the_settings_name_the_host_and_show_no_error_details():
     path = PROJECT_ROOT / ".streamlit/config.toml"
     settings = tomllib.loads(path.read_text(encoding="utf-8"))
     assert settings["server"] == {
-        "allowedHosts": ["zippto-night-owl-deekshith.streamlit.app", "localhost", "127.0.0.1"],
+        "allowedHosts": ["zippto-nightowl-data.streamlit.app", "localhost", "127.0.0.1"],
         "enableStaticServing": False,
         "maxUploadSize": 0,
     }
