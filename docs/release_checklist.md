@@ -1,6 +1,8 @@
 # Release Checklist
 
-Nothing has been published, and the repository has no remote. Every item here must be settled before it becomes public.
+The public copy and the dashboard went online on 27 December 2026, with the approval of the owner. Sections 1 to 5 describe the state before that. The dataset names no publication terms (O4), and nobody has confirmed that publishing is allowed: the owner decided to publish, because the competition asks for a public repository, report and dashboard. That covers the number of night customers in question 8.
+
+**Known limit of the live dashboard:** the two headers of `hosted_app.py`, which stop other websites from showing it in a frame, did not arrive at the hosted address. The log of the installation has not been checked yet.
 
 Last checked: 26 December 2026, over the full local history (`ec4f722`, `e2889b2`, `516f7df`, `d295a71`, `467a7c7`, `18e7a23`, `2a3130e`, `f5f4766`, `6969150`, `0bc9298`, `de024b9`): every version of every file, and the commit messages. Sections 3, 4 and 6 were brought up to date on 27 December 2026, and the two withheld figures were searched for in every version of every file.
 
@@ -119,7 +121,7 @@ Git keeps every earlier version, so an edit leaves the email and the answers rea
   The version must be 26.2.2. For the analysis and the tests, use `requirements-dev.lock` instead of `requirements.lock`. The [README](../README.md#install) has the full steps.
 
   With `--require-hashes`, pip refuses a file that is not the one recorded. This works on 64-bit Windows and Linux (glibc 2.28 or newer) with an Intel or AMD processor. Elsewhere pip stops. `requirements.txt` and `requirements-dev.txt` now lead to the lock files, so no install without hash checking is left. The lock files do not fix Python, and say nothing about known vulnerabilities (below).
-- [ ] When the dashboard is hosted: check the installation there. **Nothing has been deployed yet, so the real host is not verified.** The installation that Streamlit's documentation describes was tried on our own computer only, on Linux with uv 0.13.13 and the pip of Python 3.13: `requirements.txt` gives exactly the 39 locked packages, and a changed hash is refused.
+- [ ] When the dashboard is hosted: check the installation there. **The dashboard is online, but the log of the installation has not been checked yet.** The installation that Streamlit's documentation describes was tried on our own computer only, on Linux with uv 0.13.13 and the pip of Python 3.13: `requirements.txt` gives exactly the 39 locked packages, and a changed hash is refused.
   - **Before the first deployment, choose Python 3.13 under "Advanced settings".** Streamlit Community Cloud takes 3.12 if nothing is chosen, and the version cannot be changed later without deleting the app. With 3.12, uv and pip both refuse the lock files and install nothing.
   - The host installs `requirements.txt` with its own uv, and with its own pip if uv fails. We cannot choose their versions, and `requirements-pip.lock` does not reach them. If that pip is older than 26.2, the weakness CVE-2026-13346 remains there. It needs a malicious package index, and we name none.
   - After that, the host installs `rich` in a step of its own, without a hash. Because `rich` is locked too, that step had nothing to install in our trial. If the host falls back to pip, public logs show that it can install `rich` again. No setting of ours prevents that.
