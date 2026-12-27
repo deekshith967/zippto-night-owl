@@ -2,6 +2,12 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 27 December 2026: the report for the judges
+
+- [Report](docs/reports/2026-12-27-night-owl-report.md) on M1 to M7, also as [PDF](docs/reports/2026-12-27-night-owl-report.pdf), with four charts drawn from the approved result files. It gives no number of night customers and neither withheld figure.
+- One AI reviewer checked it and found no wrong number. The main gaps were the step from order value to net revenue and the conditions for Bengaluru. Both are added.
+- Only documents changed. No code, test, query or result did.
+
 ## 27 December 2026: CFO memo (M6) and AI judgment (M7)
 
 - **CFO memo:** one page, as [text](docs/reports/2026-12-27-cfo-memo.md) and as [PDF](docs/reports/2026-12-27-cfo-memo.pdf). It gives the same recommendation as the Decision page. The PDF is made from the text file.

@@ -1,6 +1,6 @@
 # Zippto Night Owl
 
-Start here: the [CFO memo](docs/reports/2026-12-27-cfo-memo.pdf) (one page, PDF), and [where AI helped, how it was checked and where it was wrong](docs/reports/2026-12-27-ai-judgment.md).
+Start here: the [report](docs/reports/2026-12-27-night-owl-report.pdf), the [CFO memo](docs/reports/2026-12-27-cfo-memo.pdf) (one page, PDF), and [where AI helped, how it was checked and where it was wrong](docs/reports/2026-12-27-ai-judgment.md).
 
 ## Install
 
