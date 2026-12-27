@@ -119,7 +119,7 @@ Settled while building them:
 - **A missing value is a word with a reason, never a zero or an empty cell.** "Hidden", "Unknown", "Not split", "Not calculated", "No orders" and "Not launched" each have one meaning.
 - **Day and all hours of one experiment group say "Unknown", not "Not split".** The day store cost is unknown whatever the group.
 - **The pages stop with a general message if the result files do not fit together.** The reason goes to the console only.
-- **Only this computer can open the dashboard.** Hosting needs a new decision about the address, and the owner's approval.
+- **Only this computer can open the dashboard.** Hosting needs a new decision about the address, and the owner's approval. *(Decided on 27 December 2026: see "Preparing for hosting" below.)*
 
 ## Fixes after the audit, 25 December 2026
 
@@ -164,6 +164,16 @@ The owner approved these changes to the nine pages. No definition, calculation, 
 - **A sentence that no longer fits has its own message.** Running the pipeline again does not help there.
 - **The app shows only the approved result files.** Their SHA-256 values are in `nightowl/approved.py`, under version control. Any changed, missing or additional file stops the app, except the local review page and three files that Windows and macOS add. No program may write these values: new results are approved by a person, as described in the [report](docs/reports/2026-12-25-dashboard-data.md#to-approve-new-results).
 - **The app loads nothing from other websites.** The icon in the browser tab is a file of the project.
+
+## Preparing for hosting, 27 December 2026
+
+The owner approved these for the files on this computer. Publishing and deploying still need a separate approval.
+
+- **Two figures are not published:** the highest number of night orders by a customer, and the orders on the quietest store-night, in total and by city. They can describe fewer than 20 customers. The approved results of the private original keep them. The public copy will say "withheld" instead, and give no other number.
+- **The settings name the host.** `.streamlit/config.toml` no longer limits the address, because a host has to reach the server. On your own computer, `--server.address localhost` in the command does that.
+- **Other websites may not show the dashboard in a frame.** Streamlit has no setting for it, so `hosted_app.py` sends the two headers. They allow the dashboard's own address, because Streamlit Community Cloud shows an app in a frame of its own.
+- **`streamlit_app.py` hides error details itself,** because the host overrides the setting.
+- **`rich` and three packages it needs are locked too.** The dashboard does not use them. The host installs `rich` by itself without a hash, unless it is already there.
 
 ## Open questions
 

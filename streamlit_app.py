@@ -1,4 +1,4 @@
-"""The Zippto Night Owl dashboard. Start it with: streamlit run streamlit_app.py
+"""The Zippto Night Owl dashboard. How to start it: README.md
 
 It reads grouped results from outputs/ and never the orders themselves.
 """
@@ -6,6 +6,10 @@ It reads grouped results from outputs/ and never the orders themselves.
 from pathlib import Path
 
 import streamlit as st
+
+# Streamlit Community Cloud overrides this line of .streamlit/config.toml. Visitors would then see
+# the type of an error and lines of code.
+st.set_option("client.showErrorDetails", "none")
 
 # Before the menu: until an icon is set, the browser fetches that of the menu entry from Google.
 st.set_page_config(page_icon=Path(__file__).parent / "assets" / "tab_icon.png", layout="wide")

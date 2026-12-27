@@ -80,6 +80,7 @@ Hyderabad|5,061|₹24,20,229|₹478.21|₹49.65|-₹52.14|80.08%|84.7%
 
 (About the experiment)
 
+- **The experiment covers all four cities together.** The filters above do not change these results.
 - From week 9 on, one group had free night delivery and the other paid ₹25. Users were split at random.
 - **Over weeks 9 to 16,** the free group placed 14.85% more night orders per user than the ₹25 group, but brought ₹12.48 less night contribution per user, before store cost.
 - **The extra orders faded:** +36.6% in week 9, about 0% in week 16. The 95% range of week 16 is -⁠7.5% to +7.8%, so it does not prove that the effect is gone.

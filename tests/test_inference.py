@@ -70,6 +70,39 @@ def test_no_spread_gives_no_p_value_and_no_interval(value):
     assert np.isnan([found.degrees_of_freedom, found.low, found.high, found.p_value]).all()
 
 
+@pytest.mark.parametrize("value", [100.1, 1e6 / 3, 1e7 / 7])
+def test_rounding_in_large_amounts_is_not_a_spread(value):
+    """The variance of equal amounts can be a tiny rounding error, and p would be almost zero."""
+    for users in (3, 7, 11):
+        found = welch(np.full(users, 2 * value), np.full(users + 2, value))
+        assert np.isnan([found.low, found.high, found.p_value]).all()
+
+
+def test_a_small_spread_beside_a_large_difference_still_counts():
+    """The error is 8e-12 of the difference. Whole numbers of this size are exact."""
+    spread = np.array([0.0, 1.0, 2.0])
+    found = welch(2e11 + spread, 1e11 + spread)
+    assert found.standard_error == pytest.approx(np.sqrt(2 / 3), rel=1e-9)
+    assert found.degrees_of_freedom == pytest.approx(4)
+    # Beside the difference: t is 2.7764 on 4 degrees of freedom, times 0.8165.
+    assert (found.low - 1e11, found.high - 1e11) == pytest.approx((-2.2670, 2.2670), abs=0.0005)
+    assert 0 < found.p_value < 1e-30
+
+
+@pytest.mark.parametrize(
+    ("free", "control"),
+    [([0, 2, np.nan], CONTROL), (FREE, [0, np.nan, 3])],
+    ids=["free", "control"],
+)
+def test_a_blank_value_gives_no_result(free, control):
+    """It is not left out in silence, which would give a result for fewer users."""
+    free, control = np.array(free), np.array(control)
+    assert is_empty(welch(free, control))
+    assert np.isnan(standardised_difference(free, control))
+    blank = free if np.isnan(free).any() else control
+    assert np.isnan(mean_interval(blank)).all()
+
+
 @pytest.mark.parametrize("small", [np.array([]), np.array([1.0])])
 def test_a_group_with_fewer_than_two_users_stops(small):
     for pair in ((small, CONTROL), (FREE, small)):
@@ -239,6 +272,24 @@ def test_two_proportions_by_hand():
     assert two_proportion_p(2, 3, 1, 3) == pytest.approx(0.4142, abs=FOUR)
     assert np.isnan(two_proportion_p(0, 3, 0, 3))
     assert np.isnan(two_proportion_p(3, 3, 3, 3))
+    # The same count in groups of another size is not "nobody", and one person is enough.
+    assert two_proportion_p(50, 1000, 50, 500) == pytest.approx(0.0002526, abs=5e-8)
+    assert two_proportion_p(1, 40, 0, 30) == pytest.approx(0.3831, abs=FOUR)
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        *[(0, 0, 1, 3), (1, 3, 0, 0), (0, 0, 0, 0)],  # a group without users
+        *[(5, 3, 1, 3), (1, 3, 5, 3), (4, 3, 3, 3)],  # more people than there are in both groups
+        *[(-1, 3, 0, 3), (np.nan, 3, 1, 3), (1, 3, np.nan, 3)],
+    ],
+)
+def test_two_proportions_without_a_meaning_have_no_p_value(counts):
+    # The caller adds up one 0 or 1 for each customer, so there are never more orderers than
+    # users. The function does not check this: other impossible counts can give a number.
+    with np.errstate(divide="ignore", invalid="ignore"):  # NumPy warns of 0 / 0
+        assert np.isnan(two_proportion_p(*counts))
 
 
 def test_chi_square():
@@ -247,11 +298,14 @@ def test_chi_square():
     # Two groups by two cities: 100 * (30 * 30 - 20 * 20)^2 / 50^4 = 4, with no correction.
     assert chi_square_p(np.array([[30, 20], [20, 30]])) == pytest.approx(0.0455, abs=FOUR)
     assert np.isnan(chi_square_p(np.array([[30], [20]])))  # one city: nothing to compare
+    with np.errstate(invalid="ignore"):  # NumPy warns of 0 / 0
+        assert np.isnan(chi_square_p(np.array([0, 0])))  # nobody in either group
 
 
 def test_standardised_difference_by_hand():
     assert standardised_difference(FREE, CONTROL) == pytest.approx(0.5345, abs=FOUR)
     assert np.isnan(standardised_difference(np.ones(3), np.ones(3)))
+    assert np.isnan(standardised_difference(np.full(3, 2.0), np.ones(3)))  # not infinite
 
 
 def test_holm_by_hand():
@@ -315,8 +369,10 @@ def test_lift_change_is_early_minus_late_in_points():
     free_late, control_late = np.full(10, 1.1), np.full(10, 1.0)  # lift 10%
     found = lift_change_interval(free_early, control_early, free_late, control_late)
     assert found == pytest.approx((40, 40))
-    empty = lift_change_interval(free_early, control_early, free_late, np.r_[0.0, control_late[1:]])
-    assert np.isnan(empty).all()
+    no_late = np.r_[0.0, control_late[1:]]
+    no_early = np.r_[0.0, control_early[1:]]
+    assert np.isnan(lift_change_interval(free_early, control_early, free_late, no_late)).all()
+    assert np.isnan(lift_change_interval(free_early, no_early, free_late, control_late)).all()
 
 
 def test_an_empty_estimate_has_no_numbers():

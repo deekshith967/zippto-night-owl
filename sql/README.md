@@ -5,7 +5,7 @@ Each question has one query: `q01.sql` for question 1, up to `q12.sql` for quest
 ## Run them
 
 1. Put the nine supplied files (dataset v1.1) in `data/raw/`, in the project folder. They are not in this repository.
-2. Install Python 3.13 and DuckDB: `pip install duckdb==2.0.1`
+2. Install Python 3.13 and the packages of `requirements-dev.lock`, as the [main README](../README.md#install) shows. They include DuckDB 2.0.1, and pip checks the SHA-256 of every file. Then use the `python` of that environment, for example `.venv\Scripts\python` on Windows.
 3. In the project folder, run all 12, or one:
 
 ```

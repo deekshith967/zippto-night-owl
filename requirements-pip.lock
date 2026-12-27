@@ -1,0 +1,13 @@
+# The pip that installs the other two lock files. Install it first, into a new environment:
+#     python -m pip install --no-index --require-hashes -r requirements-pip.lock
+#
+# Many Python 3.13 releases bring an older pip (3.13.2 brings 24.3.1). Below 26.2, a malicious
+# package index can make pip write a file outside its temporary folder, even with hash checking
+# (CVE-2026-13346). This step asks no index: it takes one file from its fixed address and
+# checks the SHA-256. Keep --no-index in the command. Written in this file, it does not stop pip
+# from asking the index whether a newer pip exists.
+#
+# python.org publishes the same address and SHA-256 with Python 3.13.17:
+# https://www.python.org/downloads/release/python-31317/
+pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl \
+    --hash=sha256:fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70

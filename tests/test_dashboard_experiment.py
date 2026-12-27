@@ -237,6 +237,13 @@ def test_explore_tells_the_same_story_in_short(found):
     assert "not a proof that the split went wrong" in text
 
 
+def test_explore_says_first_that_the_filters_do_not_change_the_experiment(found):
+    # With one city chosen, the all-city result would read as the result of that city.
+    first = plain(fee.explore_points(found)[0])
+    assert "covers all four cities together" in first
+    assert "The filters above do not change these results." in first
+
+
 # --- Sentences that would no longer be true ------------------------------------------------------
 
 

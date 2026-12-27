@@ -190,9 +190,12 @@ Claude Opus 5.6 wrote and corrected everything. The reviewers are separate AI ag
 - **The high finding on the readout** was a sentence that said "night orders" where it meant "night contribution". It is corrected, as are the other findings on the readout.
 - **The medium findings on the code** were missing tests on the real data, weak tests, and error messages from a library that could have put a row in the log. All are fixed.
 - **The lock.** An audit before the commit showed that two commands running at the same time could delete each other's files. Now only one can run: a second one stops at once with a message. Tests with real processes cover this. The review found no fault in the lock itself. Its two medium findings were about the tests. Both are fixed, and the same reviewer confirmed the fixes by breaking the lock in five ways.
-- **Deliberate errors.** 141 were planted in scratch copies. The final tests notice 136, and five survive.
+- **Deliberate errors.** 141 were planted in scratch copies. The tests of 24 December noticed 136. Since a test was added for the fifth survivor, they notice 137, and four survive.
+- **A later review, 27 December.** A separate reviewer planted 19 other errors, to check the tests of this experiment. The four test files under review noticed 13, and another test file noticed one more. A fifteenth, a new command listed first, is noticed since a test was corrected. Four are left:
+  - The rule that calls a result "unsettled" if the raw and the adjusted effect have opposite signs could be given the wrong number, and no test that was run noticed. This is a real gap in the tests. It does not change a result in this report, because the two have the same sign for every metric that has both.
+  - Three small changes to a label that is missing only where there is no lift, and to the two limits below which a spread counts as zero.
 
-**The five that survive.** None can change a reported result.
+**The four that survive from the first set.** None can change a reported result.
 
 | Planted error | Why it cannot change a result |
 |---|---|
@@ -200,12 +203,12 @@ Claude Opus 5.6 wrote and corrected everything. The reviewers are separate AI ag
 | `experiment.sql`: keep test orders | None of the 917 test rows belongs to a customer in the experiment, and SQL only checks the results |
 | `experiment.sql`: calculate a lift when the control average is negative | The lowest real control average is 0.21, and SQL only checks the results |
 | `pipeline.py`: leave out the first of two searches for IDs | The second search covers the complete file and stops the run before anything is written |
-| `lock.py`: do not release the lock explicitly | Closing the file releases it |
 
-**Missed at first, noticed since tests were added.** These four are among the 136.
+**Missed at first, noticed since tests were added.** These five are among the 137.
 
 | Planted error | What notices it now |
 |---|---|
 | `experiment_checks.py`: skip the comparison of row counts | A test of the exact message. The run already stopped without it, with a less clear message |
 | `inference.py`: allow a clustered regression with as many rows as coefficients (two versions) | A test with exactly that many rows |
 | `lock.py`: wait 10 seconds for the lock instead of refusing at once | A test that the refusal is immediate |
+| `lock.py`: do not release the lock explicitly | Two tests, one for Windows and one for Linux. The code releases the lock itself when a command ends, also after an error, and only then closes the file. It does not rely on the closing, because Windows may take a while to release a lock that way |

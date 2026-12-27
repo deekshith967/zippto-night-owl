@@ -1,10 +1,12 @@
-# Settings of the dashboard: streamlit run streamlit_app.py
+# Settings of the dashboard. How to start it: README.md
 
 [server]
-# Only this computer can open the dashboard. Decide again before it is deployed.
-address = "localhost"
-# Another website cannot reach it by pointing its own name at this computer.
-allowedHosts = ["localhost", "127.0.0.1"]
+# There is no address here, because a host has to reach the server. On your own computer, start the
+# dashboard with --server.address localhost, so that no other computer can open it.
+#
+# Only these names get the data connection, which carries every page. Plain requests, such as the
+# empty start page, still answer under any name. If the hosted name changes, change it here too.
+allowedHosts = ["zippto-night-owl.streamlit.app", "localhost", "127.0.0.1"]
 # No other file is served. No page has an upload, but Streamlit would still accept one.
 enableStaticServing = false
 maxUploadSize = 0
@@ -15,6 +17,7 @@ gatherUsageStats = false
 
 [client]
 # An error shows a general message in the browser. The details are only on the console.
+# streamlit_app.py sets this again, because Streamlit Community Cloud overrides it.
 showErrorDetails = "none"
 toolbarMode = "viewer"
 

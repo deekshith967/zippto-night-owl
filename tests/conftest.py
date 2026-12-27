@@ -1,5 +1,12 @@
 """Made-up orders with results worked out by hand.
 
+Every order, customer and rider row in tests/ is synthetic. None was copied from the supplied
+data, and none is the record of an actual customer or order. The IDs have the same form as the
+real ones, so many equal a real ID by coincidence, but the rows beside them are invented. Some
+store codes, the cities and the cost figures are the supplied ones. Expected results of the
+real data are grouped totals. The tests that need the real rows read them from data/raw, which
+is not in Git.
+
 Hand calculation for ORDERS_CSV (26 raw rows):
 
     kept 13 + duplicate 7 + test 1 + refund 1 + cancelled 1 + outside window 3 = 26
@@ -181,7 +188,8 @@ def clean_example(folder: Path, cost_sheet: dict | None = None) -> tuple[Path, P
 
 def clean_folder(raw_dir: Path, data_dir: Path) -> tuple[Path, Path]:
     """Run the M1 pipeline on made-up raw files."""
-    raw_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw_dir.iterdir()}
+    files = sorted(raw_dir.iterdir())  # the summary keeps this order, and Linux lists in any order
+    raw_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     pipeline.run_cleaning(raw_dir, data_dir, raw_hashes, expected=None)
     return raw_dir, data_dir
 

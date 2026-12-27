@@ -15,6 +15,9 @@
 *.pkl
 *.xlsx
 *.db
+*.tsv
+*.zip
+*.csv.gz
 .staging/
 .tmp/
 # If an aggregated CSV should be published later, add an exception for it by name.
@@ -25,6 +28,9 @@
 # Local review page: large, and it can be rebuilt from the data
 /outputs/m2_review.html
 
+# Local audit report: results that were never prepared for publication
+/docs/reports/2026-12-24-m1-m4-audit.md
+
 # --- Secrets ----------------------------------------------------------------
 .env
 .env.*
@@ -33,7 +39,16 @@
 **/.streamlit/secrets.toml
 *.pem
 *.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
 credentials*.json
+secrets.json
+token.json
+service_account.json
+.pypirc
+.netrc
 
 # --- Python environment -----------------------------------------------------
 .venv/
@@ -48,6 +63,8 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+*.log
+.playwright-mcp/
 .ipynb_checkpoints/
 
 # --- Editor and operating system --------------------------------------------

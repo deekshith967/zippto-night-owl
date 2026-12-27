@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import statsmodels.formula.api as smf
+from scipy import stats
 
 from nightowl import experiment
 from nightowl.answers import load_inputs
@@ -475,6 +476,41 @@ def test_only_context_metrics_have_no_adjusted_estimate(trial_run):
     assert missing == ["night_orders_per_night_customer"]
 
 
+def test_every_metric_names_the_method_of_its_adjusted_estimate(trial_run):
+    effects = trial_run[2]["effects"].set_index("metric")
+    expected = dict.fromkeys(effects.index, "regression with HC2 errors")
+    expected["night_gmv_per_order"] = "regression clustered by user"
+    del expected["night_orders_per_night_customer"]  # it has no adjusted estimate
+    assert effects["adjusted_method"].dropna().to_dict() == expected
+
+
+def test_every_lift_interval_names_its_method(trial_run):
+    assert set(trial_run[2]["effects"]["lift_method"]) == {"bootstrap of users"}
+
+
+def test_every_balance_row_names_its_test(trial_run):
+    balance = trial_run[2]["balance"].set_index("variable")["test"]
+    cities = [name for name in balance.index if name.startswith("city: ")]
+    assert len(cities) == trial_run[1]["city"].nunique()
+    assert balance[cities].isna().all()  # one test covers all cities together
+    assert balance.drop(cities).to_dict() == {
+        "users": "chi-square, equal split",
+        "city": "chi-square",
+        **dict.fromkeys(["tenure_days", "any_pre_order", "pre_orders", "pre_gmv"], "Welch"),
+        "joint test, HC2 robust": "F, HC2 robust",
+        "joint test, classic F": "F, classic F",
+    }
+
+
+def test_incidence_has_the_p_value_of_two_proportions(users_c, effects_c):
+    """Without a correction, chi-square on the same four counts is the same test."""
+    counts = pd.crosstab(users_c["experiment_group"], users_c["any_night_order"])
+    expected = stats.chi2_contingency(counts, correction=False).pvalue
+    assert expected < 0.9  # equal shares would give 1 whichever test is used
+    found = effects_c.loc["night_order_incidence", "p_value"]
+    assert found == pytest.approx(expected, rel=1e-9)
+
+
 def test_joint_tests_sit_in_the_right_rows(trial_run):
     """HC2 is the one reported. The two differ, so a swap would be noticed."""
     _, users, tables = trial_run
@@ -525,6 +561,7 @@ def test_same_seed_same_result_whatever_the_row_order(trial_run):
 # --- Wording, fixed before the results ----------------------------------------
 
 UP, DOWN, ACROSS = (1.0, 3.0), (-3.0, -1.0), (-1.0, 3.0)
+SMALL = (0.07, 0.13)  # as small as the real effect, so above zero but not above one
 
 
 @pytest.mark.parametrize(
@@ -532,7 +569,10 @@ UP, DOWN, ACROSS = (1.0, 3.0), (-3.0, -1.0), (-1.0, 3.0)
     [
         ("primary", True, UP, False, "raised"),
         ("primary", True, DOWN, False, "lowered"),
+        ("primary", True, SMALL, False, "raised"),
         ("primary", True, ACROSS, False, "not shown"),
+        ("primary", True, (0.0, 3.0), False, "not shown"),  # it still includes zero
+        ("primary", True, (-3.0, 0.0), False, "not shown"),
         ("secondary", True, UP, True, "raised"),
         ("secondary", True, DOWN, True, "lowered"),
         ("secondary", True, UP, False, "suggestive"),
@@ -559,6 +599,7 @@ def test_every_cell_of_the_wording_table(role, causal, interval, confirmed, expe
     ("difference", "interval", "adjusted", "adjusted_interval", "expected"),
     [
         (2, UP, 2, UP, False),
+        (0.1, SMALL, 0.1, SMALL, False),
         (2, UP, 1, ACROSS, True),
         (1, ACROSS, 2, UP, True),
         (1, ACROSS, -1, (-3, 1), True),
@@ -591,6 +632,7 @@ def test_methods_disagree(clustered, bootstrap, expected):
     ("night", "all_orders", "expected"),
     [
         (2, UP, "agrees"),
+        (0.1, SMALL, "agrees"),
         (-2, DOWN, "agrees"),
         (2, DOWN, "not settled"),
         (-2, UP, "not settled"),
@@ -620,6 +662,21 @@ def test_fade_sentences():
 def with_effect(users: pd.DataFrame, column: str, extra: float) -> pd.DataFrame:
     is_free = users["experiment_group"] == "free_delivery"
     return users.assign(**{column: users[column] + extra * is_free})
+
+
+def test_an_effect_that_only_the_adjusted_estimate_shows_is_unsettled(trial_run):
+    """An effect of 4 orders is lost in noise that comes from the orders before launch.
+
+    The adjustment takes that noise away, so only the adjusted interval is above zero.
+    """
+    inputs, users, _ = trial_run
+    noisy = users.assign(night_orders=users["night_orders"] + 5 * users["pre_orders"])
+    tables = results(inputs, with_effect(noisy, "night_orders", 4), draws=50)
+    row = tables["effects"].set_index("metric").loc["night_orders_per_user"]
+    assert row["low"] < 0 < row["high"]
+    assert 0 < row["adjusted_low"] < 4 < row["adjusted_high"]
+    assert row["difference"] > 0  # the same sign, so only the intervals disagree
+    assert row["conclusion"] == "unsettled"
 
 
 def test_secondary_claims_need_a_significant_primary(trial_run):

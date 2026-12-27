@@ -1,8 +1,18 @@
-# What the live dashboard needs. Python 3.13.
-# Design document, section 6.
-streamlit==1.69.0
-pandas==3.1.2
-numpy==2.5.5
-plotly==7.2.0
-jinja2==3.1.6
-pyarrow==26.0.1  # Streamlit 1.69.0 requires pyarrow below 27
+# Installs requirements.lock, with hash checking. Streamlit's hosting looks for a file of this name.
+# How to install: README.md. Do not add a package here: without a hash, pip refuses everything.
+--require-hashes
+--only-binary :all:
+-r requirements.lock
+
+# The packages chosen for the live dashboard (design document, section 6). The lock file holds
+# these and everything they need. Python 3.13.
+#   streamlit==1.69.0
+#   pandas==3.1.2
+#   numpy==2.5.5
+#   plotly==7.2.0
+#   jinja2==3.1.6
+#   pyarrow==26.0.1  (Streamlit 1.69.0 requires pyarrow below 27)
+#
+# Not used by the dashboard. After this file, Streamlit Community Cloud installs rich by itself,
+# without a hash. Already having it, with what it needs, leaves that step nothing to install:
+#   rich==15.0.0  (with markdown-it-py, mdurl and pygments)

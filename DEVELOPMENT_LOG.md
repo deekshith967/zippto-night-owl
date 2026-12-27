@@ -2,6 +2,50 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 27 December 2026: the dashboard is prepared for hosting
+
+- **Nothing is published or deployed.** These changes are on this computer only, and the real host is still not verified.
+- `.streamlit/config.toml` names the hosted address and no longer limits the server to this computer. For local use, the command in the [README](README.md#open-the-dashboard) does that.
+- **Error details stay hidden on the host too.** Streamlit Community Cloud overrides our setting, and a visitor would have seen the type of an error and lines of code. `streamlit_app.py` now sets it again.
+- **Other websites cannot show the dashboard in a frame** if it is started with the new `hosted_app.py`. Until now any website could.
+- `rich`, `markdown-it-py`, `mdurl` and `pygments` are in `requirements.lock`, now 39 packages. The host installs `rich` without a hash if it is missing. The versions and hashes of the other packages did not change.
+- `tests/test_app_security.py` now runs its tests against three servers: the dashboard by itself, with the start file, and with the start file and the settings that the host forces. New are tests for the hosted name, the frames and all nine pages.
+- **Two figures will not be published:** the highest number of night orders by a customer, and the orders on the quietest store-night. The approved results of the private original keep them. The public copy will say "withheld". A reviewer found two places that the first search had missed: the M2 plan, and the list of checks in `unit_economics.json`.
+- Checked in new environments made from the lock files. On Windows there are 53 packages. On Linux, `requirements.txt` gave 39 with uv and with pip, and the host's own step for `rich` then installed nothing. In a real browser, with the settings that the host forces except usage statistics, all nine pages open, 24 filter combinations show the values calculated from the raw files, and the downloaded answers equal the approved ones.
+- **Full run on Windows: 3,527 tests collected, 3,527 passed, 0 failed, 0 skipped, in 44 parts.** That is the 3,326 of the entry below and 201 more in `tests/test_app_security.py`, which now has 286. On Linux only these 286 were run, and they pass.
+
+## 27 December 2026: acceptance check of the dashboard
+
+- **One sentence added.** On the Explore page, the box "About the experiment" showed the result for all cities under the name of the chosen city, without saying so. It now starts with "The experiment covers all four cities together. The filters above do not change these results." A new test checks it. No number, calculation or approved result changed.
+- All 22,440 filter choices of the Explore page were calculated again from the raw files, without the dashboard's own code: 16,500 are shown and 5,940 are refused with a reason, with 0 differences. The same holds for 1,008 checks of single stores.
+- In a real browser, on Windows and on a Linux copy with only the packages of `requirements.lock` and without `data/`, all nine pages open without an error. 24 filter combinations showed the values calculated from the raw files.
+- **Full run on Windows: 3,326 tests collected, 3,326 passed, 0 failed, 0 skipped, in 44 parts.**
+- **Still open:** there is no live link. With the current `.streamlit/config.toml`, the server refuses the data connection under a hosted address, so a visitor would see an empty page. The [release checklist](docs/release_checklist.md) has what has to be decided first.
+
+## 27 December 2026: one way to install, with hash checking
+
+- **The unsafe ways are gone.** `sql/README.md` told people to run `pip install duckdb==2.0.1`, and `requirements.txt` and `requirements-dev.txt` installed packages without checking a hash. The first now leads to the main README. The other two now lead to the lock files and keep the list of chosen packages as comments. `requirements.txt` had to stay, because Streamlit Community Cloud installs it by itself.
+- **pip comes first.** `requirements-pip.lock` installs pip 26.2.2 from its fixed address, with its SHA-256. pip 24.3.1, which Python 3.13.2 brings, can be made to write a file outside its temporary folder by a malicious index (CVE-2026-13346). With `--no-index` in the command, pip 24.3.1 sent no request to a test index of ours. With the option only in the file, it still asked the index.
+- No package version and no hash in the two lock files changed, only their comments. The [README](README.md#install) has the steps for Windows and Linux.
+- Checked in new environments on Windows and on Linux (Ubuntu 26.04 under WSL2): both lock files install, `pip check` finds nothing broken, and pip refuses a changed hash, a package missing from the lock file and a package without a hash. uv, which Streamlit Community Cloud tries first, refuses all three as well.
+- **Full run on Windows, in a new environment made by these steps: 3,325 tests collected, 3,325 passed, 0 failed, 0 skipped, in 44 parts.** On Linux only the install was checked this time.
+- `requirements.txt` and `requirements-dev.txt` were also installed as they are, with pip on Windows and Linux and with uv on Linux. Each gave exactly the packages locked for that system: 35 for the dashboard on both, and with the analysis and test tools 50 on Windows and 49 on Linux, not counting pip. The difference is `colorama`, which pytest needs on Windows only, so its line in `requirements-dev.lock` is marked `sys_platform == "win32"`. On Python 3.12, which Streamlit Community Cloud takes if nothing is chosen, uv and pip refuse them and install nothing.
+- **Still open:** the real host is not verified, because nothing has been deployed. The project's own `.venv` on this computer keeps pip 24.3.1. Pillow and Python keep the known vulnerabilities found earlier. The [release checklist](docs/release_checklist.md#6-software) has what to do about each.
+
+## 27 December 2026: plain requests under a foreign host name (finding C2-06)
+
+- The setting `allowedHosts` protects only the data connection, which carries every page. Plain requests also answer under a foreign host name. In a real browser, such a name got the empty start page and no result. The comment in `.streamlit/config.toml` promised more than that and is corrected. No setting and no application code changed.
+- Added 37 cases to `tests/test_app_security.py`, now 85. Under a foreign host name, plain requests show no result and do not repeat the name, and redirects stay on the same server. No answer lets a foreign website read it, the agent API is off, and the address of the download is not given away. With each of these protections switched off in a copy, the matching tests failed.
+- **Still open:** any website can show the dashboard in a frame. That has to be set at the host, and is now in the [release checklist](docs/release_checklist.md). No real DNS attack and no real host or proxy was tried.
+- **Latest full run on Windows: 3,325 tests collected, 3,325 passed, 0 failed, 0 skipped, in 44 parts.** That is the 3,253 of the entry below, the 37 new ones, and 35 that were added to the experiment and lock tests later the same day.
+- **The whole set was also run on Linux: 3,325 collected, 3,325 passed, 0 failed, 0 skipped.** That was Ubuntu 26.04 under WSL2 with Python 3.13.18 and the packages of `requirements-dev.lock`, on a copy of the project with the raw data.
+
+## 27 December 2026: security tests for the dashboard server
+
+- Added `tests/test_app_security.py` with 48 cases. They start the real server and check what it refuses: foreign host names and websites on the data connection, addresses that try to reach other files, uploads, and values that no filter offers. They also check that errors show no details. No application code or setting changed.
+- **Full run on Windows: 3,253 tests collected, 3,253 passed, 0 failed, in 44 parts.** That is the 3,205 of the entry below and the 48 new ones.
+- On Linux the 48 new cases were run, and they pass. The whole set of 3,253 has not been run there.
+
 ## 26 December 2026: fixes after the acceptance audit of the nine pages
 
 - An audit with seven separate AI reviewers found no wrong figure. It did find gaps in the advice, sentences that were wrong or said too much, and checks that missed errors. The owner approved the fixes. Mistakes are numbers 98 to 114 in the [AI log](docs/ai_log.md), and the choices are in [DECISIONS.md](DECISIONS.md).
@@ -11,7 +55,8 @@ What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.
 - **Every result file must now be the approved one.** `nightowl/approved.py` holds the SHA-256 of all ten. A changed, missing or additional file stops the app, except the local review page and three files that Windows and macOS add. The same 4,303 errors were tried again, with 56 files that were damaged without being signed again (missing, cut off, one digit changed or a wrong origin): all 4,359 are refused, 1,696 of them only by this comparison. No program writes these values. How to approve new results is in the [report](docs/reports/2026-12-25-dashboard-data.md#to-approve-new-results).
 - Easier to read: on five pages the sentence below the title is a heading of the right level, and the SQL queries have no pale colours. The icon in the browser tab is a file of the project (`assets/tab_icon.png`), so nothing is loaded from Google any more.
 - Four files that had been approved before were changed with the owner's permission: `app_pages/saved.py`, `app_pages/explore.py`, `app_pages/answers.py` and one line of the M1 report. No calculation, official answer or saved result changed.
-- All 3,201 tests pass (2,618 before), and every line of code but one runs in them: the last line of `nightowl/approved.py`, which starts the command, was only tried by hand. The planted errors above show again that this is not proof.
+- All 3,205 tests pass on Windows (2,618 before). The last four were added on 27 December 2026: they show that the order in which a computer lists the raw files changes no result. On Linux only a part was run, and it passes: the two test files concerned, and many repeats of the four new tests and of the test that starts several commands at once.
+- Every line of code but one runs in the tests: the last line of `nightowl/approved.py`, which starts the command, was only tried by hand. The planted errors above show again that this is not proof.
 - Nothing is committed or published.
 
 ## 25 December 2026: nine dashboard pages (Stage 3, Phase B)

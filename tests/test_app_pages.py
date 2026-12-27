@@ -1032,12 +1032,12 @@ def test_even_an_unforeseen_error_gives_the_message_and_no_page(folder, monkeypa
 # --- Settings --------------------------------------------------------------------------------
 
 
-def test_the_dashboard_is_local_and_shows_no_error_details():
+def test_the_settings_name_the_host_and_show_no_error_details():
+    """No address, because the host has to reach the server. README.md limits it when run here."""
     path = PROJECT_ROOT / ".streamlit/config.toml"
     settings = tomllib.loads(path.read_text(encoding="utf-8"))
     assert settings["server"] == {
-        "address": "localhost",
-        "allowedHosts": ["localhost", "127.0.0.1"],
+        "allowedHosts": ["zippto-night-owl.streamlit.app", "localhost", "127.0.0.1"],
         "enableStaticServing": False,
         "maxUploadSize": 0,
     }
@@ -1070,7 +1070,8 @@ def test_colours_can_be_told_from_the_background():
 
 def test_the_pages_never_read_orders():
     """Only the saved results are opened: no page names the data folders or the cleaning code."""
-    for path in (PROJECT_ROOT / "streamlit_app.py", *(PROJECT_ROOT / "app_pages").glob("*.py")):
+    starts = [PROJECT_ROOT / "streamlit_app.py", PROJECT_ROOT / "hosted_app.py"]
+    for path in (*starts, *(PROJECT_ROOT / "app_pages").glob("*.py")):
         code = path.read_text(encoding="utf-8")
         for name in (
             "RAW_DIR",

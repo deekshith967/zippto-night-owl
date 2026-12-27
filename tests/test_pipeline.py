@@ -15,7 +15,7 @@ from nightowl import pipeline
 from nightowl.clean import CleaningError, clean_orders
 from nightowl.config import ORDER_COLUMNS, PROJECT_ROOT
 from nightowl.publish import NOTE_FILE
-from tests.conftest import write_raw
+from tests.conftest import clean_folder, write_raw
 
 OUTPUTS = [
     "processed/orders_clean.parquet",
@@ -26,7 +26,7 @@ OUTPUTS = [
 
 
 def hashes(folder) -> dict[str, str]:
-    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
 
 
 def contents(data_dir) -> dict[str, bytes]:
@@ -50,6 +50,23 @@ def test_writes_all_outputs_and_leaves_raw_files_alone(raw_dir, data_dir):
     assert len(pd.read_parquet(data_dir / OUTPUTS[1])) == 26
     assert len(pd.read_parquet(data_dir / OUTPUTS[2])) == 7
     assert not (data_dir / ".staging").exists()
+
+
+@pytest.mark.parametrize("make", [run, clean_folder])
+def test_the_order_of_the_files_in_a_folder_changes_nothing(raw_dir, tmp_path, monkeypatch, make):
+    """Windows lists them by name, Linux in any order. The summary names every raw file."""
+    list_folder = Path.iterdir
+    by_name = sorted(raw_dir.iterdir())
+    made = []
+    for listed in (by_name, by_name[::-1]):
+
+        def only_raw_in_this_order(folder, files=listed):
+            return iter(files) if folder == raw_dir else list_folder(folder)
+
+        monkeypatch.setattr(Path, "iterdir", only_raw_in_this_order)
+        make(raw_dir, tmp_path / str(len(made)))
+        made.append(contents(tmp_path / str(len(made))))
+    assert made[0] == made[1]
 
 
 def test_saved_tables_read_back_exactly_as_checked(raw_dir, data_dir, raw, stores):

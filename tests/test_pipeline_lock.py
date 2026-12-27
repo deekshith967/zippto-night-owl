@@ -16,6 +16,7 @@ from nightowl.lock import AlreadyRunningError, one_at_a_time
 from tests.conftest import TWO_WEEKS
 
 COMMANDS = ("clean", "economics", "answers", "experiment")
+EVERY_COMMAND = (*COMMANDS, "decision", "dashboard")
 LOCK = ".pipeline.lock"
 BUSY = "another pipeline command is running"
 SECONDS = 120  # far longer than any step takes; only a hang reaches it
@@ -32,7 +33,8 @@ raw = project / "raw"
 pipeline.RAW_DIR, pipeline.DATA_DIR = raw, project / "data"
 pipeline.OUTPUT_DIR = project / "outputs"
 pipeline.LAUNCH_NIGHTS = pd.date_range("2026-09-28", periods=14)
-pipeline.RAW_HASHES = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw.iterdir()}
+files = sorted(raw.iterdir())  # in the order of clean_folder, on every computer
+pipeline.RAW_HASHES = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 pipeline.REAL_DATA_EXPECTED = None
 for targets in ("TABLE_TARGETS", "RANGE_TARGETS", "ANSWER_TARGETS", "EXPERIMENT_TARGETS"):
     setattr(pipeline, targets, [])
@@ -67,8 +69,9 @@ def start():
     """Starts commands in processes of their own, and ends those a failed test leaves running."""
     started = []
 
-    def start_one(project, command, stop_at="never", name="first"):
-        arguments = [sys.executable, "-B", "-c", CHILD, str(project), command, stop_at, name]
+    def start_one(project, command, stop_at="never", name="first", first_lines=""):
+        code = first_lines + CHILD
+        arguments = [sys.executable, "-B", "-c", code, str(project), command, stop_at, name]
         process = subprocess.Popen(
             arguments, cwd=PROJECT_ROOT, stderr=subprocess.PIPE, text=True, encoding="utf-8"
         )
@@ -148,6 +151,28 @@ def test_commands_started_together_leave_the_files_of_a_single_run(complete, sta
         assert code == 0 or (code == 1 and BUSY in messages), messages
 
 
+# Makes only the raw folder list its files by name, or the other way round. Linux promises no order.
+LISTED = """
+import sys
+from pathlib import Path
+list_folder, raw_folder = Path.iterdir, Path(sys.argv[1]) / "raw"
+def only_raw_in_order(folder):
+    files = list_folder(folder)
+    return iter(sorted(files, reverse={backwards})) if folder == raw_folder else files
+Path.iterdir = only_raw_in_order
+"""
+
+
+@pytest.mark.parametrize("backwards", [False, True])
+def test_the_order_of_the_raw_files_changes_no_byte(complete, start, backwards):
+    """Else the test above fails by chance, whenever `clean` is the command that gets the lock."""
+    before = results(complete)
+    first_lines = LISTED.format(backwards=backwards)
+    code, messages = finish(start(complete, "clean", first_lines=first_lines))
+    assert code == 0, messages
+    assert results(complete) == before
+
+
 def test_a_killed_process_leaves_no_lock_behind(complete, start):
     before = results(complete)
     first = start(complete, "experiment", "before publishing")
@@ -171,7 +196,7 @@ def commands(complete, monkeypatch):
     return complete
 
 
-@pytest.mark.parametrize("command", COMMANDS)
+@pytest.mark.parametrize("command", EVERY_COMMAND)
 def test_every_command_respects_the_lock(commands, caplog, command):
     before = results(commands)
     with one_at_a_time(commands / "data" / LOCK):
@@ -180,7 +205,7 @@ def test_every_command_respects_the_lock(commands, caplog, command):
     assert results(commands) == before
 
 
-@pytest.mark.parametrize("command", COMMANDS)
+@pytest.mark.parametrize("command", EVERY_COMMAND)
 def test_the_lock_is_held_for_the_whole_command(tmp_path, monkeypatch, command):
     def while_running() -> int:
         with pytest.raises(AlreadyRunningError), one_at_a_time(tmp_path / LOCK):
@@ -208,6 +233,29 @@ def test_the_lock_is_released_after_an_unexpected_error(tmp_path):
         pass
 
 
+def test_the_lock_file_stays_and_another_process_can_lock_it(tmp_path):
+    """On Linux a deleted file could be locked twice: once by its old holder, once anew."""
+    path = tmp_path / LOCK
+    code = "import sys; from pathlib import Path; from nightowl.lock import one_at_a_time\n"
+    code += "with one_at_a_time(Path(sys.argv[1])): print('locked')"
+
+    def another_process() -> subprocess.CompletedProcess:
+        arguments = [sys.executable, "-B", "-c", code, str(path)]
+        return subprocess.run(
+            arguments, cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=SECONDS
+        )
+
+    with one_at_a_time(path):
+        refused = another_process()
+    assert path.exists()
+    assert (refused.returncode, refused.stdout) == (1, "")
+    assert BUSY in refused.stderr
+
+    allowed = another_process()
+    assert (allowed.returncode, allowed.stdout.strip()) == (0, "locked"), allowed.stderr
+    assert path.exists()
+
+
 def test_a_second_holder_is_refused_at_once(tmp_path):
     first, second = one_at_a_time(tmp_path / LOCK), one_at_a_time(tmp_path / LOCK)
     began = time.monotonic()
@@ -233,9 +281,11 @@ def test_the_module_can_be_run_as_a_program(monkeypatch):
     assert stopped.value.code == 2
 
 
-def test_a_wrong_command_line_does_not_need_the_lock(commands):
+def test_a_wrong_command_line_does_not_need_the_lock(commands, caplog):
     with one_at_a_time(commands / "data" / LOCK):
         assert pipeline.main(["everything"]) == 2
+    usage = "usage: python -m nightowl.pipeline " + "|".join(EVERY_COMMAND)
+    assert caplog.messages == [usage]  # so no command is missing in the tests above
 
 
 def test_the_first_run_creates_the_data_folder(tmp_path):
@@ -243,9 +293,9 @@ def test_the_first_run_creates_the_data_folder(tmp_path):
         assert (tmp_path / "data" / LOCK).exists()
 
 
-# --- Linux and macOS ---------------------------------------------------------------------------
-# The lock there is another system call. These tests run it on any computer with a stand-in for
-# `fcntl`, and show that it is asked for the right thing.
+# --- Each operating system ---------------------------------------------------------------------
+# The lock is another system call on Linux and macOS than on Windows. These tests run both on any
+# computer with a stand-in for that call, and show that it is asked for the right thing.
 
 
 @pytest.fixture
@@ -269,6 +319,23 @@ def test_linux_locks_without_waiting_and_unlocks_after_an_error(linux, tmp_path)
         assert calls == [2 | 4]  # alone, and without waiting
         raise KeyError
     assert calls == [2 | 4, 8]
+
+
+def test_windows_locks_without_waiting_and_unlocks_after_an_error(tmp_path, monkeypatch):
+    """Windows may take a while to release the lock of a file that was only closed."""
+    calls = []
+    msvcrt = types.ModuleType("msvcrt")
+    msvcrt.LK_NBLCK, msvcrt.LK_UNLCK = 2, 0
+    msvcrt.locking = lambda number, mode, size: calls.append((mode, size))
+    monkeypatch.setitem(sys.modules, "msvcrt", msvcrt)
+    monkeypatch.setattr(sys, "platform", "win32")
+    spec = importlib.util.spec_from_file_location("lock_on_windows", lock.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with pytest.raises(KeyError), module.one_at_a_time(tmp_path / LOCK):
+        assert calls == [(2, 1)]
+        raise KeyError
+    assert calls == [(2, 1), (0, 1)]
 
 
 def test_linux_says_when_another_command_is_running(linux, tmp_path):

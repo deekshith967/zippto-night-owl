@@ -1,6 +1,7 @@
 """Acceptance tests on the full raw dataset. Skipped if it is not present."""
 
 import dataclasses
+import json
 import shutil
 
 import duckdb
@@ -23,6 +24,7 @@ from nightowl.config import (
     LAUNCH_NIGHTS,
     NIGHT_END_HOUR,
     NIGHT_LAUNCH,
+    OUTPUT_DIR,
     RAW_DIR,
     RAW_HASHES,
     REAL_DATA_EXPECTED,
@@ -36,6 +38,7 @@ from nightowl.fee_decision import CANNOT_TELL, _projected, calculate_fee_decisio
 from nightowl.fee_decision_checks import FEWEST_FOR_SQL, check_saved, compare_with_sql, sql_tables
 from nightowl.inference import welch
 from nightowl.model import read_groups
+from nightowl.pipeline import _records
 from nightowl.quality import observe, run_checks
 from nightowl.targets import (
     ANSWER_TARGETS,
@@ -317,6 +320,40 @@ def test_every_experiment_figure_is_present(experiment_tables):
     for name, table in experiment_tables.items():
         for number, row in table.iterrows():
             assert set(row.index[row.isna()]) == allowed_empty(name, row), (name, number)
+
+
+@pytest.mark.parametrize(
+    ("metric", "expected"),
+    [
+        ("night_orders_per_user", 1.66097504932e-10),
+        ("night_order_incidence", 0.377279457721),
+        ("night_gmv_per_order", 0.708141714169),
+    ],
+)
+def test_headline_p_values_match_a_separate_calculation(experiment_tables, metric, expected):
+    """A reviewer's script worked these out from the raw files, without any code of ours."""
+    found = experiment_tables["effects"].set_index("metric").loc[metric, "p_value"]
+    assert found == pytest.approx(expected, rel=1e-9, abs=0)
+
+
+def test_the_approved_file_holds_what_the_code_calculates(experiment_tables):
+    """The code and the file in outputs/ agree, also on words and methods.
+
+    This does not prove either right, because the same code made both. Whether the file is
+    still the approved one is checked by its fingerprint, in tests/test_approved.py.
+    """
+    saved = json.loads((OUTPUT_DIR / "experiment.json").read_text(encoding="utf-8"))["tables"]
+    calculated = _records(experiment_tables)
+    assert list(calculated) == list(saved)
+    for name, rows in saved.items():
+        assert len(calculated[name]) == len(rows)
+        for number, (found, row) in enumerate(zip(calculated[name], rows, strict=True)):
+            assert list(found) == list(row), (name, number)
+            for column, value in row.items():
+                # abs=0, because some p-values are far below the tolerance that pytest adds.
+                exact = not isinstance(value, float)
+                near = value if exact else pytest.approx(value, rel=1e-9, abs=0)
+                assert found[column] == near, (name, number, column)
 
 
 def test_everyone_signed_up_before_the_data_starts():

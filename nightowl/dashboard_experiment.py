@@ -407,6 +407,8 @@ def explore_points(found: Experiment) -> list[str]:
     first, last = found.weekly[WEEKS[0]], found.weekly[WEEKS[-1]]
     conversion, money = found.effects[CONVERSION], found.effects[CONTRIBUTION]
     return [
+        "**The experiment covers all four cities together.** The filters above do not change "
+        "these results.",
         "From week 9 on, one group had free night delivery and the other paid ₹25. Users were "
         "split at random.",
         f"**Over weeks 9 to 16,** the free group placed {found.effects[ORDERS]['lift_pct']:.2f}% "

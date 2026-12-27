@@ -1,17 +1,21 @@
-# Everything in requirements.txt, plus analysis, reporting and test tools.
-# Design document, section 6.
--r requirements.txt
+# Installs requirements-dev.lock, with hash checking: the dashboard, the analysis and the tests.
+# How to install: README.md. Do not add a package here: without a hash, pip refuses everything.
+--require-hashes
+--only-binary :all:
+-r requirements-dev.lock
 
+# The packages chosen in addition to those in requirements.txt (design document, section 6):
+#
 # Analysis and reporting
-duckdb==2.0.1
-scipy==1.18.1
-statsmodels==0.15.0
-
+#   duckdb==2.0.1
+#   scipy==1.18.1
+#   statsmodels==0.15.0
+#
 # Testing and code quality
-pytest==9.2.0
-pytest-cov==7.1.0
-ruff==0.17.8
-
-# Indirect dependency (statsmodels > formulaic > wrapt). Without this pin, pip
-# selects the development release 2.6.0.dev1.
-wrapt==2.5.2
+#   pytest==9.2.0
+#   pytest-cov==7.1.0
+#   ruff==0.17.8
+#
+# Indirect dependency (statsmodels > formulaic > wrapt). Without this pin, pip selected the
+# development release 2.6.0.dev1.
+#   wrapt==2.5.2

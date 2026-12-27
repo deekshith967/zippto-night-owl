@@ -129,11 +129,11 @@ Two low points of Phase 1 were left open: an unexpected error was shown in full,
 | Data quality | How the raw rows became the orders used, what was checked and found clean, and what the checks cannot show | None |
 | AI judgment | How AI was used, who checked what, what it got wrong, and what it did not establish | None |
 
-To open them: `.venv\Scripts\streamlit run streamlit_app.py`, then http://localhost:8501.
+To open them: see the [README](../../README.md#open-the-dashboard).
 
-To run the tests: use Python 3.13, make an environment with `py -3.13 -m venv .venv`, and install the tools with `.venv\Scripts\python -m pip install -r requirements-dev.txt`. `.venv\Scripts\python -m pytest tests/test_app_pages.py` runs the tests of the pages, and `.venv\Scripts\python -m pytest` runs everything. Everything takes long, because it includes simulations and whole runs of the pipeline. The tests on the full data need the supplied files in `data/raw`, and are skipped without them. Use a Git clone: in a folder without Git, such as a downloaded ZIP file, four tests fail because they ask Git which result files it keeps.
+To run the tests: install `requirements-dev.lock` as the [README](../../README.md#install) shows. This installs the exact packages that were tested, and pip checks the SHA-256 of each. It works with Python 3.13 on 64-bit Windows and Linux with an Intel or AMD processor. `.venv\Scripts\python -m pytest tests/test_app_pages.py` runs the tests of the pages, and `.venv\Scripts\python -m pytest` runs everything. Everything takes long, because it includes simulations and whole runs of the pipeline. The tests on the full data need the supplied files in `data/raw`, and are skipped without them. Use a Git clone: in a folder without Git, such as a downloaded ZIP file, four tests fail because they ask Git which result files it keeps.
 
-**Checked:** a data reviewer worked out the Explore values for all 22,440 combinations again and found 0 differences. Tests open the pages without a browser, with every pair of filter values at least once. The look was checked in a real browser, on a desktop and a phone width, in light and dark mode. All 3,201 tests pass.
+**Checked:** a data reviewer worked out the Explore values for all 22,440 combinations again and found 0 differences. Tests open the pages without a browser, with every pair of filter values at least once. The look was checked in a real browser, on a desktop and a phone width, in light and dark mode. Latest full run on Windows, on 27 December 2026: 3,527 tests collected, 3,527 passed, 0 failed, 0 skipped, in 44 parts, in a new environment made from `requirements-dev.lock`. The full set was last run on Linux earlier the same day, when there were 3,325 tests, and all passed. Of the tests added since, those of the dashboard server were also run on Linux. The [development log](../../DEVELOPMENT_LOG.md) describes both.
 
 **Known limits of the pages:**
 
@@ -143,7 +143,7 @@ To run the tests: use Python 3.13, make an environment with `py -3.13 -m venv .v
 - Use with a screen reader was not tried. With a keyboard, only the menu was tried. The charts have a text with every value.
 - No automatic test uses a real browser. The first slider for weeks broke only there, and was found by hand.
 - An empty file can still be sent to the server by a program on this computer. Any file with content is refused.
-- The software packages were not checked for known vulnerabilities.
+- One software package, Pillow, has a known vulnerability without a fixed release, and Python has several. The [release checklist](../release_checklist.md#6-software) describes them.
 - On a phone, Streamlit marks up the list of pages in a way that some screen readers may read badly, and wide tables can be moved sideways by touch but not with a keyboard. Neither can be changed here.
 
 ## To approve new results
