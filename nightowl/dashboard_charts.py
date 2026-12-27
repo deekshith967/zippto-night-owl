@@ -164,6 +164,33 @@ def weekly(
     return fig.update_yaxes(title_text=title, automargin=True, rangemode="tozero")
 
 
+def outlook(
+    past: tuple[list[str], list[float]],
+    ahead: tuple[list[str], list[float]],
+    ranges: dict[str, tuple[list[float], list[float]]],
+) -> go.Figure:
+    """Nights that happened, then the forecast with its ranges, the widest one first."""
+    fig = go.Figure(
+        go.Scatter(x=past[0], y=past[1], name="Happened", line={"color": NIGHT, "width": 2})
+    )
+    for n, (name, (low, high)) in enumerate(ranges.items()):
+        fig.add_scatter(
+            x=[*ahead[0], *reversed(ahead[0])],
+            y=[*high, *reversed(low)],
+            name=name,
+            fill="toself",
+            fillcolor=("rgba(122, 127, 135, 0.22)", "rgba(122, 127, 135, 0.35)")[n],
+            line={"width": 0},
+            mode="lines",
+            hoverinfo="skip",
+        )
+    fig.add_scatter(
+        x=ahead[0], y=ahead[1], name="Forecast", line={"color": MIXED, "width": 2, "dash": "dash"}
+    )
+    fig.update_layout(height=360, **LAYOUT, legend={"orientation": "h", "y": -0.2})
+    return fig.update_yaxes(title_text="Night orders", automargin=True, rangemode="tozero")
+
+
 def _room(ends: list[float]) -> list[float]:
     """A range that leaves space for the labels at both ends of the bars."""
     low, high = min(ends), max(ends)

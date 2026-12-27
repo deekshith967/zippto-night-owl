@@ -2,6 +2,18 @@
 
 Start here: the [report](docs/reports/2026-12-27-night-owl-report.pdf), the [CFO memo](docs/reports/2026-12-27-cfo-memo.pdf) (one page, PDF), and [where AI helped, how it was checked and where it was wrong](docs/reports/2026-12-27-ai-judgment.md).
 
+## About this public copy
+
+This repository is a copy of a private original, commit by commit, with the same dates and messages. Five things differ:
+
+- **The name and email address** in the details of every commit are the public ones of the same author. The address is a GitHub no-reply address.
+- **Two figures are withheld,** because they can describe fewer than 20 customers: the highest number of night orders by a customer, and the orders on the quietest store-night, in total and by city. In `outputs/eda.json`, `outputs/unit_economics.json` and the plans of M2 and M4, the word "withheld" stands in their place. No other number was put there. The line in `nightowl/targets.py` that checks the second figure is left out, so one test in `tests/test_real_data.py` counts 203 such lines and not 204. No official answer uses either figure, and no page shows them.
+- **The fingerprints that follow from this** in `outputs/manifest.json` and `nightowl/approved.py` are those of the public versions. The results were calculated with the original code. The calculating code here differs from it only in that one line.
+- **Hashes of commits** named in the documents are those of this copy.
+- **This section** was added.
+
+If you have the data and run the commands below, your `eda.json` and `unit_economics.json` hold the two figures. The check then reports these two and `manifest.json`, which holds their fingerprints, as not approved.
+
 ## Install
 
 You need Python 3.13 on 64-bit Windows or Linux (glibc 2.28 or newer), with an Intel or AMD processor. Run these commands in the project folder, in this order.
@@ -43,9 +55,9 @@ On Windows:
 
 On Linux, the same with `.venv/bin/python`. Then open http://localhost:8501.
 
-**Keep `--server.address localhost`.** Without it, the server also listens on your network, and other computers there could open the dashboard. The dashboard needs only the files in `outputs/`, not the raw data.
+**Keep `--server.address localhost`.** Without it, the server also listens on your network, and other computers there could open the dashboard. The dashboard needs only the files in `outputs/` and `bonus/`, not the raw data.
 
-`hosted_app.py` starts the pages in `streamlit_app.py` and adds two headers that keep other websites from showing the dashboard in a frame. With `streamlit_app.py` in the command instead, the same nine pages open without those headers.
+`hosted_app.py` starts the pages in `streamlit_app.py` and adds two headers that keep other websites from showing the dashboard in a frame. With `streamlit_app.py` in the command instead, the same twelve pages open without those headers.
 
 To host it on Streamlit Community Cloud, choose `hosted_app.py` as the main file and Python 3.13 under "Advanced settings". The address must be `zippto-night-owl.streamlit.app`, or the first name of `allowedHosts` in `.streamlit/config.toml` has to be changed first. Section 6 of the [release checklist](docs/release_checklist.md) has the checks that follow. Nothing has been hosted yet.
 
@@ -57,6 +69,7 @@ The dataset (v1.1) is private, so it is not in this repository. Without it, pyte
 - `tests/test_dashboard_real.py`
 - `tests/test_page_figures_real.py`
 - one test in `tests/test_saved_details.py`, which reads the supplied questions
+- one test in `tests/test_bonus.py`, which calculates the bonus results again
 
 A run without the data can therefore pass without checking a single figure against the real data. In all commands below, `python` is that of the environment: `.venv\Scripts\python` on Windows, `.venv/bin/python` on Linux. `python -m pytest -rs` lists what was skipped and why.
 
@@ -78,6 +91,8 @@ python -m nightowl.approved
 ```
 
 It lists every file as approved or not approved, and ends with exit code 1 if any of them differs.
+
+The results of the two bonus analyses are in `bonus/` and are not part of the approved results. `python -m nightowl.bonus` calculates them again and says whether they are the same.
 
 ### On Linux, three files can differ
 

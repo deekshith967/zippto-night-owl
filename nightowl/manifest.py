@@ -21,14 +21,20 @@ from nightowl.model import ModelError
 MANIFEST_FILE = "manifest.json"
 CODE_DIR = Path(__file__).parent
 # These modules only show, save or lock results. A change in them changes no saved number.
+# The bonuses calculate too, but only what is in bonus/, which this manifest does not list.
 NO_CALCULATION = {
     "approved.py",
+    "ask.py",
+    "bonus.py",
+    "dashboard_bonus.py",
     "dashboard_charts.py",
     "dashboard_decision.py",
     "dashboard_experiment.py",
     "dashboard_margins.py",
     "dashboard_quality.py",
     "dashboard_views.py",
+    "forecast.py",
+    "habit.py",
     "lock.py",
     "manifest.py",
     "publish.py",

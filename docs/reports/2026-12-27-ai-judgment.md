@@ -12,7 +12,7 @@
 | SQL and Python | Wrote the pipeline, and a second calculation in SQL. Wrote one query for each of the 12 official questions | Each query runs alone from the supplied files ([SQL](../../sql/README.md)) |
 | Debugging | Reproduced what the owner had asked about: two commands running at once could delete each other's results (39) | Only one command can run at a time |
 | Experiment analysis | Wrote the plan, compared the groups before launch, and calculated effects with 95% ranges | Free delivery: 14.9% more night orders, ₹12.48 less contribution per user ([M4](2026-12-24-m4-experiment-readout.md)) |
-| Dashboard | Built the nine pages, and the rules that hide small groups | [The dashboard's data](2026-12-25-dashboard-data.md) |
+| Dashboard | Built the pages, and the rules that hide small groups | [The dashboard's data](2026-12-25-dashboard-data.md) |
 | Documentation | Wrote the reports, the [CFO memo](2026-12-27-cfo-memo.md) and this page | The recommendation is an AI draft for people to decide on |
 
 ## 2. How the AI's work was checked
@@ -21,7 +21,7 @@
 |---|---|---|
 | **Python against SQL** | M4: 1,134,000 values in the user table and 260 in the group tables, none different. City results: 1,073 numbers, none different | Both follow the same approved rules. A wrong rule would show in neither |
 | **Separate recalculation** | A script that shares no code with the project worked out 233 experiment figures from the raw files, none different | It was also written by the AI. It was not kept, because it handles user-level rows, so nobody can run it again |
-| **Automated tests** | The full suite has 3,527 tests, and all pass. Errors were also planted on purpose to test the tests | Tests miss things: a reviewer once got 30 of 103 planted errors past them (90) |
+| **Automated tests** | The full suite has 3,713 tests, and all pass. Errors were also planted on purpose to test the tests | Tests miss things: a reviewer once got 30 of 103 planted errors past them (90) |
 | **Fingerprints of approved results** | The dashboard refuses to show results if any of ten result files differs from the approved version | It cannot find an error that was there at approval |
 | **Independent reviewers** | Other AI agents that did not write the code read it, planted errors and recalculated results | They are not human, and share many blind spots with the AI that wrote the code |
 | **Privacy checks** | A reviewer found that a page showed how many customers were behind the repeat rate (64). It was removed | Hidden numbers can still be narrowed down from shares and ranges. This is a stated limit |

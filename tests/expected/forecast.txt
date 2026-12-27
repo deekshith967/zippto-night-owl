@@ -1,0 +1,57 @@
+How many night orders in the next four weeks?
+
+About 14,200 night orders from 23 November to 20 December 2026
+
+The 95% range is 12,700 to 15,600. The last four weeks had 14,280, so we expect about the same, and no growth.
+
+This forecast is **not scored**. It uses only orders up to 22 November 2026, and the data holds nothing after that. The errors below come from weeks inside the data.
+
+Night orders of all four cities on each night, as now. The grey bands are the 80% and 95% ranges of single nights.
+
+Week starting|Night orders, as now
+23 November 2026|3,538
+30 November 2026|3,538
+7 December 2026|3,538
+14 December 2026|3,538
+
+Two scenarios
+
+Four weeks, all cities|Night orders|80% range|95% range|Way used
+As now: half free, half ₹25|14,200|13,300 to 15,000|12,700 to 15,600|The last week, repeated
+Everyone pays ₹25|14,000|13,300 to 14,600|12,800 to 15,100|14-night level × weekday
+
+How well did it work on weeks that we know?
+
+- **Two ways were tested.** One repeats the last week. The other takes the average of the last 14 nights times the usual pattern of the weekdays, for each experiment group. Its settings were fixed before the test and not tuned.
+- **The rule:** our own way is used only if it is better both by night and by week. For nights as now it was better by night and worse by week, so the simple one is shown. If everyone pays, it was better at both.
+- **The test:** from the end of each night week from the third to the seventh, forecast up to four weeks with only the nights known by then. That gives 14 test weeks, which overlap.
+
+As now: half free, half ₹25
+
+Weeks ahead|Test weeks|Our way, by night|Last week repeated, by night|Our way, by week|Last week repeated, by week
+1|5|4.0%|4.2%|3.0%|2.5%
+2|4|3.7%|5.6%|2.4%|3.2%
+3|3|3.5%|3.7%|2.4%|1.5%
+4|2|5.3%|5.3%|4.9%|3.5%
+All|14|4.0%|4.7%|3.0%|2.6%
+
+Average error, as a share of the orders. The forecasts were 1.8% too high on average, because orders were still falling from their start. Of 98 test nights, 87 lay inside the 80% range and 98 inside the 95% range. The same nights set the width of the ranges, so this is no independent proof.
+
+Everyone pays ₹25
+
+Weeks ahead|Test weeks|Our way, by night|Last week repeated, by night|Our way, by week|Last week repeated, by week
+1|5|5.7%|6.8%|2.6%|2.8%
+2|4|5.9%|7.2%|2.5%|3.6%
+3|3|5.9%|6.8%|2.2%|4.3%
+4|2|5.6%|7.6%|1.4%|5.1%
+All|14|5.8%|7.0%|2.3%|3.7%
+
+What this forecast leaves out
+
+- **Few tests.** Only two test weeks lie four weeks ahead. The ranges are approximate.
+- **No growth, festivals or weather.** No customer in the data joined after launch, so new customers are not in the forecast.
+- **Do not subtract the two rows.** They come from two ways of forecasting. The difference is not the effect of the fee: see the Experiment page.
+- **“Everyone pays” is a projection.** It assumes that all users would order like those who paid ₹25.
+- **Orders, not profit.** More orders at a loss are no success: see the Decision page.
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

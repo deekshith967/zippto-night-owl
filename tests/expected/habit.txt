@@ -1,0 +1,37 @@
+Do night users order more during the day?
+
+The data does not show it.
+
+**Offering free night delivery is not shown to change day orders.** The difference is +⁠0.03 orders per user in eight weeks, and the 95% range (-⁠0.03 to +⁠0.09) includes zero. At the top of the range, day orders would be 2.7% higher.
+
+The randomised comparison: free nights against ₹25
+
+Weeks 9 to 16, per user|Free nights|₹25 fee|Difference (95% range)|Adjusted (95% range)
+Day orders per user|3.45|3.42|+⁠0.03 (-⁠0.03 to +⁠0.09)|+⁠0.04 (-⁠0.01 to +⁠0.08)
+Day orders per user, weeks 9 to 12|1.73|1.72|+⁠0.01 (-⁠0.03 to +⁠0.04)|+⁠0.01 (-⁠0.02 to +⁠0.04)
+Day orders per user, weeks 13 to 16|1.73|1.70|+⁠0.03 (-⁠0.01 to +⁠0.06)|+⁠0.03 (0.00 to +⁠0.06)
+Day contribution per user, before store costs (₹)|₹336.55|₹331.54|+⁠5.01 (-⁠1.07 to +⁠11.09)|+⁠5.37 (+⁠0.46 to +⁠10.28)
+
+All 42,000 assigned users, also those who never ordered. Weeks 9 to 16. “Adjusted” takes small differences between the groups before launch into account: city, time since joining and earlier orders.
+
+After the adjustment, two of the four rows just exclude zero: day orders in weeks 13 to 16, and day contribution. Corrected for looking at four measures (Holm's method), neither stays clear, so we do not count them as a finding. A longer test could settle it.
+
+The observed comparison: night customers against the others
+
+Day orders per user|Weeks 1 to 8, before launch|Weeks 9 to 16
+Ordered at night at least once|3.45|3.44
+Never did|3.40|3.44
+
+- **Day orders of night customers did not grow more.** Their change differs from that of the others by -⁠0.05 orders per user, with a 95% range from -⁠0.11 to +⁠0.01.
+- **Nor did they grow later.** We compared people who ordered at night in weeks 9 to 12 with others who were alike before launch. In weeks 13 to 16 their day orders differ by +⁠0.01 per user, with a 95% range from -⁠0.03 to +⁠0.05.
+- **Nor did day orders fall.** We see no sign that night orders replaced day orders.
+
+What this cannot show
+
+- **Free against paid nights, not nights against none.** Both groups could order at night. So this cannot show what launching night delivery did to day orders.
+- **The second comparison is no proof of cause.** Night customers chose to order at night. Who orders more anyway could be in either group.
+- **A small effect is possible.** The ranges do not rule it out.
+- **Eight weeks.** A habit that takes longer to form would not be seen.
+- **The main results were known before.** The method was written down on 23 December, after they had been seen. The rows on halves and on money, and the comparison in weeks 13 to 16, were added on 27 December.
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.

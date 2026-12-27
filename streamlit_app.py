@@ -34,6 +34,11 @@ page = st.navigation(
             st.Page("app_pages/quality.py", title="Data quality", icon=":material/verified:"),
             st.Page("app_pages/ai_judgment.py", title="AI judgment", icon=":material/smart_toy:"),
         ],
+        "Bonus": [
+            st.Page("app_pages/habit.py", title="Day habit", icon=":material/wb_sunny:"),
+            st.Page("app_pages/forecast.py", title="Forecast", icon=":material/trending_up:"),
+            st.Page("app_pages/ask.py", title="Ask the data", icon=":material/chat:"),
+        ],
     },
     position="top",
 )

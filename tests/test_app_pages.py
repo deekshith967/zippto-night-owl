@@ -53,6 +53,9 @@ TITLES = {
     "answers": "The 12 official answers",
     "quality": "Can the data be trusted?",
     "ai_judgment": "How AI was used, and where it was wrong",
+    "habit": "Do night users order more during the day?",
+    "forecast": "How many night orders in the next four weeks?",
+    "ask": "Ask the data",
 }
 MENU = {
     "overview": "Overview",
@@ -64,11 +67,15 @@ MENU = {
     "answers": "Official answers",
     "quality": "Data quality",
     "ai_judgment": "AI judgment",
+    "habit": "Day habit",
+    "forecast": "Forecast",
+    "ask": "Ask the data",
 }
 PAGES = {name: f"app_pages/{name}.py" for name in TITLES}
 OVERVIEW, EXPLORE, ANSWERS = (PAGES[name] for name in ("overview", "explore", "answers"))
 DECISION, ECONOMICS, CITIES_AND_FEE = (PAGES[name] for name in ("decision", "economics", "cities"))
 EXPERIMENT, AI_JUDGMENT = PAGES["experiment"], PAGES["ai_judgment"]
+FORECAST, ASK = PAGES["forecast"], PAGES["ask"]
 FILTERS = {
     "city": list(views.CITY_NAMES),
     "hours": list(HOURS),
@@ -222,7 +229,7 @@ def test_page_opens_without_an_error_or_an_id(page, title):
     assert app.caption[-1].value == FOOTER
 
 
-def test_the_menu_holds_the_nine_pages_in_order():
+def test_the_menu_holds_the_twelve_pages_in_order():
     tree = ast.parse((PROJECT_ROOT / "streamlit_app.py").read_text(encoding="utf-8"))
     calls = [
         call
@@ -232,10 +239,11 @@ def test_the_menu_holds_the_nine_pages_in_order():
     found = [call.args[0].value for call in sorted(calls, key=lambda call: call.lineno)]
     assert found == list(PAGES.values())
     icons = [word.value.value for call in calls for word in call.keywords if word.arg == "icon"]
-    assert len(set(icons)) == 9 and all(icon.startswith(":material/") for icon in icons)
+    assert len(set(icons)) == 12 and all(icon.startswith(":material/") for icon in icons)
     assert {path.name for path in (PROJECT_ROOT / "app_pages").glob("*.py")} == {
         *(page.removeprefix("app_pages/") for page in found),
         "saved.py",
+        "bonus.py",
     }
 
 
@@ -593,6 +601,8 @@ def test_fixed_pages_have_no_way_to_use_the_filters():
             for alias in node.names
         }
         inputs = {"session_state", "query_params", "selectbox", "select_slider"}
+        if page == ASK:  # it keeps the questions there, and only those: see test_ask.py
+            inputs -= {"session_state"}
         assert not (attributes | names | imported) & inputs
         for call in ast.walk(tree):
             if isinstance(call, ast.Call) and getattr(call.func, "id", "") == "Choice":
@@ -752,8 +762,11 @@ def test_weeks_without_a_value_are_gaps_and_not_zero():
 
 
 def test_charts_can_be_read_aloud():
-    charts = [chart for page in PAGES.values() for chart in start(page).get("plotly_chart")]
+    in_rupees = [page for page in PAGES.values() if page != FORECAST]
+    charts = [chart for page in in_rupees for chart in start(page).get("plotly_chart")]
     assert len(charts) == 10
+    [forecast] = start(FORECAST).get("plotly_chart")
+    assert forecast.proto.alt.startswith("Night orders per night since launch, and the forecast")
     assert all("₹" in chart.proto.alt for chart in charts)
 
 

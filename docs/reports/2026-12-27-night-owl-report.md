@@ -147,7 +147,7 @@ These are **projections, not measured effects**. The experiment did not test the
 
 ## 6. The dashboard (M5)
 
-A Streamlit app with nine pages. It reads only grouped results and holds no customer or order rows.
+A Streamlit app with twelve pages. It reads only grouped results and holds no customer or order rows.
 
 | Page | What it answers |
 |---|---|
@@ -160,6 +160,7 @@ A Streamlit app with nine pages. It reads only grouped results and holds no cust
 | Official answers | The 12 answers with their queries, and a file to download |
 | Data quality | What was wrong with the data and how it was fixed |
 | AI judgment | Where AI helped, who checked it, and where it was wrong |
+| Bonus: Day habit, Forecast, Ask the data | See section 9 |
 
 Small groups are hidden, and so is any figure that would give a hidden one back. The app stops if a result file differs from the approved version.
 
@@ -189,24 +190,42 @@ The full text is in `docs/reports/2026-12-27-ai-judgment.md`, and every recorded
 
 **Where AI helped.** An AI, Claude Opus 5.6 in Claude Code, proposed the definitions, wrote the code, SQL, tests and texts, and drafted the recommendation. The project owner approved the definitions and the phases.
 
-**How it was checked.** Python and SQL calculate the results separately. A further script, also written by the AI, worked out 233 experiment figures from the raw files, and none differed. It handled user-level rows and was not kept, so nobody can run it again. The 3,527 automated tests pass. Other AI agents reviewed the work and planted errors to test the tests. These reviewers are not human and share many blind spots with the AI that wrote the code.
+**How it was checked.** Python and SQL calculate the results separately. A further script, also written by the AI, worked out 233 experiment figures from the raw files, and none differed. It handled user-level rows and was not kept, so nobody can run it again. The 3,713 automated tests pass. Other AI agents reviewed the work and planted errors to test the tests. These reviewers are not human and share many blind spots with the AI that wrote the code.
 
 **Where it was wrong.** The AI wrote that nights lose money "under either fee". That is true for the four cities together, but it hid that Bengaluru could cover its night stores at ₹25. The AI's own audit found this when it worked out each city. Its first correction left out that the gain depends on refunds. A separate report by city now gives the full picture, and the gain is always shown with its conditions. The first report still has the sentence, which is correct for all cities together. **The lesson:** a correct total can still hide the answer that matters.
 
-## 9. Limits
+## 9. Bonus analyses
+
+These came after the main analysis. They change none of its results.
+
+**Do night users order more during the day? The data does not show it.** Users with free nights placed 3.45 day orders in weeks 9 to 16, and those who paid ₹25 placed 3.42. The difference is +0.03 per user (95% range -0.03 to +0.09). This comparison is randomised, but it compares free with paid nights, not nights with none. Night customers, who chose to order at night, went from 3.45 to 3.44 day orders, and the others from 3.40 to 3.44 (observed). After adjusting for earlier differences, two side measures just exclude zero. Corrected for looking at four measures, neither stays clear.
+
+**Four-week forecast: about 14,200 night orders** from 23 November to 20 December 2026, with a 95% range of 12,700 to 15,600. The last four weeks had 14,280. We tested two ways on 14 overlapping test weeks inside the data:
+
+| Average error | By night | By week |
+|---|--:|--:|
+| Our way: 14-night level × weekday | 4.0% | 3.0% |
+| Simple: last week repeated | 4.7% | 2.6% |
+
+Ours had to win on both, so we show the simple one. The forecast itself is not scored, because the data ends on 22 November. It leaves out growth, festivals and weather.
+
+**Ask the data** is a chat page. Fixed rules turn a question into a figure that the dashboard already has. It uses no AI and writes no SQL. If it does not understand a word, it gives no figure and names the word.
+
+## 10. Limits
 
 - **The rules may be wrong.** The 22% goods margin and ₹2,300 per store and night come from the cost sheet. They were not measured.
-- **Eight weeks are no forecast.** Other seasons, other fees and competitors are not covered.
+- **Eight weeks are short.** Other seasons, other fees and competitors are not covered.
 - **Full profit is unknown.** Day store costs and company costs are not in the data.
 - **The ranges cover chance only,** not the risk that an assumption is wrong.
 - **Nobody recalculated every number by hand.** The checks above are programs and AI reviewers.
 
-## 10. Where to find the evidence
+## 11. Where to find the evidence
 
 | What | Where in the repository |
 |---|---|
 | Answers and queries | `outputs/answers.csv`, `outputs/answers_with_queries.md`, `sql/` |
 | Full reports on M1 to M4 and the cities | `docs/reports/` |
+| Bonus results | `bonus/` |
 | Decisions and definitions | `DECISIONS.md` |
 | How to install, run and test | `README.md` |
 

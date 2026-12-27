@@ -2,6 +2,16 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 27 December 2026: three bonuses
+
+- **Day habit:** day orders are compared between the fee groups (randomised) and between night customers and others (observed). Neither shows more day orders.
+- **Forecast:** night orders for 23 November to 20 December, with ranges and a backtest. Our own way won by night (4.0% against 4.7%) and lost by week (3.0% against 2.6%). The rule was to win on both, so the simple way is shown: the last week, repeated.
+- **Ask the data:** fixed rules, no AI and no SQL. A first trial gave wrong figures for two questions: "How many refunds?" got the refund rate, and "average orders by city" got totals. Both are now refused, and are tests.
+- The results are in `bonus/`, apart from the approved ones in `outputs/`. A second calculation in DuckDB and plain Python, without project code, agreed. It read order rows and was not kept.
+- The new modules first changed the fingerprint of the calculating code, so a new run of the pipeline would have given a `manifest.json` that nobody approved. They now stand on the list of modules that do not count for it in `nightowl/manifest.py`, and a test checks this.
+- No approved result, query or earlier calculation changed. No independent reviewer has looked at the bonuses.
+- **Full run: 3,713 tests collected, 3,713 passed, 0 failed, 0 skipped, in 45 parts.** Of these, 186 are new.
+
 ## 27 December 2026: the report for the judges
 
 - [Report](docs/reports/2026-12-27-night-owl-report.md) on M1 to M7, also as [PDF](docs/reports/2026-12-27-night-owl-report.pdf), with four charts drawn from the approved result files. It gives no number of night customers and neither withheld figure.

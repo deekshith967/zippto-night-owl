@@ -1,0 +1,18 @@
+Ask the data
+
+Ask in English about orders, GMV, average order value, margin, on-time rate or repeat rate. Add a city, night or day, weeks or the fee group, or compare with “by city”. Then follow up, such as “and in Mumbai?”.
+
+Your questions
+
+Nothing asked yet. Type a question, or try one of these.
+
+Examples
+
+How it answers
+
+- **No AI and no SQL.** Fixed rules turn the question into the filters of the Explore page. The figure comes from the same saved results.
+- **It refuses what it does not understand,** and names the words. It never guesses from the rest of a question.
+- **Each answer says how the question was understood.** Without a period it uses weeks 9 to 16, since launch. Without “night” or “day”, margin and repeat rate are for nights, and the rest is for all hours.
+- **It cannot do everything:** no reasons, no single days, stores or customers, one figure and one comparison at a time. Refund rate, net GMV and night share exist only as the official answers.
+
+Zippto Night Owl. Competition dataset v1.1, 3 August to 22 November 2026, times in IST. Grouped results only: no page shows a single order or customer.
