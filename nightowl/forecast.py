@@ -18,7 +18,6 @@ from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 LEVEL_NIGHTS = 14
 HORIZON_WEEKS = 4
@@ -164,6 +163,8 @@ def total_with_ranges(values: np.ndarray, week: float, starts: int) -> dict[str,
 
 
 def _ranges(values: np.ndarray, error: np.ndarray, starts: int) -> dict[str, np.ndarray]:
+    from scipy import stats  # not above: the pages read the names of this file without scipy
+
     found = {}
     for share in RANGES:
         # Student's t with as few degrees of freedom as there were starts: wider than a normal.

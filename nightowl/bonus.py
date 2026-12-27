@@ -11,11 +11,7 @@ from typing import Any
 
 import pandas as pd
 
-from nightowl import forecast, habit
-from nightowl.answers import load_inputs
 from nightowl.config import DATA_DIR, LAUNCH_NIGHTS, OUTPUT_DIR, PROJECT_ROOT, RAW_DIR
-from nightowl.economics_checks import check_no_ids
-from nightowl.experiment import build_users, read_customers
 from nightowl.manifest import content_hash
 
 BONUS_DIR = PROJECT_ROOT / "bonus"
@@ -43,6 +39,11 @@ def load(folder: Path) -> dict[str, Tables]:
 
 
 def calculate() -> dict[str, Tables]:
+    # Here and in write, not above: the pages load this file, and the host has no scipy or duckdb.
+    from nightowl import forecast, habit
+    from nightowl.answers import load_inputs
+    from nightowl.experiment import build_users, read_customers
+
     inputs = load_inputs(RAW_DIR, DATA_DIR, LAUNCH_NIGHTS)
     customers = read_customers(RAW_DIR)
     orders = inputs.economics.orders
@@ -57,6 +58,8 @@ def calculate() -> dict[str, Tables]:
 
 def write(found: dict[str, Tables], folder: Path, input_sha256: str) -> dict[str, str]:
     """Write both files and return their fingerprints. Stops before writing if an ID is in one."""
+    from nightowl.economics_checks import check_no_ids
+
     texts = {f"{name}.json": _text(tables, input_sha256) for name, tables in found.items()}
     if not all(check.passed for check in check_no_ids(texts)):
         raise ValueError("a result holds an ID, so nothing was written")

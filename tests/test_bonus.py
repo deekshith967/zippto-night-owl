@@ -2,6 +2,8 @@
 
 import json
 import re
+import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
@@ -10,7 +12,7 @@ import streamlit as st
 
 from nightowl import bonus, forecast, habit, manifest
 from nightowl import dashboard_bonus as words
-from nightowl.config import DATA_DIR, OUTPUT_DIR, RAW_DIR
+from nightowl.config import DATA_DIR, OUTPUT_DIR, PROJECT_ROOT, RAW_DIR
 from nightowl.inference import holm
 from tests.test_app_pages import start
 
@@ -299,3 +301,38 @@ def test_nights_outside_the_period_are_not_dropped_silently():
     assert forecast.nightly(orders, groups, days)["control"].tolist() == [1, 0, 1]
     with pytest.raises(ValueError, match="outside"):
         forecast.nightly(orders, groups, days[:2])
+
+
+def test_every_page_runs_with_the_packages_of_the_host_alone():
+    """The host has only requirements.lock. Its Python stops here at every other package."""
+    code = """
+import re, sys
+from pathlib import Path
+
+def names(file):
+    found = re.findall(r"^([\\w.-]+)==", Path(file).read_text(encoding="utf-8"), re.M)
+    return {name.lower().replace("-", "_") for name in found}
+
+absent = names("requirements-dev.lock") - names("requirements.lock")
+assert {"scipy", "duckdb"} <= absent
+sys.modules.update(dict.fromkeys(absent))  # None: an import of it fails
+from streamlit.testing.v1 import AppTest
+main = Path("streamlit_app.py").resolve()
+pages = re.findall(r'"(app_pages/\\w+\\.py)"', main.read_text("utf-8"))
+shown = 0
+for page in pages:
+    app = AppTest.from_file(str(main), default_timeout=60).run()
+    app = app if page.endswith("overview.py") else app.switch_page(page).run()
+    assert not app.exception and not app.error, page
+    shown += len(app.title) == 1
+print("pages shown:", shown)
+"""
+    done = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-c", code],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+    assert "pages shown: 12" in done.stdout, done.stderr[-600:]
