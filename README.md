@@ -1,5 +1,7 @@
 # Zippto Night Owl
 
+Start here: the [CFO memo](docs/reports/2026-12-27-cfo-memo.pdf) (one page, PDF), and [where AI helped, how it was checked and where it was wrong](docs/reports/2026-12-27-ai-judgment.md).
+
 ## Install
 
 You need Python 3.13 on 64-bit Windows or Linux (glibc 2.28 or newer), with an Intel or AMD processor. Run these commands in the project folder, in this order.

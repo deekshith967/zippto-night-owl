@@ -2,6 +2,14 @@
 
 What was actually done, newest first. Decisions are in [DECISIONS.md](DECISIONS.md).
 
+## 27 December 2026: CFO memo (M6) and AI judgment (M7)
+
+- **CFO memo:** one page, as [text](docs/reports/2026-12-27-cfo-memo.md) and as [PDF](docs/reports/2026-12-27-cfo-memo.pdf). It gives the same recommendation as the Decision page. The PDF is made from the text file.
+- **AI judgment:** a [document](docs/reports/2026-12-27-ai-judgment.md) with the three parts that the brief asks for. The AI judgment page did not say where AI helped, so it has a new section on that.
+- No calculation, SQL file, approved result or privacy rule changed.
+- One AI reviewer checked both. It found no wrong figure and nothing that blocks. Its main points were that the memo left out some limits for Bengaluru, and that nobody had to set the stop levels. Both are fixed.
+- **Full run: 3,527 tests collected, 3,527 passed, 0 failed, 0 skipped, in 44 parts.**
+
 ## 27 December 2026: the dashboard is prepared for hosting
 
 - **Nothing is published or deployed.** These changes are on this computer only, and the real host is still not verified.

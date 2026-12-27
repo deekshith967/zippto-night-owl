@@ -1,6 +1,7 @@
-"""AI judgment: how AI was used, who checked what, where it was wrong, and what stays open.
+"""AI judgment: where AI helped, who checked what, where it was wrong, and what stays open.
 
-Every row is taken from docs/ai_log.md. The number is the number of the entry there.
+The rows on mistakes are taken from docs/ai_log.md. The number is the number of the entry there.
+The written version is docs/reports/2026-12-27-ai-judgment.md.
 """
 
 import pandas as pd
@@ -9,6 +10,33 @@ import streamlit as st
 from app_pages.saved import saved
 from nightowl import dashboard_views as views
 
+HELPED = [
+    (
+        "**Data exploration and cleaning**",
+        "Found the problems in the raw orders: times in UTC, duplicate rows, other spellings of "
+        "the cities, test orders and refund rows. The Data quality page counts them",
+    ),
+    (
+        "**SQL and Python**",
+        "Wrote the calculations, a second calculation in SQL, and one query for each of the 12 "
+        "official questions",
+    ),
+    (
+        "**Debugging**",
+        "Reproduced a fault that the owner had asked about: two commands running at once could "
+        "delete each other's results (entry 39)",
+    ),
+    (
+        "**Experiment analysis**",
+        "Wrote the plan, compared the groups before the launch, and calculated the effects with "
+        "their 95% ranges",
+    ),
+    (
+        "**Dashboard and documents**",
+        "Built these pages and the rules that hide small groups. Wrote the reports and drafted "
+        "the recommendation",
+    ),
+]
 CHECKS = [
     (
         "**Human review**",
@@ -195,6 +223,9 @@ st.markdown(
     "tests and the texts, and drafted the recommendation. The project owner approved the "
     "definitions and the phases. This page says who checked what, and what nobody could check."
 )
+
+st.header("Where AI helped")
+st.table(pd.DataFrame(HELPED, columns=["Work", "What the AI did here"]), hide_index=True)
 
 st.header("Three kinds of checks, which are not the same")
 st.table(

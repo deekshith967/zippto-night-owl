@@ -2,6 +2,15 @@ How AI was used, and where it was wrong
 
 An AI, Claude Opus 5.6 in Claude Code, proposed the definitions, wrote the code, the SQL, the tests and the texts, and drafted the recommendation. The project owner approved the definitions and the phases. This page says who checked what, and what nobody could check.
 
+Where AI helped
+
+Work|What the AI did here
+**Data exploration and cleaning**|Found the problems in the raw orders: times in UTC, duplicate rows, other spellings of the cities, test orders and refund rows. The Data quality page counts them
+**SQL and Python**|Wrote the calculations, a second calculation in SQL, and one query for each of the 12 official questions
+**Debugging**|Reproduced a fault that the owner had asked about: two commands running at once could delete each other's results (entry 39)
+**Experiment analysis**|Wrote the plan, compared the groups before the launch, and calculated the effects with their 95% ranges
+**Dashboard and documents**|Built these pages and the rules that hide small groups. Wrote the reports and drafted the recommendation
+
 Three kinds of checks, which are not the same
 
 Check|By|What it did|What it does not show
