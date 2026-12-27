@@ -525,7 +525,8 @@ def test_the_download_is_the_approved_file(monkeypatch):
     monkeypatch.setattr(st, "download_button", lambda *args, **kwargs: given.append(args))
     start(ANSWERS)
     [(_, content, name, kind)] = given
-    assert content == (OUTPUT_DIR / views.CSV_FILE).read_bytes()
+    saved = (OUTPUT_DIR / views.CSV_FILE).read_bytes()
+    assert content == saved.replace(b"\r\n", b"\n")  # Git may write the line ends of Windows
     assert (name, kind) == ("zippto_night_owl_answers.csv", "text/csv")
 
 

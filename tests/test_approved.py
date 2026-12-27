@@ -143,11 +143,12 @@ def test_the_command_compares_and_changes_nothing(folder, monkeypatch, capsys):
     (folder / "answers.csv").unlink()
     (folder / "new.json").write_text("{}", encoding="utf-8")
     content = {file.name: file.read_bytes() for file in folder.iterdir()}
+    changed = hashlib.sha256(content["eda.json"].replace(b"\r\n", b"\n")).hexdigest()
     assert approved.main() == 1
     lines = capsys.readouterr().out.splitlines()
     assert [line for line in lines if "  approved  " not in line] == [
         "NOT APPROVED  missing  answers.csv",
-        f"NOT APPROVED  {hashlib.sha256(content['eda.json']).hexdigest()}  eda.json",
+        f"NOT APPROVED  {changed}  eda.json",
         "NOT APPROVED  not expected here  new.json",
     ]
     assert {file.name: file.read_bytes() for file in folder.iterdir()} == content

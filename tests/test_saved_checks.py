@@ -55,7 +55,7 @@ def test_the_approved_results_are_accepted(folder):
 def test_a_file_changed_after_its_run_is_refused(folder, name):
     """One more space: no other check could notice it."""
     path = folder / name
-    content = path.read_bytes()
+    content = path.read_bytes().replace(b"\r\n", b"\n")
     path.write_bytes(content.replace(b"\n", b"\r\n"))
     views.load(folder)  # Git may write the line ends of Windows
     if name != views.CSV_FILE:
