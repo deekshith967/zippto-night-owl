@@ -166,7 +166,7 @@ Small groups are hidden, and so is any figure that would give a hidden one back.
 
 ## 7. Recommendation to the CFO (M6)
 
-The full text is the one-page CFO memo, `docs/reports/2026-12-27-cfo-memo.pdf`.
+The full text is the one-page CFO memo. It is the last page of the PDF of this report, and a file of its own: `docs/reports/2026-12-27-cfo-memo.pdf`.
 
 **Decision:** end free night delivery and charge ₹25. Then decide city by city.
 

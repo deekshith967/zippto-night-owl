@@ -59,7 +59,7 @@ On Linux, the same with `.venv/bin/python`. Then open http://localhost:8501.
 
 `hosted_app.py` starts the pages in `streamlit_app.py` and adds two headers that keep other websites from showing the dashboard in a frame. With `streamlit_app.py` in the command instead, the same twelve pages open without those headers.
 
-To host it on Streamlit Community Cloud, choose `hosted_app.py` as the main file and Python 3.13 under "Advanced settings". The address must be `zippto-night-owl.streamlit.app`, or the first name of `allowedHosts` in `.streamlit/config.toml` has to be changed first. Section 6 of the [release checklist](docs/release_checklist.md) has the checks that follow. Nothing has been hosted yet.
+To host it on Streamlit Community Cloud, choose `hosted_app.py` as the main file and Python 3.13 under "Advanced settings". The address must be `zippto-night-owl-deekshith.streamlit.app`, or the first name of `allowedHosts` in `.streamlit/config.toml` has to be changed first. Section 6 of the [release checklist](docs/release_checklist.md) has the checks that follow. Nothing has been hosted yet.
 
 ## Tests that need the raw data
 

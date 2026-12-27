@@ -6,7 +6,7 @@
 #
 # Only these names get the data connection, which carries every page. Plain requests, such as the
 # empty start page, still answer under any name. If the hosted name changes, change it here too.
-allowedHosts = ["zippto-night-owl.streamlit.app", "localhost", "127.0.0.1"]
+allowedHosts = ["zippto-night-owl-deekshith.streamlit.app", "localhost", "127.0.0.1"]
 # No other file is served. No page has an upload, but Streamlit would still accept one.
 enableStaticServing = false
 maxUploadSize = 0
